@@ -1,18 +1,18 @@
 # STATE
 
 Phase: execution
-Updated: 1797024065
+Updated: 1797024082
 AVAILABLE: (31; last 12) ... CS-045 CS-046 CS-047 CS-048 CS-049 CS-050 CS-051 CS-052 CS-053 CS-054 CS-055 CS-056 
-CLAIMED: CS-027 
+CLAIMED: -
 BLOCKED: -
-REVIEW: CS-024 CS-025 CS-039 
+REVIEW: CS-024 CS-025 CS-027 CS-039 
 INTEGRATED: CS-013 CS-022 
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 CS-024 | REVIEW | yorch12-1 | until 1797037436
 CS-025 | REVIEW | yorch12-2 | until 1797038465
-CS-027 | CLAIMED | yorch12-1 | until 1797026653
+CS-027 | REVIEW | yorch12-1 | until 1797038482
 CS-039 | REVIEW | yorch12-3 | until 1797038449
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
