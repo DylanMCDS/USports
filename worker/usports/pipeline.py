@@ -2,11 +2,11 @@
 
 Etapas, en orden (registro explícito `STAGES`):
 
-    download -> track -> identify -> metrics -> highlights -> recap -> upload -> ready
+    download -> track -> identify -> metrics -> scene -> highlights -> recap -> upload -> ready
 
 `download` y `upload` viven en este módulo. Las demás se registran por nombre de módulo y se importan
 de forma perezosa (`"usports.tracking:stage"`): si el módulo aún no existe, la etapa obligatoria falla con
-un mensaje claro y la opcional (highlights, recap) degrada. Los tests inyectan `StageSpec.fn` falsas.
+un mensaje claro y la opcional (scene, highlights, recap) degrada. Los tests inyectan `StageSpec.fn` falsas.
 
 CONTRATO DE ETAPA (lo que cada módulo debe exportar)
 ---------------------------------------------------
@@ -39,6 +39,10 @@ Claves de `ctx.artifacts` por etapa:
                                               actualizar "tracks" (solo el jugador identificado)
     metrics     lee "tracks", "player_track_id"
                                               escribe "metrics" (dict, `SessionMetrics.to_json()`)
+    scene       (opcional, CS-021) lee "tracks" (todos los tracks), "target_track_ids",
+                                              player["avatar_spec"] y opcional "scene_identities" (CS-022);
+                                              sube `worker/{player_id}/{session_id}/scene.json` y escribe
+                                              "scene_path"; guarda `sessions.scene_path` (migración 0003)
     highlights  (opcional) lee "tracks", "metrics", paths["video"]
                                               escribe "highlights": lista de dicts
                                               {kind, start_s, end_s, caption, score, clip_file}
@@ -111,9 +115,10 @@ class StageSpec:
 
 STAGES: list[StageSpec] = [
     StageSpec("download", "usports.pipeline:download_stage", 8),
-    StageSpec("track", "usports.tracking:stage", 50),
+    StageSpec("track", "usports.tracking:stage", 47),
     StageSpec("identify", "usports.identify:stage", 8),
     StageSpec("metrics", "usports.metrics:stage", 6),
+    StageSpec("scene", "usports.scene:stage", 3, optional=True),
     StageSpec("highlights", "usports.highlights:stage", 16, optional=True),
     StageSpec("recap", "usports.recap:stage", 5, optional=True),
     StageSpec("upload", "usports.pipeline:upload_stage", 7),

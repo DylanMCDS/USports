@@ -165,7 +165,7 @@ def test_runs_stages_in_order_and_marks_ready(env):
     out = run_session(SESSION, deps_for(storage, tmp, make_stages(calls)))
     assert out == "ready"
     assert calls == list(FAKED)
-    assert [s.name for s in STAGES] == ["download", "track", "identify", "metrics", "highlights", "recap", "upload"]
+    assert [s.name for s in STAGES] == ["download", "track", "identify", "metrics", "scene", "highlights", "recap", "upload"]
     assert client.session["status"] == "ready" and client.session["progress"] == 100
     assert client.session["tracks_path"] == f"worker/{PLAYER}/{SESSION}/tracks.json"
     assert json.loads(client.buckets["worker"][f"{PLAYER}/{SESSION}/tracks.json"]) == {"fps": 30}
