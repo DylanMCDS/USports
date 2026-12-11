@@ -215,3 +215,22 @@ def make_recap(
     except Exception as exc:  # noqa: BLE001 - cualquier fallo degrada a la plantilla
         log.warning("recap: usando plantilla local (%s)", exc)
         return template_recap(metrics, highlights)
+
+
+def stage(ctx) -> None:
+    """Etapa de pipeline (CS-011): lee metrics/highlights de ctx.artifacts y el avatar del jugador."""
+    from usports.contracts import AvatarSpec
+
+    metrics = SessionMetrics.model_validate(ctx.artifacts["metrics"])
+    if not ctx.player.get("avatar_spec"):
+        raise ValueError("El jugador no tiene avatar_spec para el recap")
+    avatar = AvatarSpec.model_validate(ctx.player["avatar_spec"])
+    highlights = [
+        Highlight.model_validate({
+            "kind": h["kind"], "start_s": h["start_s"], "end_s": h["end_s"],
+            "clip_path": h.get("clip_file") or "pendiente", "reel_path": None,
+            "caption": h["caption"], "score": h["score"],
+        })
+        for h in ctx.artifacts.get("highlights") or []
+    ]
+    ctx.artifacts["recap"] = make_recap(metrics, avatar, highlights).to_json()

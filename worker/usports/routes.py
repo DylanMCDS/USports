@@ -1,6 +1,7 @@
 """Rutas del worker para procesar sesiones (CS-011). Todas exigen `Authorization: Bearer $WORKER_TOKEN`.
 
-- `POST /sessions/{id}/process`: 202 y corre en un hilo de fondo (modo por defecto; no fiable en Vercel).
+- `POST /sessions/{id}/process`: 202 y corre en un hilo de fondo (modo por defecto; si existe la variable
+  de entorno VERCEL el valor por defecto es sync, porque el hilo no está garantizado). `?sync=0` lo fuerza.
   `?sync=1` corre inline y responde 200 con `outcome` (ready | failed | yielded); usar en Vercel y
   reintentar mientras `outcome == "yielded"`. Si ya hay un job de la sesión responde 202 `running`.
 - `GET /sessions/{id}/status`: estado de la sesión + etapas completadas.
@@ -9,12 +10,13 @@
 from __future__ import annotations
 
 import hmac
+import os
 from functools import lru_cache
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from usports.jobs import JobManager
-from usports.pipeline import Deps, get_row, load_state
+from usports.pipeline import Deps, load_state
 from usports.settings import get_settings
 from usports.storage import get_storage
 
@@ -31,8 +33,19 @@ def get_deps() -> Deps:
     return Deps(storage=get_storage(), settings=get_settings())
 
 
-def require_token(request: Request, deps: Deps = Depends(get_deps)) -> None:
-    expected = deps.settings.require("worker_token")
+def get_settings_dep(request: Request) -> object:
+    """Settings para autenticar; se resuelve antes de construir el cliente de Supabase."""
+    override = request.app.dependency_overrides.get(get_deps)
+    return override().settings if override else get_settings()
+
+
+def require_token(request: Request, settings=Depends(get_settings_dep)) -> None:
+    if not settings.worker_token:
+        raise HTTPException(
+            status_code=503,
+            detail="El worker no tiene WORKER_TOKEN configurado; defínelo en worker/.env o en Vercel.",
+        )
+    expected = settings.worker_token
     header = request.headers.get("authorization", "")
     scheme, _, given = header.partition(" ")
     if scheme.lower() != "bearer" or not hmac.compare_digest(given.encode(), expected.encode()):
@@ -43,16 +56,18 @@ def require_token(request: Request, deps: Deps = Depends(get_deps)) -> None:
 def process(
     session_id: str,
     response: Response,
-    sync: bool = Query(False),
+    sync: bool | None = Query(None),
     deps: Deps = Depends(get_deps),
     manager: JobManager = Depends(get_manager),
 ) -> dict:
-    row = get_row(deps.storage, "sessions", session_id)
+    row = deps.storage.get_row("sessions", session_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Sesión no encontrada")
     if row.get("status") == "ready":
         response.status_code = 200
         return {"session_id": session_id, "outcome": "ready", "running": False}
+    if sync is None:
+        sync = bool(os.environ.get("VERCEL"))  # en Vercel el trabajo tras la respuesta no está garantizado
     if sync:
         outcome = manager.run_sync(session_id, deps)
         if outcome is None:
@@ -71,7 +86,7 @@ def status(
     deps: Deps = Depends(get_deps),
     manager: JobManager = Depends(get_manager),
 ) -> dict:
-    row = get_row(deps.storage, "sessions", session_id)
+    row = deps.storage.get_row("sessions", session_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Sesión no encontrada")
     state = load_state(deps.storage, str(row["player_id"]), session_id)

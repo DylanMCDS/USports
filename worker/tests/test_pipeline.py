@@ -2,6 +2,7 @@
 
 import json
 import time
+from pathlib import Path
 from dataclasses import replace
 
 import pytest
@@ -13,6 +14,20 @@ from usports.pipeline import STAGES, Deps, StageYield, run_session
 from usports.routes import get_deps, get_manager, router
 from usports.settings import Settings
 from usports.storage import Storage
+
+FIX = Path(__file__).parent / "fixtures"
+METRICS = json.loads((FIX / "session_metrics.json").read_text())
+RECAP = json.loads((FIX / "recap.json").read_text())
+
+# Espejo de los allowed_mime_types de supabase/migrations (0001 y 0002)
+ALLOWED_MIME = {
+    "selfies": {"image/jpeg", "image/png", "image/webp"},
+    "videos": {"video/mp4", "video/quicktime", "video/webm"},
+    "avatars": {"image/png", "image/webp"},
+    "highlights": {"video/mp4", "image/jpeg", "image/png"},
+    "share": {"video/mp4", "image/png", "image/jpeg"},
+    "worker": {"application/json"},
+}
 
 PLAYER = "11111111-1111-1111-1111-111111111111"
 SESSION = "22222222-2222-2222-2222-222222222222"
@@ -41,7 +56,7 @@ class _Query:
         self.filters.append((col, val))
         return self
 
-    def single(self):
+    def limit(self, _n):
         return self
 
     def execute(self):
@@ -55,14 +70,17 @@ class _Query:
             rows[:] = [r for r in rows if r not in match]
         elif self.op == "insert":
             rows.extend(self.payload if isinstance(self.payload, list) else [self.payload])
-        return type("R", (), {"data": match[0] if match else None})()
+        return type("R", (), {"data": list(match) if self.op == "select" else None})()
 
 
 class _Bucket:
-    def __init__(self, files):
-        self.files = files
+    def __init__(self, name, files):
+        self.name, self.files = name, files
 
-    def upload(self, path, data, _opts=None):
+    def upload(self, path, data, opts=None):
+        mime = (opts or {}).get("content-type", "application/octet-stream")
+        if self.name in ALLOWED_MIME and mime not in ALLOWED_MIME[self.name]:
+            raise ValueError(f"mime type {mime} is not supported by bucket {self.name}")
         self.files[path] = data
 
     def download(self, path):
@@ -88,7 +106,7 @@ class FakeClient:
         self.storage = self
 
     def from_(self, name):
-        return _Bucket(self.buckets.setdefault(name, {}))
+        return _Bucket(name, self.buckets.setdefault(name, {}))
 
     def table(self, name):
         return _Query(self, name)
@@ -121,7 +139,7 @@ def make_stages(calls, fail=()):
             if name == "track":
                 ctx.artifacts["tracks"] = {"fps": 30}
             if name == "metrics":
-                ctx.artifacts["metrics"] = {"distance_m": 10}
+                ctx.artifacts["metrics"] = dict(METRICS)
             if name == "highlights":
                 (ctx.workdir / "clip0.mp4").write_bytes(b"clip")
                 ctx.local_files.append("clip0.mp4")
@@ -130,7 +148,7 @@ def make_stages(calls, fail=()):
                      "clip_file": "clip0.mp4"}
                 ]
             if name == "recap":
-                ctx.artifacts["recap"] = {"title": "Hola"}
+                ctx.artifacts["recap"] = dict(RECAP)
 
         return fn
 
@@ -149,9 +167,9 @@ def test_runs_stages_in_order_and_marks_ready(env):
     assert calls == list(FAKED)
     assert [s.name for s in STAGES] == ["download", "track", "identify", "metrics", "highlights", "recap", "upload"]
     assert client.session["status"] == "ready" and client.session["progress"] == 100
-    assert client.session["tracks_path"] == f"{PLAYER}/{SESSION}/tracks.json"
-    assert json.loads(client.buckets["videos"][client.session["tracks_path"]]) == {"fps": 30}
-    assert client.session["metrics"] == {"distance_m": 10} and client.session["recap"] == {"title": "Hola"}
+    assert client.session["tracks_path"] == f"worker/{PLAYER}/{SESSION}/tracks.json"
+    assert json.loads(client.buckets["worker"][f"{PLAYER}/{SESSION}/tracks.json"]) == {"fps": 30}
+    assert client.session["metrics"] == METRICS and client.session["recap"] == RECAP
     clip = f"{PLAYER}/{SESSION}/clips/clip0.mp4"
     assert client.buckets["highlights"][clip] == b"clip"
     assert client.tables["highlights"][0]["clip_path"] == clip
@@ -169,7 +187,7 @@ def test_highlight_failure_degrades_without_failing_session(env):
     out = run_session(SESSION, deps_for(storage, tmp, make_stages([], fail={"highlights", "recap"})))
     assert out == "ready" and client.session["status"] == "ready"
     assert client.session.get("recap") is None
-    assert "highlights" not in client.tables
+    assert not client.tables.get("highlights")
 
 
 def test_required_stage_failure_marks_failed_with_stage(env):
@@ -205,7 +223,7 @@ def test_resume_skips_completed_stages(env):
     assert run_session(SESSION, deps_for(storage, tmp, stages)) == "yielded"
     assert client.session["status"] == "processing" and client.session["stage"] == "metrics"
     assert calls == ["track", "identify", "metrics"]
-    state = json.loads(client.buckets["videos"][f"{PLAYER}/{SESSION}/state.json"])
+    state = json.loads(client.buckets["worker"][f"{PLAYER}/{SESSION}/state.json"])
     assert state["completed"] == ["download", "track", "identify"] and state["running_since"] is None
 
     calls.clear()
@@ -232,10 +250,10 @@ def test_fresh_running_since_blocks_other_instance_but_stale_does_not(env):
     client, storage, tmp = env
     key = f"{PLAYER}/{SESSION}/state.json"
     fresh = {"completed": [], "artifacts": {}, "running_since": time.time()}
-    client.buckets["videos"][key] = json.dumps(fresh).encode()
+    client.buckets.setdefault("worker", {})[key] = json.dumps(fresh).encode()
     assert run_session(SESSION, deps_for(storage, tmp, make_stages([]))) == "busy"
     stale = {"completed": [], "artifacts": {}, "running_since": time.time() - 9999}
-    client.buckets["videos"][key] = json.dumps(stale).encode()
+    client.buckets.setdefault("worker", {})[key] = json.dumps(stale).encode()
     assert run_session(SESSION, deps_for(storage, tmp, make_stages([]))) == "ready"
 
 
@@ -302,3 +320,149 @@ def test_in_process_lock_one_job_per_session():
     assert m.try_acquire("s") is False
     m.release("s")
     assert m.try_acquire("s") is True
+
+
+# --- seguridad y robustez (revisión de CS-011) ----------------------------------
+def test_pipeline_never_uploads_json_to_videos_bucket(env):
+    client, storage, tmp = env
+    assert run_session(SESSION, deps_for(storage, tmp, make_stages([]))) == "ready"
+    assert set(client.buckets["videos"]) == {f"{PLAYER}/video.mp4"}  # nada nuevo en videos
+    assert f"{PLAYER}/{SESSION}/state.json" in client.buckets["worker"]
+    with pytest.raises(ValueError):  # el fake imita el allowlist de mime de la migración
+        storage.upload_json("videos", f"{PLAYER}/x.json", {})
+
+
+def test_state_cannot_be_forged_from_videos_bucket(env):
+    client, storage, tmp = env
+    forged = {"completed": ["download", "track", "identify", "metrics", "highlights", "recap"],
+              "artifacts": {"metrics": {"distance_m": 99999}, "recap": {"title": "falso"}},
+              "running_since": time.time() + 10**9}
+    client.buckets["videos"][f"{PLAYER}/{SESSION}/state.json"] = json.dumps(forged).encode()
+    calls = []
+    assert run_session(SESSION, deps_for(storage, tmp, make_stages(calls))) == "ready"
+    assert calls == list(FAKED)
+    assert client.session["metrics"] == METRICS
+
+
+def test_future_running_since_in_worker_state_is_ignored(env):
+    client, storage, tmp = env
+    client.buckets["worker"] = {f"{PLAYER}/{SESSION}/state.json": json.dumps(
+        {"completed": [], "artifacts": {}, "running_since": time.time() + 10**9}).encode()}
+    assert run_session(SESSION, deps_for(storage, tmp, make_stages([]))) == "ready"
+
+
+def test_invalid_metrics_fail_upload_and_are_not_written(env):
+    client, storage, tmp = env
+    stages = make_stages([])
+    bad = lambda ctx: ctx.artifacts.update(metrics={"distance_m": -5})  # noqa: E731
+    stages = [replace(s, fn=bad) if s.name == "metrics" else s for s in stages]
+    assert run_session(SESSION, deps_for(storage, tmp, stages)) == "failed"
+    assert client.session["stage"] == "upload" and "metrics" not in client.session
+
+
+def test_invalid_recap_degrades_without_failing(env):
+    client, storage, tmp = env
+    stages = make_stages([])
+    bad = lambda ctx: ctx.artifacts.update(recap={"title": "solo titulo"})  # noqa: E731
+    stages = [replace(s, fn=bad) if s.name == "recap" else s for s in stages]
+    assert run_session(SESSION, deps_for(storage, tmp, stages)) == "ready"
+    assert client.session.get("recap") is None and client.session["metrics"] == METRICS
+
+
+def test_tracks_are_stored_as_own_file_with_reference_only(env):
+    client, storage, tmp = env
+    run_session(SESSION, deps_for(storage, tmp, make_stages([])))
+    state = json.loads(client.buckets["worker"][f"{PLAYER}/{SESSION}/state.json"])
+    assert "tracks" not in state["artifacts"]
+    assert state["artifacts"]["tracks_ref"] == f"{PLAYER}/{SESSION}/tracks.json"
+
+
+def test_old_highlight_rows_are_deleted_even_with_no_new_ones(env):
+    client, storage, tmp = env
+    client.tables["highlights"] = [{"session_id": SESSION, "clip_path": "viejo"}, {"session_id": "otra"}]
+    out = run_session(SESSION, deps_for(storage, tmp, make_stages([], fail={"highlights"})))
+    assert out == "ready"
+    assert client.tables["highlights"] == [{"session_id": "otra"}]
+
+
+def test_workdir_removed_on_ready(env):
+    client, storage, tmp = env
+    assert run_session(SESSION, deps_for(storage, tmp, make_stages([]))) == "ready"
+    assert not (tmp / SESSION).exists()
+
+
+def test_workdir_removed_on_failed(env):
+    _, storage, tmp = env
+    out = run_session(SESSION, deps_for(storage, tmp, make_stages([], fail={"metrics"})))
+    assert out == "failed" and not (tmp / SESSION).exists()
+
+
+def test_get_row_none_only_when_no_rows_and_errors_propagate(env):
+    client, storage, _ = env
+    assert storage.get_row("sessions", "nope") is None
+
+    class Boom:
+        def table(self, _n):
+            raise ConnectionError("caído")
+
+    with pytest.raises(ConnectionError):
+        Storage(Boom()).get_row("sessions", SESSION)
+
+
+def test_empty_worker_token_gives_503_before_building_supabase_client(monkeypatch):
+    from usports import routes
+
+    def explode():
+        raise AssertionError("no debe construir el cliente de Supabase")
+
+    monkeypatch.setattr(routes, "get_storage", explode)
+    monkeypatch.setattr(routes, "get_settings", lambda: Settings(worker_token=""))
+    routes.get_deps.cache_clear()
+    app = FastAPI()
+    app.include_router(router)
+    r = TestClient(app).post(f"/sessions/{SESSION}/process", headers={"Authorization": "Bearer x"})
+    assert r.status_code == 503 and "WORKER_TOKEN" in r.json()["detail"]
+
+
+def test_vercel_env_defaults_to_sync(env, monkeypatch):
+    _, storage, tmp = env
+    monkeypatch.setenv("VERCEL", "1")
+    c, _ = make_app(storage, tmp, make_stages([]))
+    r = c.post(f"/sessions/{SESSION}/process", headers={"Authorization": "Bearer tok"})
+    assert r.status_code == 200 and r.json()["outcome"] == "ready"
+
+
+def test_sync_when_job_is_busy_returns_202_running(env):
+    _, storage, tmp = env
+    c, manager = make_app(storage, tmp, make_stages([]))
+    assert manager.try_acquire(SESSION)
+    r = c.post(f"/sessions/{SESSION}/process?sync=1", headers={"Authorization": "Bearer tok"})
+    assert r.status_code == 202 and r.json()["outcome"] == "running"
+
+
+def test_recap_stage_adapter_builds_recap_from_artifacts(env, monkeypatch):
+    from usports import recap as recap_mod
+    from usports.contracts import Recap
+
+    client, storage, tmp = env
+    seen = {}
+
+    def fake_make_recap(metrics, avatar_spec, highlights):
+        seen.update(metrics=metrics, avatar=avatar_spec, highlights=highlights)
+        return Recap.model_validate(RECAP)
+
+    monkeypatch.setattr(recap_mod, "make_recap", fake_make_recap)
+    avatar = json.loads((FIX / "avatar_spec.json").read_text())
+    client.tables["players"][0]["avatar_spec"] = avatar
+    ctx = _ctx(storage, tmp, {"metrics": dict(METRICS), "highlights": [
+        {"kind": "sprint", "start_s": 1.0, "end_s": 3.0, "caption": "Sprint", "score": 0.9, "clip_file": "c.mp4"}]})
+    ctx.player = client.tables["players"][0]
+    recap_mod.stage(ctx)
+    assert ctx.artifacts["recap"] == RECAP and len(seen["highlights"]) == 1
+
+
+def _ctx(storage, tmp, artifacts):
+    from usports.pipeline import StageContext
+
+    return StageContext(session_id=SESSION, session={}, player_id=PLAYER, player={}, workdir=tmp,
+                        storage=storage, settings=Settings(), artifacts=artifacts)

@@ -47,39 +47,49 @@ Claves de `ctx.artifacts` por etapa:
                                               ctx.local_files
     recap       (opcional) lee "metrics", "highlights", player["avatar_spec"]
                                               escribe "recap" (dict, `Recap.to_json()`)
-    upload      (interno) sube tracks.json (bucket privado `videos`), clips/reel (bucket `highlights`),
-                escribe en `sessions` tracks_path/metrics/recap e inserta filas en `highlights`.
+    upload      (interno) valida metrics/recap/highlights con los modelos pydantic de contracts.py,
+                sube clips/reel (bucket `highlights`), escribe en `sessions` tracks_path/metrics/recap y
+                reemplaza las filas de `highlights` de la sesión.
 
-Rutas en Storage: `{player_id}/{session_id}/...` (tracks.json, state.json, clips/<archivo>, reel.mp4).
+Rutas en Storage: `{player_id}/{session_id}/...`. state.json y tracks.json van en el bucket PRIVADO
+`worker` (solo service role; el jugador no puede escribirlo). `sessions.tracks_path` se guarda como
+`worker/{player_id}/{session_id}/tracks.json` (con el nombre del bucket como primer segmento). Clips y
+reel van a `highlights/{player_id}/{session_id}/clips/<archivo>` y `.../reel.mp4`.
+`tracks` se persiste como archivo propio (`artifacts["tracks_ref"]`), no dentro de state.json; el pipeline
+lo vuelve a cargar en `ctx.artifacts["tracks"]` al reanudar.
 
 RESUMIBILIDAD (presupuesto de 300 s en Vercel)
 ----------------------------------------------
 El estado (`completed`, `artifacts`, `files`, `running_since`, `degraded`) se guarda en Storage como
-`videos/{player_id}/{session_id}/state.json` (no hay columna en la migración). Un `POST` repetido
+`worker/{player_id}/{session_id}/state.json` (no hay columna en la migración). Un `POST` repetido
 reanuda desde la primera etapa incompleta. Entre etapas se revisa `Deps.time_budget_s`; si se agota, el
 job devuelve "yielded" con el avance guardado.
 
 Un job por sesión: `jobs.JobManager` da un lock en proceso; entre instancias el lock es
 `running_since` (epoch) del state.json, que se ignora si es más viejo que `Deps.stale_after_s`
 (un job caído libera la sesión tras ese tiempo). Es un lock blando (lectura-escritura no atómica).
-Nota: el state.json vive en una carpeta que el jugador puede escribir; por eso las rutas locales de los
-artifacts siempre se resuelven dentro de `workdir`.
+Un `running_since` en el futuro (más allá de una tolerancia de reloj) se considera corrupto y se ignora.
+Las rutas locales de los artifacts siempre se resuelven dentro de `workdir`.
 """
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import json
+import shutil
 import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from usports.contracts import Highlight, Recap, SessionMetrics
 from usports.settings import Settings
 from usports.storage import Storage
 
-STATE_BUCKET = "videos"
+STATE_BUCKET = "worker"
+CLOCK_SKEW_S = 60.0
 
 
 class StageYield(Exception):
@@ -133,19 +143,6 @@ class StageContext:
     time_left: Callable[[], float] = lambda: float("inf")
 
 
-# --- acceso a filas (el cliente real está dentro de Storage) --------------------
-def _client(storage: Storage) -> Any:
-    return storage._client  # noqa: SLF001 - Storage no expone select/insert; no es su Path
-
-
-def get_row(storage: Storage, table: str, row_id: str) -> dict | None:
-    try:
-        res = _client(storage).table(table).select("*").eq("id", row_id).single().execute()
-    except Exception:  # supabase lanza si no hay fila con .single()
-        return None
-    return res.data or None
-
-
 # --- estado ---------------------------------------------------------------------
 def _state_path(player_id: str, session_id: str) -> str:
     return f"{player_id}/{session_id}/state.json"
@@ -155,6 +152,9 @@ def load_state(storage: Storage, player_id: str, session_id: str) -> dict:
     try:
         raw = storage.download(STATE_BUCKET, _state_path(player_id, session_id))
         state = json.loads(raw)
+        rs = state.get("running_since")
+        if not isinstance(rs, (int, float)) or rs > time.time() + CLOCK_SKEW_S:
+            state["running_since"] = None  # ausente, corrupto o en el futuro: no bloquea
         if isinstance(state, dict):
             state.setdefault("completed", [])
             state.setdefault("artifacts", {})
@@ -168,9 +168,27 @@ def load_state(storage: Storage, player_id: str, session_id: str) -> dict:
 
 
 def save_state(storage: Storage, player_id: str, session_id: str, state: dict) -> None:
-    storage.upload(
-        STATE_BUCKET, _state_path(player_id, session_id), json.dumps(state).encode(), "application/json"
-    )
+    persisted = dict(state)
+    persisted["artifacts"] = {k: v for k, v in state["artifacts"].items() if k != "tracks"}
+    storage.upload_json(STATE_BUCKET, _state_path(player_id, session_id), persisted)
+
+
+def _tracks_path(player_id: str, session_id: str) -> str:
+    return f"{player_id}/{session_id}/tracks.json"
+
+
+def _sync_tracks(storage: Storage, player_id: str, session_id: str, state: dict) -> None:
+    """Guarda `artifacts["tracks"]` como su propio archivo (si cambió) y deja solo la referencia."""
+    tracks = state["artifacts"].get("tracks")
+    if tracks is None:
+        return
+    blob = json.dumps(tracks, sort_keys=True)
+    digest = hashlib.sha256(blob.encode()).hexdigest()
+    if state.get("tracks_sha") != digest:
+        path = _tracks_path(player_id, session_id)
+        storage.upload_json(STATE_BUCKET, path, tracks)
+        state["artifacts"]["tracks_ref"] = path
+        state["tracks_sha"] = digest
 
 
 # --- etapas internas ------------------------------------------------------------
@@ -200,11 +218,17 @@ def _inside(workdir: Path, rel: str) -> Path | None:
 def upload_stage(ctx: StageContext) -> None:
     base = f"{ctx.player_id}/{ctx.session_id}"
     fields: dict[str, Any] = {}
-    tracks = ctx.artifacts.get("tracks")
-    if tracks is not None:
-        path = f"{base}/tracks.json"
-        ctx.storage.upload("videos", path, json.dumps(tracks).encode(), "application/json")
-        fields["tracks_path"] = path
+    ref = ctx.artifacts.get("tracks_ref")
+    if ref:
+        fields["tracks_path"] = f"{STATE_BUCKET}/{ref}"
+    # Lo que escribe el service role en `sessions` se valida contra los contratos.
+    if ctx.artifacts.get("metrics") is not None:
+        fields["metrics"] = SessionMetrics.model_validate(ctx.artifacts["metrics"]).to_json()
+    if ctx.artifacts.get("recap") is not None:
+        try:
+            fields["recap"] = Recap.model_validate(ctx.artifacts["recap"]).to_json()
+        except ValueError:
+            ctx.artifacts["recap_invalid"] = True  # el recap degrada; la sesión no falla
     ctx.report(0.3)
     reel_path = None
     reel = ctx.artifacts.get("reel_file")
@@ -212,22 +236,23 @@ def upload_stage(ctx: StageContext) -> None:
         reel_path = ctx.storage.upload("highlights", f"{base}/reel.mp4", f.read_bytes(), "video/mp4")
     rows = []
     for h in ctx.artifacts.get("highlights") or []:
-        f = _inside(ctx.workdir, h.get("clip_file", ""))
+        f = _inside(ctx.workdir, str(h.get("clip_file", "")))
         if f is None:
             continue  # clip perdido: ese highlight se omite, la sesión no falla
-        clip = ctx.storage.upload("highlights", f"{base}/clips/{f.name}", f.read_bytes(), "video/mp4")
-        rows.append({
-            "session_id": ctx.session_id, "kind": h["kind"], "start_s": h["start_s"], "end_s": h["end_s"],
-            "clip_path": clip, "reel_path": reel_path, "caption": h["caption"], "score": h["score"],
-        })
+        clip_path = f"{base}/clips/{f.name}"
+        try:
+            valid = Highlight.model_validate({
+                "kind": h.get("kind"), "start_s": h.get("start_s"), "end_s": h.get("end_s"),
+                "clip_path": clip_path, "reel_path": reel_path,
+                "caption": h.get("caption"), "score": h.get("score"),
+            })
+        except ValueError:
+            continue
+        ctx.storage.upload("highlights", clip_path, f.read_bytes(), "video/mp4")
+        rows.append({"session_id": ctx.session_id, **valid.to_json(), "reel_path": reel_path})
     ctx.report(0.8)
-    if rows:
-        table = _client(ctx.storage).table("highlights")
-        table.delete().eq("session_id", ctx.session_id).execute()  # idempotente al reanudar
-        _client(ctx.storage).table("highlights").insert(rows).execute()
-    for key in ("metrics", "recap"):
-        if ctx.artifacts.get(key) is not None:
-            fields[key] = ctx.artifacts[key]
+    ctx.storage.delete_where("highlights", "session_id", ctx.session_id)  # idempotente al reanudar
+    ctx.storage.insert_rows("highlights", rows)
     if fields:
         ctx.storage.update_session(ctx.session_id, **fields)
 
@@ -257,11 +282,11 @@ def _refresh_paths(ctx: StageContext) -> None:
 def run_session(session_id: str, deps: Deps) -> str:
     """Corre (o reanuda) el pipeline. Devuelve "ready" | "failed" | "yielded" | "busy"."""
     storage = deps.storage
-    row = get_row(storage, "sessions", session_id)
+    row = storage.get_row("sessions", session_id)
     if row is None:
         raise LookupError(f"Sesión {session_id} no encontrada")
     player_id = str(row["player_id"])
-    player = get_row(storage, "players", player_id) or {}
+    player = storage.get_row("players", player_id) or {}
     state = load_state(storage, player_id, session_id)
 
     rs = state.get("running_since")
@@ -271,12 +296,19 @@ def run_session(session_id: str, deps: Deps) -> str:
     workdir = deps.workdir_root / session_id
     workdir.mkdir(parents=True, exist_ok=True)
 
-    # etapas completadas cuyos archivos locales se perdieron (otra instancia) se repiten
-    for i, name in enumerate(list(state["completed"])):
-        if any(not (workdir / rel).exists() for rel in state["files"].get(name, [])):
-            state["completed"] = state["completed"][:i]
-            break
+    # etapas completadas cuyos archivos locales se perdieron (otra instancia, workdir borrado) se repiten
+    state["completed"] = [
+        name for name in state["completed"]
+        if all((workdir / rel).exists() for rel in state["files"].get(name, []))
+    ]
 
+    ref = state["artifacts"].get("tracks_ref")
+    if ref and "tracks" not in state["artifacts"]:
+        try:
+            state["artifacts"]["tracks"] = json.loads(storage.download(STATE_BUCKET, ref))
+        except Exception:  # noqa: BLE001 - tracks perdidos: se rehace desde track
+            state["completed"] = [c for c in state["completed"] if c not in ("track", "identify", "metrics")]
+            state["artifacts"].pop("tracks_ref", None)
     state["running_since"] = time.time()
     save_state(storage, player_id, session_id, state)
 
@@ -295,7 +327,10 @@ def run_session(session_id: str, deps: Deps) -> str:
 
     def finish(outcome: str) -> str:
         state["running_since"] = None
+        _sync_tracks(storage, player_id, session_id, state)
         save_state(storage, player_id, session_id, state)
+        if outcome in ("ready", "failed"):
+            shutil.rmtree(workdir, ignore_errors=True)
         return outcome
 
     ctx = StageContext(
@@ -337,6 +372,7 @@ def run_session(session_id: str, deps: Deps) -> str:
         state["completed"].append(spec.name)
         state["files"][spec.name] = list(ctx.local_files)
         push(spec.name, base + spec.weight)
+        _sync_tracks(storage, player_id, session_id, state)
         save_state(storage, player_id, session_id, state)
 
     storage.update_progress(session_id, stage="ready", progress=100, status="ready")
