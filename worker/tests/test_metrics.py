@@ -178,3 +178,101 @@ def test_session_ends_when_target_leaves_court():
     SessionMetrics.model_validate(compute_metrics(tr, tr.target_track_ids, cal).to_json())
     est = compute_metrics(tr, tr.target_track_ids, None)
     assert "estimad" in est.method_notes.lower() and est.estimated is True
+
+
+# ---- Revisión CS-009: jitter, intensidad, saltos de ID, falsos saltos, zonas ----
+W_PX, H_PX = 1920, 1080
+
+
+def jittered_tracks(path_m, fps, jit_px=0.0, *, kp=False, bbox_h_px=148.0, lifts=None, seed=0, lost=None) -> Tracks:
+    """Un jugador con jitter gaussiano de `jit_px` píxeles en 1080p (pies, bbox y keypoints)."""
+    rng = np.random.default_rng(seed)
+    h = court_mod.homography(CAL)
+    bh = bbox_h_px / H_PX
+    frames = []
+    for i, (t, x, y) in enumerate(path_m):
+        if lost is not None and lost(t):
+            frames.append({"t": round(t, 4), "players": []})
+            continue
+        u, v = h.to_image([(x, y)])[0]
+        u += rng.normal(0, jit_px) / W_PX
+        v += rng.normal(0, jit_px) / H_PX
+        p = {"track_id": 7, "bbox": [u - 0.03, v - bh + rng.normal(0, jit_px) / H_PX, 0.06, bh], "conf": 0.9}
+        if kp:
+            lift = lifts[i] if lifts is not None else 0.0
+            k = [[u, v - bh * 0.9, 0.9] for _ in range(17)]
+            k[11] = [u, v - bh * 0.5 - lift + rng.normal(0, jit_px) / H_PX, 0.9]
+            k[12] = list(k[11])
+            k[15] = [u, v - lift + rng.normal(0, jit_px) / H_PX, 0.9]
+            k[16] = list(k[15])
+            p["keypoints"] = k
+        frames.append({"t": round(t, 4), "players": [p]})
+    return Tracks.model_validate(
+        {"fps": fps, "width": W_PX, "height": H_PX, "frames": frames, "ball": [], "target_track_ids": [7]}
+    )
+
+
+def test_standing_jitter_has_no_phantom_distance():
+    ts = np.arange(2700) / 30.0
+    for jit in (2, 3):
+        for y in (1.0, 7.0, 13.0):
+            m = compute_metrics(jittered_tracks([(t, 7.5, y) for t in ts], 30.0, jit), [7], CAL)
+            assert m.distance_m < 1.0, (jit, y, m.distance_m)
+            assert m.top_speed_kmh < 2.0, (jit, y, m.top_speed_kmh)
+
+
+def test_jittered_walk_distance_within_5_percent():
+    ts = np.arange(2700) / 30.0
+    slow = compute_metrics(jittered_tracks([(t, 7.5, 1 + 12 * t / 90) for t in ts], 30.0, 3), [7], CAL)
+    assert slow.distance_m == pytest.approx(12.0, rel=0.05)
+    ts = np.arange(300) / 30.0
+    brisk = compute_metrics(jittered_tracks([(t, 2.5 + t, 7.0) for t in ts], 30.0, 3), [7], CAL)
+    assert brisk.distance_m == pytest.approx(10.0, rel=0.05)
+    assert brisk.avg_speed_kmh == pytest.approx(3.6, rel=0.08)
+
+
+def test_intensity_series_has_one_point_per_second_of_duration():
+    for fps, secs in [(30.0, 90), (30.0, 10), (29.97, 90), (25.0, 60)]:
+        ts = np.arange(int(round(secs * fps))) / fps
+        m = compute_metrics(jittered_tracks([(t, 7.5, 7.0) for t in ts], fps), [7], CAL)
+        assert len(m.intensity_series) == round(m.duration_s) == secs, (fps, secs, len(m.intensity_series))
+        assert [p.t for p in m.intensity_series] == list(range(secs))
+
+
+def test_id_switch_is_a_segment_break_not_distance():
+    ts = np.arange(300) / 30.0
+    # un ID switch de 1 s a un jugador 4 m a un lado
+    sw = [(t, 11.5 if 100 <= i < 130 else 7.5, 7.0) for i, t in enumerate(ts)]
+    m = compute_metrics(jittered_tracks(sw, 30.0), [7], CAL)
+    assert m.distance_m < 0.5 and m.top_speed_kmh < 2.0 and m.sprints == 0
+    # el target "se queda" en la otra posición (> 1 s): re-ancla, pero el salto no suma distancia
+    stay = [(t, 11.5 if i >= 100 else 7.5, 7.0) for i, t in enumerate(ts)]
+    m2 = compute_metrics(jittered_tracks(stay, 30.0), [7], CAL)
+    assert m2.distance_m < 0.5 and m2.top_speed_kmh < 2.0
+
+
+def test_far_player_keypoint_jitter_is_not_a_jump():
+    ts = np.arange(2700) / 30.0
+    for seed in range(3):
+        tr = jittered_tracks([(t, 7.5, 13.0) for t in ts], 30.0, 3, kp=True, bbox_h_px=148, seed=seed)
+        m = compute_metrics(tr, [7], CAL)
+        assert m.jumps == 0 and m.max_jump_cm == 0.0, (seed, m.jumps)
+
+
+def test_losing_the_target_does_not_end_the_session():
+    ts = np.arange(900) / 30.0  # 30 s
+    # detectado 0-10 s, perdido 12 s, vuelve
+    gap = jittered_tracks([(t, 7.5, 7.0) for t in ts], 30.0, lost=lambda t: 10 <= t < 22)
+    assert detect_session_end(target_timeline(gap, [7], CAL)) is None
+    # perdido hasta el final del video
+    tail = jittered_tracks([(t, 7.5, 7.0) for t in ts], 30.0, lost=lambda t: t >= 10)
+    assert detect_session_end(target_timeline(tail, [7], CAL)) is None
+
+
+def test_corner_three_zone_is_three_points():
+    ct = court_mod.Court(15, 14)
+    z = lambda x, y: int(ct.zone(np.array([x]), np.array([y]))[0])
+    # esquina: línea recta a 0.9 m de la banda (dentro del arco de 6.75 m, pero es triple)
+    assert z(0.85, 1.575) == 2 and z(14.2, 2.5) == 2
+    assert z(1.5, 1.575) == 1  # dentro de la línea de esquina = media distancia
+    assert z(7.5, 1.575) == 0 and z(7.5, 8.4) == 2

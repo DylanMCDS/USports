@@ -1,8 +1,15 @@
 """Motor de métricas del jugador objetivo a partir de tracks (CS-009).
 
-Pipeline: muestras del target -> homografía a metros -> rechazo de saltos imposibles (> 10 m/s)
--> remuestreo uniforme por segmento -> Savitzky-Golay (posición y velocidad) -> métricas.
-Coordenadas de cancha: ver `court.py` (x a lo ancho, y desde la línea de fondo).
+Pipeline: muestras del target -> homografía a metros -> rechazo de saltos imposibles (> 10 m/s; un ID switch
+largo corta el segmento) -> remuestreo uniforme por segmento -> suavizado gaussiano -> métricas.
+
+Coordenadas de cancha (OJO, convención del motor): `x_m` corre A LO ANCHO de la cancha (0..15 m) e `y_m` desde
+la línea de fondo hacia el medio campo (0..14 m, o 0..28 m en cancha completa). La UI debe transponer si dibuja
+la cancha apaisada (largo en horizontal). Ver `court.py`.
+
+Anti-jitter: la posición se suaviza con una gaussiana (sigma 0.3 s) y la velocidad es la cuerda de +-0.3 s
+de esa serie; velocidades < 2 km/h se ponen a 0. La distancia es el largo de camino de la posición suavizada
+muestreada cada 1.5 s, ignorando cuerdas por debajo de una banda muerta (0.07 m/s): un jugador quieto no acumula metros.
 """
 
 from __future__ import annotations
@@ -10,8 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
-from scipy.ndimage import median_filter
-from scipy.signal import savgol_filter
+from scipy.ndimage import gaussian_filter1d, median_filter
 
 from . import court as court_mod
 from .contracts import CourtCalibration, SessionMetrics, Tracks
@@ -20,6 +26,16 @@ MAX_SPEED_MS = 10.0
 SPRINT_KMH = 18.0
 SPRINT_MIN_S = 1.0
 MAX_GAP_S = 1.0  # huecos mayores parten el track en segmentos
+OUTLIER_RESET_S = 1.0  # tras 1 s seguido rechazando muestras se re-ancla (como corte de segmento, sin distancia)
+OUTLIER_MIN_DT_S = 0.1  # el umbral de 10 m/s se evalúa sobre al menos 0.1 s (jitter de 1 frame no es salto)
+OUTLIER_MAX_DT_S = 0.25  # ...y como mucho 0.25 s: el umbral no se relaja mientras se rechaza (ID switch de 4 m)
+POS_SIGMA_S = 0.3  # suavizado gaussiano de la posición
+SPEED_HALF_S = 0.3  # semiancho de la cuerda de velocidad
+SPEED_DEADBAND_KMH = 2.0  # por debajo = quieto
+DIST_STEP_S = 1.5  # muestreo de la distancia (~0.7 Hz)
+DIST_DEADBAND_MS = 0.07  # cuerda mínima (m por s) para contar como movimiento real
+JUMP_SMOOTH_S = 0.06  # sigma del suavizado de cadera/tobillos antes del umbral
+JUMP_MIN_S = 0.1  # un salto dura al menos 0.1 s por encima de JUMP_MIN_CM
 LEAVE_COURT_S = 8.0
 DEFAULT_HEIGHT_M = 1.80
 JUMP_MIN_CM = 12.0
@@ -29,7 +45,7 @@ HIP_CONF = 0.3
 
 METHOD_NOTES = (
     "Estimado por visión a {fps:g} fps con {calib}; la distancia y la velocidad tienen un error aproximado de 10 %. "
-    "Posición = punto medio de los tobillos (o base del bbox), suavizada con Savitzky-Golay; se descartan saltos > 10 m/s. "
+    "Posición = punto medio de los tobillos (o base del bbox), suavizada (gaussiana de 0.3 s; velocidades < 2 km/h = quieto); se descartan saltos > 10 m/s. "
     "Sprint = más de 18 km/h durante al menos 1 s. El salto se mide por el ascenso de la cadera junto con los tobillos, "
     "escalado con la estatura en píxeles ({height:.2f} m {height_src}); es solo orientativo. "
     "Los tiros son una heurística: balón junto a las muñecas que luego sube por encima de la cabeza y se separa de las manos; "
@@ -48,6 +64,7 @@ class _Sample:
     wrists: list  # [(u, v)] muñecas confiables
     x: float = 0.0
     y: float = 0.0
+    brk: bool = False  # True = re-anclaje tras un salto sostenido: abre un segmento nuevo (sin distancia)
 
 
 @dataclass
@@ -59,6 +76,7 @@ class Timeline:
     y_m: np.ndarray
     speed_kmh: np.ndarray
     hip_y: np.ndarray  # y normalizada de la cadera (nan si no hay pose)
+    dist_m: np.ndarray  # metros recorridos que se atribuyen a cada muestra (cuerdas cada 1.5 s con banda muerta)
     jump_cm: np.ndarray  # ascenso de cadera sobre su línea base (0 si no hay salto)
     height_px: np.ndarray  # alto del bbox normalizado (estatura en píxeles)
     in_court: np.ndarray
@@ -75,7 +93,7 @@ class Timeline:
 
     def per_second(self) -> dict[str, np.ndarray]:
         """Resumen a 1 Hz: t entero, x_m/y_m/speed_kmh promedio, jump_cm máximo (nan donde no hay muestras)."""
-        n = int(np.ceil(self.duration_s))
+        n = int(np.ceil(self.duration_s - 1e-3))
         out = {k: np.full(n, np.nan) for k in ("x_m", "y_m", "speed_kmh", "jump_cm")}
         sec = np.floor(self.t).astype(int)
         for s in range(n):
@@ -119,19 +137,24 @@ def _extract(tracks: Tracks, target_ids) -> list[_Sample]:
 
 
 def _reject_outliers(samples: list[_Sample], max_ms: float = MAX_SPEED_MS) -> list[_Sample]:
+    """Descarta muestras con velocidad imposible respecto al ancla. Si el rechazo dura >= OUTLIER_RESET_S el
+    ancla era el outlier (o hubo un ID switch persistente): se re-ancla marcando `brk` (el salto no suma distancia)."""
     kept: list[_Sample] = []
-    rejected = 0
+    first_rej: float | None = None
     for s in samples:
         if not kept:
             kept.append(s)
             continue
         last = kept[-1]
-        dt = max(s.t - last.t, 1e-6)
+        dt = min(max(s.t - last.t, OUTLIER_MIN_DT_S), OUTLIER_MAX_DT_S)
         d = float(np.hypot(s.x - last.x, s.y - last.y))
-        if d / dt > max_ms and rejected < 5:
-            rejected += 1
-            continue
-        rejected = 0  # tras 5 rechazos seguidos se re-ancla (el outlier era el ancla)
+        if d / dt > max_ms:
+            if first_rej is None:
+                first_rej = s.t
+            if s.t - first_rej < OUTLIER_RESET_S:
+                continue
+            s.brk = True
+        first_rej = None
         kept.append(s)
     return kept
 
@@ -142,6 +165,40 @@ def _interp(t_new, t, vals):
     if ok.sum() == 0:
         return np.full(len(t_new), np.nan)
     return np.interp(t_new, t[ok], vals[ok])
+
+
+def _smooth(v: np.ndarray, fps: float) -> np.ndarray:
+    """Gaussiana con extensión impar en los bordes (no encoge las rampas lineales en los extremos)."""
+    n = len(v)
+    if n < 3:
+        return v.copy()
+    sig = POS_SIGMA_S * fps
+    pad = min(int(np.ceil(4 * sig)), n - 1)
+    ext = np.concatenate([2 * v[0] - v[pad:0:-1], v, 2 * v[-1] - v[-2 : -pad - 2 : -1]])
+    return gaussian_filter1d(ext, sig, mode="nearest")[pad : pad + n]
+
+
+def _speed_and_distance(xs: np.ndarray, ys: np.ndarray, tg: np.ndarray, fps: float):
+    """(velocidad km/h por muestra, metros atribuidos a cada muestra) de una posición ya suavizada."""
+    n = len(xs)
+    spd = np.zeros(n)
+    dist = np.zeros(n)
+    if n < 2:
+        return spd, dist
+    h = max(int(round(SPEED_HALF_S * fps)), 1)
+    lo = np.clip(np.arange(n) - h, 0, n - 1)
+    hi = np.clip(np.arange(n) + h, 0, n - 1)
+    span = np.maximum(tg[hi] - tg[lo], 1e-6)
+    v = np.hypot(xs[hi] - xs[lo], ys[hi] - ys[lo]) / span
+    spd = np.minimum(v, MAX_SPEED_MS) * 3.6
+    spd[spd < SPEED_DEADBAND_KMH] = 0.0
+    k = max(int(round(DIST_STEP_S * fps)), 1)
+    idx = list(range(0, n - 1, k)) + [n - 1]
+    for a, b in zip(idx[:-1], idx[1:]):
+        chord = float(np.hypot(xs[b] - xs[a], ys[b] - ys[a]))
+        if chord >= DIST_DEADBAND_MS * (tg[b] - tg[a]):
+            dist[b] = chord
+    return spd, dist
 
 
 def target_timeline(
@@ -156,7 +213,7 @@ def target_timeline(
     hom = court_mod.homography(calibration)
     ct = hom.court
     height_m = float(player_height_hint) if player_height_hint else DEFAULT_HEIGHT_M
-    duration = (max((f.t for f in tracks.frames), default=0.0) + dt) if tracks.frames else 0.0
+    duration = round(max((f.t for f in tracks.frames), default=0.0) + dt, 3) if tracks.frames else 0.0
 
     samples = _extract(tracks, target_ids)
     if samples:
@@ -167,12 +224,12 @@ def target_timeline(
 
     segs: list[list[_Sample]] = []
     for s in samples:
-        if segs and s.t - segs[-1][-1].t <= MAX_GAP_S:
+        if segs and not s.brk and s.t - segs[-1][-1].t <= MAX_GAP_S:
             segs[-1].append(s)
         else:
             segs.append([s])
 
-    cols = {k: [] for k in ("t", "x", "y", "spd", "hip", "jump", "h")}
+    cols = {k: [] for k in ("t", "x", "y", "spd", "dist", "hip", "jump", "h")}
     for seg in segs:
         t0, t1 = seg[0].t, seg[-1].t
         n = int(round((t1 - t0) / dt)) + 1
@@ -183,30 +240,22 @@ def target_timeline(
         hip = _interp(tg, ts, [np.nan if s.hip_y is None else s.hip_y for s in seg])
         ank = _interp(tg, ts, [np.nan if s.ankle_y is None else s.ankle_y for s in seg])
         hgt = float(np.median([s.bbox[3] for s in seg]))
-        if n >= 5:
-            win = min(_odd(round(0.7 * fps)), n if n % 2 else n - 1)
-            if win >= 5:
-                xs = savgol_filter(x, win, 2, mode="interp")
-                ys = savgol_filter(y, win, 2, mode="interp")
-                vx = savgol_filter(x, win, 2, deriv=1, delta=dt, mode="interp")
-                vy = savgol_filter(y, win, 2, deriv=1, delta=dt, mode="interp")
-            else:
-                xs, ys = x, y
-                vx, vy = np.gradient(x, dt), np.gradient(y, dt)
-        elif n >= 2:
-            xs, ys = x, y
-            vx, vy = np.gradient(x, dt), np.gradient(y, dt)
-        else:
-            xs, ys, vx, vy = x, y, np.zeros(1), np.zeros(1)
-        spd = np.minimum(np.hypot(vx, vy), MAX_SPEED_MS) * 3.6
+        xs, ys = _smooth(x, fps), _smooth(y, fps)
+        spd, dist = _speed_and_distance(xs, ys, tg, fps)
 
         jump = np.zeros(n)
         if not np.isnan(hip).all() and not np.isnan(ank).all() and hgt > 0:
             size = _odd(round(2.0 * fps), 3)
-            hb = median_filter(np.nan_to_num(hip, nan=np.nanmedian(hip)), size=size, mode="nearest")
-            ab = median_filter(np.nan_to_num(ank, nan=np.nanmedian(ank)), size=size, mode="nearest")
-            lift_h = (hb - np.nan_to_num(hip, nan=np.nanmedian(hip))) / hgt
-            lift_a = (ab - np.nan_to_num(ank, nan=np.nanmedian(ank))) / hgt
+            sig = JUMP_SMOOTH_S * fps
+            hs = np.nan_to_num(hip, nan=np.nanmedian(hip))
+            as_ = np.nan_to_num(ank, nan=np.nanmedian(ank))
+            if n >= 3:  # suaviza el jitter de keypoints antes de umbralizar
+                hs = gaussian_filter1d(hs, sig, mode="nearest")
+                as_ = gaussian_filter1d(as_, sig, mode="nearest")
+            hb = median_filter(hs, size=size, mode="nearest")
+            ab = median_filter(as_, size=size, mode="nearest")
+            lift_h = (hb - hs) / hgt
+            lift_a = (ab - as_) / hgt
             # cadera sube Y los tobillos también (descarta pararse de una sentadilla)
             valid = (lift_h > 0) & (lift_a >= 0.4 * lift_h)
             jump = np.where(valid, np.minimum(lift_h * height_m * 100.0, JUMP_MAX_CM), 0.0)
@@ -215,6 +264,7 @@ def target_timeline(
         cols["x"].append(xs)
         cols["y"].append(ys)
         cols["spd"].append(spd)
+        cols["dist"].append(dist)
         cols["hip"].append(hip)
         cols["jump"].append(jump)
         cols["h"].append(np.full(n, hgt))
@@ -228,6 +278,7 @@ def target_timeline(
         x_m=x_m,
         y_m=y_m,
         speed_kmh=cat("spd"),
+        dist_m=cat("dist"),
         hip_y=cat("hip"),
         jump_cm=cat("jump"),
         height_px=cat("h"),
@@ -242,17 +293,15 @@ def target_timeline(
 
 
 def detect_session_end(timeline: Timeline, leave_s: float = LEAVE_COURT_S) -> float | None:
-    """Instante (`ended_at`, s) del último momento en cancha si el target sale del polígono > leave_s
-    (o deja de detectarse > leave_s); None si la sesión dura hasta el fin del video."""
+    """Instante (`ended_at`, s) del último momento en cancha si el target SALE del polígono de la cancha
+    > leave_s; None si no (la sesión dura hasta el fin del video). Perder la detección del target
+    (oclusión, huecos, cola sin detecciones) NO termina la sesión: solo cuentan muestras fuera del polígono."""
     t, ins = timeline.t, timeline.in_court
     if len(t) == 0:
         return 0.0
     last_in = None  # último instante dentro
     out_since = None
-    prev_t = None
     for ti, ok in zip(t, ins):
-        if prev_t is not None and ti - prev_t > leave_s and last_in is not None:
-            return float(last_in)  # hueco de detección largo
         if ok:
             last_in, out_since = ti, None
         else:
@@ -260,9 +309,6 @@ def detect_session_end(timeline: Timeline, leave_s: float = LEAVE_COURT_S) -> fl
                 out_since = ti
             if last_in is not None and ti - out_since > leave_s:
                 return float(last_in)
-        prev_t = ti
-    if timeline.duration_s - t[-1] > leave_s:
-        return float(last_in if last_in is not None else t[-1])
     return None
 
 
@@ -326,8 +372,7 @@ def compute_metrics(
         mask &= tl.t <= ended + 1e-9
     on_court_s = float(mask.sum() * dt)
 
-    speed_ms = tl.speed_kmh / 3.6
-    distance = float((speed_ms[mask]).sum() * dt)
+    distance = float(tl.dist_m[mask].sum())
     top = float(tl.speed_kmh[mask].max()) if mask.any() else 0.0
     avg = distance / on_court_s * 3.6 if on_court_s > 0 else 0.0
 
@@ -338,7 +383,7 @@ def compute_metrics(
 
     jumps, max_jump = 0, 0.0
     for a, b in _runs(mask & (tl.jump_cm > JUMP_MIN_CM)):
-        if (b - a) * dt <= 1.5:
+        if JUMP_MIN_S - 1e-6 <= (b - a) * dt <= 1.5:
             jumps += 1
             max_jump = max(max_jump, float(tl.jump_cm[a:b].max()))
 
@@ -347,7 +392,7 @@ def compute_metrics(
         shots = [s for s in shots if s <= ended]
 
     # Intensidad a 1 Hz (velocidad media de cada segundo; 0 sin muestras)
-    n_sec = int(np.ceil(tl.duration_s))
+    n_sec = int(np.ceil(tl.duration_s - 1e-3))
     sec = np.floor(tl.t).astype(int)
     intensity = []
     for s in range(n_sec):

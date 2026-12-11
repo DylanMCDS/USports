@@ -1,5 +1,9 @@
 """Geometría de cancha: homografía imagen -> metros, zonas y rejilla del heatmap.
 
+ATENCIÓN a los ejes: `x` corre A LO ANCHO de la cancha (0..15 m) e `y` corre desde la línea de fondo hacia el
+medio campo (0..14 m; 0..28 m en cancha completa), es decir, el LARGO está en `y`. La UI que dibuje la cancha
+apaisada (largo en horizontal) debe transponer (x <-> y).
+
 Convenciones (las del contrato `calibration`):
 - Esquinas normalizadas 0-1 en orden baseline_left, baseline_right, halfline_right, halfline_left.
 - Coordenadas de cancha en metros: x = 0..width_m a lo ancho (0 = izquierda vista desde el aro),
@@ -34,6 +38,7 @@ HOOP_Y_M = 1.575  # centro del aro desde la línea de fondo
 KEY_HALF_WIDTH_M = 2.45  # pintura FIBA 4.9 m
 KEY_LENGTH_M = 5.8
 THREE_RADIUS_M = 6.75
+CORNER_THREE_M = 0.9  # la línea de triple de esquina está a 0.9 m de la banda
 
 # Esquinas por defecto para la estimación sin calibración: cámara elevada de frente a media cancha.
 _FALLBACK_CORNERS = [(0.06, 0.86), (0.94, 0.86), (0.78, 0.34), (0.22, 0.34)]
@@ -82,13 +87,16 @@ class Court:
         return (x >= -margin_m) & (x <= self.width_m + margin_m) & (y >= -margin_m) & (y <= self.length_m + margin_m)
 
     def zone(self, x, y):
-        """Zona por punto: 0 paint, 1 midrange, 2 three (sobre coordenadas plegadas)."""
+        """Zona por punto: 0 paint, 1 midrange, 2 three (sobre coordenadas plegadas).
+
+        Triple = fuera del arco de 6.75 m O dentro de los 0.9 m de la banda (tramo recto de la esquina)."""
         x = np.asarray(x, dtype=float)
         yf = np.asarray(self.fold_y(np.asarray(y, dtype=float)))
         cx = self.width_m / 2
         dist = np.hypot(x - cx, yf - HOOP_Y_M)
         paint = (np.abs(x - cx) <= KEY_HALF_WIDTH_M) & (yf <= KEY_LENGTH_M)
-        three = (dist > THREE_RADIUS_M) & ~paint
+        corner = (x <= CORNER_THREE_M) | (x >= self.width_m - CORNER_THREE_M)
+        three = ((dist > THREE_RADIUS_M) | corner) & ~paint
         out = np.ones(x.shape, dtype=int)
         out[paint] = 0
         out[three] = 2
