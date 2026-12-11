@@ -130,6 +130,21 @@ def test_pydantic_failure_falls_back(metrics, avatar, highlights):
 
 
 def test_missing_api_key_uses_template(metrics, avatar, highlights, monkeypatch):
-    monkeypatch.setattr("usports.settings.get_settings", lambda: SimpleNamespace(anthropic_api_key=""))
+    monkeypatch.setattr(recap_mod, "get_settings", lambda: SimpleNamespace(anthropic_api_key=""))
     out = recap_mod.make_recap(metrics, avatar, highlights)
     assert out.title == "Tu sesión en cancha"
+
+
+def test_common_basketball_phrases_pass(metrics, highlights):
+    r = Recap.model_validate(_good(metrics))
+    for tip in ("Dominaste desde la línea de tres.", "Fuiste uno de los más rápidos.", "Un tiro de dos y un triple."):
+        assert recap_mod.numbers_ok(r.model_copy(update={"coach_tip": tip}), metrics, highlights)
+    bad = r.model_copy(update={"coach_tip": "Hiciste veinte sprints."})
+    assert not recap_mod.numbers_ok(bad, metrics, highlights)
+
+
+def test_template_passes_when_three_zone_largest(metrics, highlights):
+    m = metrics.model_copy(update={"zones": metrics.zones.model_copy(update={"paint": 0.1, "midrange": 0.2, "three": 0.7})})
+    out = recap_mod.template_recap(m, highlights)
+    assert "línea de tres" in out.bullets[2]
+    assert recap_mod.numbers_ok(out, m, highlights)

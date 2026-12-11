@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .settings import get_settings
 from .contracts import AvatarSpec, Badge, Highlight, Recap, SessionMetrics
 
 log = logging.getLogger(__name__)
@@ -77,9 +78,10 @@ def compute_badges(metrics: SessionMetrics) -> list[Badge]:
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
 
 
-_WORDS = {w: i for i, w in enumerate(
-    "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince "
-    "dieciséis diecisiete dieciocho diecinueve veinte".split())}
+# uno/dos/tres quedan fuera: son español de baloncesto normal ("línea de tres", "uno de los más rápidos").
+_WORDS = {w: i for i, w in {0: "cero", 4: "cuatro", 5: "cinco", 6: "seis", 7: "siete", 8: "ocho",
+          9: "nueve", 10: "diez", 11: "once", 12: "doce", 13: "trece", 14: "catorce", 15: "quince",
+          16: "dieciséis", 17: "diecisiete", 18: "dieciocho", 19: "diecinueve", 20: "veinte"}.items()}
 _WORDS.update({"treinta": 30, "cuarenta": 40, "cincuenta": 50, "sesenta": 60, "setenta": 70,
                "ochenta": 80, "noventa": 90, "cien": 100})
 
@@ -181,8 +183,6 @@ def make_recap(
     badges = compute_badges(metrics)
     try:
         if client is None:
-            from .settings import get_settings
-
             if not get_settings().anthropic_api_key:
                 raise RuntimeError("sin ANTHROPIC_API_KEY")
             client = _default_client()
