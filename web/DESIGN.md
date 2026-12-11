@@ -25,6 +25,9 @@
 | `--bg` | `#0B0D10` | page (asphalt at night) |
 | `--surface` | `#15181D` | the one container level |
 | `--line` | `#262B33` | hairlines, court lines at rest |
+| `--line-strong` | `#5C6570` | borders of interactive controls (ghost button), 3:1 on `--bg` |
+| `--focus` | `var(--text)` | focus ring (never `--glow`) |
+| `--heat-0..3` | `--bg` / `#5A2A12` / `--accent` / `--glow` | heatmap ramp stops |
 | `--text` / `--text-2` | `#F4F1EA` / `#9BA1A9` | body / secondary |
 | `--accent` | `#FF5A1F` | the primary action and the brand moment (basketball orange), nothing else |
 | `--accent-ink` | `#0B0D10` | text on the accent |
