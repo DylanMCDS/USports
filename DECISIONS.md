@@ -20,3 +20,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797024049 | CS-039 | radialGradient por celda; mayor resto | Why: spec
 - 1797024109 | CS-027 | latency_ms en payload junto al chunk | Why: court_scene_chunk es estricto
 - 1797024303 | CS-040 | liberada por decisión del humano | Why: selecting_marker_seeks_reel necesita reel reproducible en /s/fixture: src llega null (sin NEXT_PUBLIC_SUPABASE_URL) y conectar chart↔reel exige SummaryView.tsx, fuera de Paths
+- 1797024746 | CS-043 | 422 se reconoce por el mensaje del servidor (cuerpo entero): StepError no trae status y api.ts está fuera de Paths | Why: spec pide copy propio para foto de medio cuerpo
