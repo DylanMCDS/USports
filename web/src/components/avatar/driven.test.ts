@@ -264,13 +264,14 @@ describe("shared_materials_and_driven_mode", () => {
     const A = buildCharacter(spec);
     A.setReveal({ k: { skin: 0, face: 0, hair: 0, top: 0, bottom: 0, shoes: 0, acc: 0 } });
     const B = buildCharacter(spec);
-    const topB = [...new Set<THREE.Material>()];
+    const topB: THREE.MeshToonMaterial[] = [];
     B.root.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.MeshToonMaterial | undefined;
       if (m?.userData?.group === "top" && !m.userData.fade) topB.push(m);
     });
     expect(topB.length).toBeGreaterThan(0);
-    expect("#" + topB.find((m) => m.userData.final.getHexString() === spec.top.primary.slice(1).toLowerCase())!.color.getHexString()).toBe(spec.top.primary.toLowerCase());
+    const primary = topB.find((m) => "#" + m.color.getHexString() === spec.top.primary.toLowerCase());
+    expect(primary).toBeDefined();
     expect(sharedTemplateCount()).toBe(0);
     A.dispose();
     B.dispose();
