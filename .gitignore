@@ -16,3 +16,7 @@ playwright-report/
 web/AGENTS.md
 .vercel
 .env*
+.uak-env
+.claude/settings.local.json
+*.pyc
+dist/
