@@ -13,7 +13,8 @@ Fecha: 2026-12-11. Repo: https://github.com/DylanMCDS/USports (rama `main`).
   - Después corre la suite completa (`cd web && npx vitest run && npx tsc --noEmit && npm run lint && PW_PORT=3190 npx playwright test`; `cd worker && uv run pytest -q`).
   - Al final, `git push origin main`.
 - **Dependencias:** solo las agrega el orquestador en `main`. Los builders no tocan los lockfiles.
-- **Usuario:** se le habla en español y sin uak kit. Nunca se leen ni imprimen secretos.
+- **Usuario:** se le habla en español. Nunca se leen ni imprimen secretos.
+- **UAK (desde 2026-12-11):** kit en modo sprint, stack nextjs. Backlog en `.uak/TASKS.md` (CS-013 a CS-056, los pendientes); estado en la rama `claims`. Cada agente: `bash .uak/bin/uak start` y `bash .uak/bin/wt new ID`. Los tickets CS-028 a CS-056 salen del cruce con el repo equivocado de UTSports.
 
 ## Estado de los tickets
 

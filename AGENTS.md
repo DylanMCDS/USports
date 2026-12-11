@@ -4,7 +4,7 @@ Core rules for every agent and harness. Read once per session.
 Mode: `.uak/PROJECT.md` → `Mode: sprint` (hackathon) or `marathon` (product); also read `.uak/modes/<mode>.md`. The human picks the mode at install; never choose, infer or change it.
 `uak X` means `bash .uak/bin/uak X`. Every rule's reason: `.uak/docs/WHY.md`.
 
-**USports:** lee también `CLAUDE.md` (raíz), `docs/PLAN.md` (reglas comunes) y `web/DESIGN.md` para toda UI. Esas reglas del proyecto mandan cuando chocan con este archivo: commits sin co-autores de IA, tests primero, textos de UI en español, `npx next typegen` antes de `tsc`, un `PW_PORT` propio por agente (3190-3199) y secretos solo en `web/.env.local` y `worker/.env`.
+Ver `CLAUDE.md`.
 
 ## 1. Authority and limits
 1. Obey in order: responsible human → `.uak/PROJECT.md` → task criteria → this file → mode file → your judgment.
