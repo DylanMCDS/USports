@@ -1,26 +1,150 @@
 @import "tailwindcss";
 
+/* Night Court · tokens (web/DESIGN.md) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #0b0d10;
+  --surface: #15181d;
+  --line: #262b33;
+  --text: #f4f1ea;
+  --text-2: #9ba1a9;
+  --accent: #ff5a1f;
+  --accent-ink: #0b0d10;
+  --glow: #ffd7a8;
+  --ok: #3ddc84;
+  --warn: #ffc53d;
+  --bad: #ff4d5e;
+  --ok-ink: #0b0d10;
+  --warn-ink: #0b0d10;
+  --bad-ink: #0b0d10;
+  --line-strong: #5c6570; /* 3.3:1 on --bg: borders of ghost controls */
+  --focus: var(--text);
+  --heat-0: var(--bg);
+  --heat-1: #5a2a12;
+  --heat-2: var(--accent);
+  --heat-3: var(--glow);
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-ui: 160ms;
+  --dur-sheet: 320ms;
+  --dur-count: 600ms;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-focus: var(--focus);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-glow: var(--glow);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn-ink: var(--warn-ink);
+  --color-bad-ink: var(--bad-ink);
+
+  --font-display: var(--nf-display), "Arial Narrow", sans-serif;
+  --font-body: var(--nf-body), system-ui, sans-serif;
+
+  --text-caption: 12px;
+  --text-body: 16px;
+  --text-lead: 21px;
+  --text-title: 28px;
+  --text-h2: 38px;
+  --text-h1: 50px;
+  --text-hero: 67px;
+  --text-mega: 96px;
+
+  --radius-control: 10px;
+  --radius-tile: 18px;
+  --radius-sheet: 28px;
+
+  --shadow-lift: var(--shadow);
+  --container-page: 1200px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  line-height: 0.95;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Motion primitives */
+@keyframes sk-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes ring-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes scan {
+  0% { transform: translateY(100%); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(-100%); opacity: 0; }
+}
+@keyframes ball {
+  /* top = ball in the hand, bottom = floor contact */
+  0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(0.3, 0, 0.8, 0.4); }
+  50% { transform: translateY(32px); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+}
+@keyframes breathe {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.skeleton {
+  background: linear-gradient(100deg, var(--surface) 30%, var(--line) 50%, var(--surface) 70%);
+  background-size: 200% 100%;
+  animation: sk-shimmer 1.6s linear infinite;
+}
+.ring-spin { animation: ring-spin 0.9s linear infinite; transform-origin: center; }
+.scan { animation: scan 3.6s var(--ease) infinite; }
+.ball { animation: ball 0.9s infinite; }
+.breathe { animation: breathe 3.2s ease-in-out infinite; }
+.rise { animation: rise 0.7s var(--ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton { background: var(--surface); }
+  .scan { opacity: 0; }
 }
