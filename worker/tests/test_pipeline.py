@@ -200,8 +200,10 @@ def test_required_stage_failure_marks_failed_with_stage(env):
 
 def test_missing_stage_module_fails_clearly(env):
     client, storage, tmp = env
-    out = run_session(SESSION, deps_for(storage, tmp, STAGES))
-    assert out == "failed" and "usports.tracking" in client.session["error"]
+    # `track` ya existe (CS-019): se apunta a un módulo que nunca existirá para probar el mensaje
+    stages = [replace(s, ref="usports.no_existe:stage") if s.name == "track" else s for s in STAGES]
+    out = run_session(SESSION, deps_for(storage, tmp, stages))
+    assert out == "failed" and "usports.no_existe" in client.session["error"]
 
 
 def test_rejects_foreign_video_path(env):

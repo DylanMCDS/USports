@@ -446,3 +446,33 @@ def compute_metrics(
             "method_notes": notes,
         }
     )
+
+
+def stage(ctx) -> None:
+    """Etapa de pipeline (CS-011/019): `tracks` + `player_track_id` (o `target_track_ids`) -> `metrics`.
+
+    La calibración sale de `courts.calibration` de la cancha de la sesión; sin ella se usa la estimación por
+    perspectiva (`None`). También deja `ended_at_s` (None si el jugador no abandonó la cancha).
+    """
+    tracks = Tracks.model_validate(ctx.artifacts["tracks"])
+    ids = ctx.artifacts.get("target_track_ids")
+    if ids is None:
+        pid = ctx.artifacts.get("player_track_id")
+        ids = [] if pid is None else [pid]
+    ids = list(ids) or list(tracks.target_track_ids)
+    if not ids:
+        raise ValueError("No se identificó al jugador en el video (sin player_track_id).")
+    calibration = None
+    court_id = ctx.session.get("court_id")
+    if court_id:
+        try:
+            row = ctx.storage.get_row("courts", str(court_id))
+            if row and row.get("calibration"):
+                calibration = CourtCalibration.model_validate(row["calibration"])
+        except Exception:  # noqa: BLE001 - sin calibración usable: estimación por perspectiva
+            calibration = None
+    hint = (ctx.player or {}).get("height_m")
+    ctx.report(0.2)
+    ctx.artifacts["ended_at_s"] = detect_session_end(target_timeline(tracks, ids, calibration, hint))
+    ctx.report(0.6)
+    ctx.artifacts["metrics"] = compute_metrics(tracks, ids, calibration, hint).to_json()

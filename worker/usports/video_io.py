@@ -33,8 +33,9 @@ def read_meta(path: str | Path) -> VideoMeta:
     return VideoMeta(fps=fps, width=width, height=height, frame_count=count, duration_s=count / fps)
 
 
-def iter_frames(path: str | Path, stride: int = 1) -> Iterator[tuple[int, float, np.ndarray]]:
-    """Genera (indice, t_segundos, frame_bgr) cada `stride` frames. Los intermedios solo se saltan (grab)."""
+def iter_frames(path: str | Path, stride: int = 1, start: int = 0) -> Iterator[tuple[int, float, np.ndarray]]:
+    """Genera (indice, t_segundos, frame_bgr) cada `stride` frames desde el frame `start` (múltiplo de stride).
+    Los intermedios solo se saltan (grab)."""
     if stride < 1:
         raise ValueError("stride debe ser >= 1")
     cap = cv2.VideoCapture(str(path))
@@ -43,6 +44,10 @@ def iter_frames(path: str | Path, stride: int = 1) -> Iterator[tuple[int, float,
             raise ValueError(f"No se pudo abrir el video: {path}")
         fps = float(cap.get(cv2.CAP_PROP_FPS)) or 30.0
         idx = 0
+        while idx < start:  # reanudar: saltar sin decodificar
+            if not cap.grab():
+                return
+            idx += 1
         while True:
             if idx % stride == 0:
                 ok, frame = cap.read()
