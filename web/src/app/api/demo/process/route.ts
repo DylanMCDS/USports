@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { env } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -58,9 +59,9 @@ export async function POST(req: Request) {
   const sessionId = session.data.id as string;
 
   try {
-    const res = await fetch(`${process.env.WORKER_URL}/sessions/${sessionId}/process`, {
+    const res = await fetch(`${env.workerUrl().replace(/\/$/, "")}/sessions/${sessionId}/process`, {
       method: "POST",
-      headers: { authorization: `Bearer ${process.env.WORKER_TOKEN ?? ""}` },
+      headers: { authorization: `Bearer ${env.workerToken()}` },
       signal: AbortSignal.timeout(30_000),
     });
     if (!res.ok && res.status !== 409) throw new Error(`worker ${res.status}`); // 409: ya hay un job para esta sesión

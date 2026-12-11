@@ -88,7 +88,7 @@ export default function DemoFlow() {
       try {
         const selfiePath = await uploadSelfie(sb, player.id, file);
         const next = await requestAvatar(selfiePath);
-        await saveProfile(sb, player.id, { avatar_spec: next, selfie_path: selfiePath, avatar_png_path: null }).catch(() => undefined);
+        await saveProfile(sb, player.id, { avatar_spec: next, selfie_path: selfiePath, avatar_png_path: null }); // el worker identifica por la ropa: debe quedar guardado
         setSpec(next);
       } catch (e) {
         setPhotoError(msg(e, "No pudimos crear tu avatar. Intenta con otra foto."));
@@ -128,13 +128,16 @@ export default function DemoFlow() {
       if (!res.ok) throw new Error("sin ejemplo");
       const blob = await res.blob();
       const parsed = AvatarSpecSchema.parse(defaultSpec);
-      setSpec((s) => s ?? parsed);
+      if (!spec) {
+        await saveProfile(sb, player.id, { avatar_spec: parsed, selfie_path: null, avatar_png_path: null });
+        setSpec(parsed);
+      }
       setStep("video");
       await onVideo(new File([blob], "partido-ejemplo.mp4", { type: "video/mp4" }));
     } catch {
       setPhotoError("No pudimos cargar el ejemplo. Sube tu foto y tu video.");
     }
-  }, [sb, player, onVideo]);
+  }, [sb, player, spec, onVideo]);
 
   const analyze = useCallback(async () => {
     if (!sb || !videoPath) return;

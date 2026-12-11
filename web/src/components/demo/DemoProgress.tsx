@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AvatarSpec } from "@/lib/contracts";
-import { fetchSession, type SessionRow } from "@/components/checkin/api";
+import { withTimeout, type SessionRow } from "@/components/checkin/api";
+import { TrackedVideo } from "@/components/tracking/TrackedVideo";
+import type { Tracks } from "@/lib/contracts";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ProgressRing } from "@/components/ui/ProgressRing";
@@ -15,6 +17,12 @@ import { humanStage } from "./stages";
 const Avatar3D = dynamic(() => import("@/components/avatar/Avatar3D"), { ssr: false, loading: () => <div className="skeleton h-full w-full" /> });
 
 const POLL_MS = 3000; // red de seguridad si Realtime se cae
+const COLS = "id, status, stage, progress, error, tracks_path";
+
+async function fetchRow(sb: SupabaseClient, id: string): Promise<Row | null> {
+  const { data, error } = await withTimeout(sb.from("sessions").select(COLS).eq("id", id), "Leer tu sesión");
+  return error ? null : ((data?.[0] as Row | undefined) ?? null);
+}
 
 type Row = SessionRow & { tracks_path?: string | null };
 
@@ -33,6 +41,28 @@ export default function DemoProgress({ sb, sessionId, spec, previewUrl, corners,
   const router = useRouter();
   const [row, setRow] = useState<Row>({ id: sessionId, status: "processing", stage: null, progress: 0, error: null });
   const navigated = useRef(false);
+  const [tracks, setTracks] = useState<Tracks | null>(null);
+  const tracksPath = row.tracks_path ?? null;
+
+  // la vista previa del tracking aparece en cuanto el worker sube tracks.json
+  useEffect(() => {
+    if (!tracksPath) return;
+    let stop = false;
+    void (async () => {
+      try {
+        const { data } = await sb.auth.getSession();
+        const res = await fetch(`/api/demo/tracks?session_id=${sessionId}`, { headers: { authorization: `Bearer ${data.session?.access_token ?? ""}` } });
+        if (!res.ok) return;
+        const body = (await res.json()) as { tracks?: Tracks };
+        if (!stop && body.tracks) setTracks(body.tracks);
+      } catch {
+        /* la vista previa es opcional: sin ella se sigue con el video local */
+      }
+    })();
+    return () => {
+      stop = true;
+    };
+  }, [sb, sessionId, tracksPath]);
 
   useEffect(() => {
     let stop = false;
@@ -51,7 +81,7 @@ export default function DemoProgress({ sb, sessionId, spec, previewUrl, corners,
       if (finished) return clearInterval(poll);
       if (inflight) return;
       inflight = true;
-      void fetchSession(sb, sessionId)
+      void fetchRow(sb, sessionId)
         .then(apply)
         .finally(() => {
           inflight = false;
@@ -108,12 +138,16 @@ export default function DemoProgress({ sb, sessionId, spec, previewUrl, corners,
         </div>
         {previewUrl && !failed && (
           <figure data-testid="demo-preview" className="relative overflow-hidden rounded-tile border border-line bg-black">
-            <video src={previewUrl} muted loop autoPlay playsInline className="aspect-video w-full object-contain" aria-label="Vista previa de tu video" />
+            {tracks ? (
+              <TrackedVideo sources={[{ src: previewUrl, type: "video/mp4" }]} tracks={tracks} calibration={corners} loop autoPlay label="Vista previa del tracking" />
+            ) : (
+              <video src={previewUrl} muted loop autoPlay playsInline className="aspect-video w-full object-contain" aria-label="Vista previa de tu video" />
+            )}
             <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
               <polygon points={points} fill="color-mix(in srgb, var(--glow) 12%, transparent)" stroke="var(--glow)" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
             </svg>
             <figcaption className="absolute bottom-2 left-2">
-              <Badge tone={row.tracks_path ? "ok" : "neutral"}>{row.tracks_path ? "Tracking listo" : "Tu cancha marcada"}</Badge>
+              <Badge tone={tracks ? "ok" : "neutral"}>{tracks ? "Tracking listo" : "Tu cancha marcada"}</Badge>
             </figcaption>
           </figure>
         )}

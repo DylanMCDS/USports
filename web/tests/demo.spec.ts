@@ -70,6 +70,27 @@ async function mockBackend(page: Page): Promise<Backend> {
     return json(route, { message: `sin mock para ${method} ${url.pathname}` }, 500);
   });
 
+  // Subida resumible (TUS): crea, recibe tramos y responde el offset
+  const tus = { ...CORS, "tus-resumable": "1.0.0" };
+  let received = 0;
+  await page.route("**/storage/v1/upload/resumable**", async (route) => {
+    const req = route.request();
+    const m = req.method();
+    if (m === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    if (m === "POST") {
+      const meta = Object.fromEntries((req.headers()["upload-metadata"] ?? "").split(",").map((kv) => kv.trim().split(" ")));
+      const bucket = Buffer.from(meta.bucketName ?? "", "base64").toString();
+      b.uploads.push(`${bucket}/${Buffer.from(meta.objectName ?? "", "base64").toString()}`);
+      received = 0;
+      return route.fulfill({ status: 201, headers: { ...tus, location: "http://127.0.0.1:54321/storage/v1/upload/resumable/obj1" } });
+    }
+    if (m === "PATCH") {
+      received += req.postDataBuffer()?.length ?? 0;
+      return route.fulfill({ status: 204, headers: { ...tus, "upload-offset": String(received) } });
+    }
+    return route.fulfill({ status: 200, headers: { ...tus, "upload-offset": String(received) } });
+  });
+
   await page.routeWebSocket(/\/realtime\/v1\/websocket/, (ws) => {
     let join: { topic: string; ref: unknown } | null = null;
     let arrays = false;
