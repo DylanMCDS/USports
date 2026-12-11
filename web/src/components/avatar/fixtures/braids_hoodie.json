@@ -1,0 +1,11 @@
+{
+  "skin_tone": "#5c3a26",
+  "hair": { "style": "braids", "color": "#0f0b0a" },
+  "top": { "type": "hoodie", "primary": "#374151", "secondary": "#10b981", "text": "HOOPS" },
+  "bottom": { "type": "joggers", "color": "#1f2937", "stripe": "#10b981" },
+  "shoes": { "primary": "#10b981", "accent": "#f9fafb" },
+  "accessories": ["chain", "glasses"],
+  "build": "broad",
+  "signature": "Trenzas, sudadera gris con detalles verdes",
+  "confidence": 0.72
+}

@@ -1,0 +1,11 @@
+{
+  "skin_tone": "#c68642",
+  "hair": { "style": "bald", "color": "#2b1d14" },
+  "top": { "type": "tshirt", "primary": "#f97316", "secondary": "#111827" },
+  "bottom": { "type": "pants", "color": "#0b1220" },
+  "shoes": { "primary": "#111827", "accent": "#f97316" },
+  "accessories": [],
+  "build": "broad",
+  "signature": "Cabeza rapada y playera naranja lisa",
+  "confidence": 0.91
+}
