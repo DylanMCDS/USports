@@ -1,0 +1,11 @@
+{
+  "skin_tone": "#f1c9a5",
+  "hair": { "style": "curly", "color": "#6b3e1f" },
+  "top": { "type": "tank", "primary": "#dc2626", "secondary": "#ffffff", "number": "7" },
+  "bottom": { "type": "shorts", "color": "#ffffff" },
+  "shoes": { "primary": "#111827", "accent": "#dc2626" },
+  "accessories": ["headband", "arm_sleeve"],
+  "build": "slim",
+  "signature": "Rizos con cinta, camiseta roja sin mangas",
+  "confidence": 0.78
+}

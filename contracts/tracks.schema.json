@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://usports.app/contracts/tracks.schema.json",
+  "title": "Tracks",
+  "description": "Salida del tracking: jugadores y balón por frame. t en segundos desde el inicio del video; bbox [x, y, w, h] normalizado 0-1 respecto al ancho y alto del video, con (x, y) en la esquina superior izquierda. keypoints en orden COCO-17, cada uno [x, y, confianza] normalizado.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fps", "width", "height", "frames", "ball", "target_track_ids"],
+  "properties": {
+    "fps": { "type": "number", "exclusiveMinimum": 0 },
+    "width": { "type": "integer", "minimum": 1 },
+    "height": { "type": "integer", "minimum": 1 },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["t", "players"],
+        "properties": {
+          "t": { "type": "number", "minimum": 0 },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["track_id", "bbox", "conf"],
+              "properties": {
+                "track_id": { "type": "integer", "minimum": 0 },
+                "bbox": { "$ref": "#/$defs/bbox" },
+                "conf": { "type": "number", "minimum": 0, "maximum": 1 },
+                "keypoints": {
+                  "type": "array",
+                  "minItems": 17,
+                  "maxItems": 17,
+                  "items": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": { "type": "number", "minimum": 0, "maximum": 1 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ball": {
+      "type": "array",
+      "description": "Solo los frames donde se detectó el balón.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["t", "bbox"],
+        "properties": {
+          "t": { "type": "number", "minimum": 0 },
+          "bbox": { "$ref": "#/$defs/bbox" }
+        }
+      }
+    },
+    "target_track_ids": {
+      "type": "array",
+      "description": "track_id identificados como el jugador objetivo (puede haber varios por fragmentación del tracker).",
+      "items": { "type": "integer", "minimum": 0 }
+    }
+  },
+  "$defs": {
+    "bbox": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "number", "minimum": 0, "maximum": 1 }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Noche de cancha rápida",
+  "headline": "Corriste 2.2 km en 21 minutos y no bajaste el ritmo en el último cuarto.",
+  "bullets": [
+    "Tu velocidad máxima fue 21.4 km/h, con 14 sprints, 6 más que un partido promedio.",
+    "Saltaste 23 veces y tu mejor salto estimado fue de 58 cm.",
+    "Pasaste el 46 % del tiempo cerca del aro y el 31 % en la línea de tres."
+  ],
+  "badges": [
+    { "id": "motor_incansable", "label": "Motor incansable", "emoji_free_icon": "bolt" },
+    { "id": "rebote_ofensivo", "label": "Rebote ofensivo", "emoji_free_icon": "arrow-up" },
+    { "id": "esquina_caliente", "label": "Esquina caliente", "emoji_free_icon": "target" }
+  ],
+  "coach_tip": "Tus saltos bajan después del minuto 14: guarda energía en defensa para seguir explotando en el rebote."
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://usports.app/contracts/recap.schema.json",
+  "title": "Recap",
+  "description": "Resumen narrado de la sesión, generado por Claude a partir de las métricas. Texto en español.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "headline", "bullets", "badges", "coach_tip"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "headline": { "type": "string", "minLength": 1, "maxLength": 140 },
+    "bullets": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1, "maxLength": 160 } },
+    "badges": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "emoji_free_icon"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 30 },
+          "emoji_free_icon": { "type": "string", "pattern": "^[a-z0-9_-]+$", "description": "Nombre de icono del set de la UI (sin emoji)." }
+        }
+      }
+    },
+    "coach_tip": { "type": "string", "minLength": 1, "maxLength": 200 }
+  }
+}

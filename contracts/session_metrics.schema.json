@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://usports.app/contracts/session_metrics.schema.json",
+  "title": "SessionMetrics",
+  "description": "Métricas estimadas del jugador objetivo en una sesión. Todo es estimación por visión (estimated=true).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "duration_s", "on_court_s", "distance_m", "top_speed_kmh", "avg_speed_kmh", "sprints", "jumps",
+    "max_jump_cm", "shots_estimated", "intensity_series", "heatmap", "zones", "estimated", "method_notes"
+  ],
+  "properties": {
+    "duration_s": { "type": "number", "minimum": 0, "description": "Duración total del video." },
+    "on_court_s": { "type": "number", "minimum": 0, "description": "Segundos con el jugador visible en cancha." },
+    "distance_m": { "type": "number", "minimum": 0 },
+    "top_speed_kmh": { "type": "number", "minimum": 0 },
+    "avg_speed_kmh": { "type": "number", "minimum": 0, "description": "distance_m / on_court_s en km/h." },
+    "sprints": { "type": "integer", "minimum": 0 },
+    "jumps": { "type": "integer", "minimum": 0 },
+    "max_jump_cm": { "type": "number", "minimum": 0 },
+    "shots_estimated": { "type": "integer", "minimum": 0 },
+    "intensity_series": {
+      "type": "array",
+      "description": "Velocidad a 1 Hz; t en segundos desde el inicio del video.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["t", "speed_kmh"],
+        "properties": {
+          "t": { "type": "number", "minimum": 0 },
+          "speed_kmh": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "heatmap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cols", "rows", "values"],
+      "description": "Rejilla en coordenadas de cancha; values fila-mayor (índice = row * cols + col), row 0 junto a la línea de fondo, col 0 a la izquierda vista desde el aro. Normalizado: el máximo vale 1.",
+      "properties": {
+        "cols": { "const": 14 },
+        "rows": { "const": 8 },
+        "values": {
+          "type": "array",
+          "minItems": 112,
+          "maxItems": 112,
+          "items": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "zones": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paint", "midrange", "three"],
+      "description": "Fracción del tiempo en cancha por zona; suma 1.",
+      "properties": {
+        "paint": { "type": "number", "minimum": 0, "maximum": 1 },
+        "midrange": { "type": "number", "minimum": 0, "maximum": 1 },
+        "three": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "estimated": { "const": true },
+    "method_notes": { "type": "string", "minLength": 1 }
+  }
+}

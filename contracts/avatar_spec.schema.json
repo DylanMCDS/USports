@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://usports.app/contracts/avatar_spec.schema.json",
+  "title": "AvatarSpec",
+  "description": "Descripción paramétrica del avatar 3D de un jugador, producida por Claude visión a partir de una foto y consumida por el renderer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skin_tone", "hair", "top", "bottom", "shoes", "accessories", "build", "signature", "confidence"],
+  "properties": {
+    "skin_tone": { "$ref": "#/$defs/hex" },
+    "hair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["style", "color"],
+      "properties": {
+        "style": { "enum": ["short", "buzz", "curly", "long", "braids", "bald", "ponytail"] },
+        "color": { "$ref": "#/$defs/hex" }
+      }
+    },
+    "top": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "primary", "secondary"],
+      "properties": {
+        "type": { "enum": ["jersey", "tshirt", "tank", "hoodie", "longsleeve"] },
+        "primary": { "$ref": "#/$defs/hex" },
+        "secondary": { "$ref": "#/$defs/hex" },
+        "number": { "type": "string", "pattern": "^[0-9]{1,2}$", "description": "Dorsal visible, opcional." },
+        "text": { "type": "string", "minLength": 1, "maxLength": 16, "description": "Texto o logo visible, opcional." }
+      }
+    },
+    "bottom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "color"],
+      "properties": {
+        "type": { "enum": ["shorts", "pants", "joggers"] },
+        "color": { "$ref": "#/$defs/hex" },
+        "stripe": { "$ref": "#/$defs/hex" }
+      }
+    },
+    "shoes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "accent"],
+      "properties": {
+        "primary": { "$ref": "#/$defs/hex" },
+        "accent": { "$ref": "#/$defs/hex" }
+      }
+    },
+    "accessories": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["headband", "wristband", "arm_sleeve", "knee_sleeve", "cap", "glasses", "chain"] }
+    },
+    "build": { "enum": ["slim", "athletic", "broad"] },
+    "signature": { "type": "string", "minLength": 3, "maxLength": 80, "description": "Frase corta en español que resume el look." },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+  },
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+  }
+}

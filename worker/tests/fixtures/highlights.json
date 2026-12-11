@@ -1,0 +1,6 @@
+[
+  { "kind": "sprint", "start_s": 212.4, "end_s": 218.9, "clip_path": "9c1e7a52/sprint_212.mp4", "reel_path": "9c1e7a52/reel.mp4", "caption": "Contraataque de lado a lado a 21 km/h", "score": 0.93 },
+  { "kind": "jump", "start_s": 655.0, "end_s": 659.2, "clip_path": "9c1e7a52/jump_655.mp4", "reel_path": "9c1e7a52/reel.mp4", "caption": "Salto de 58 cm para el rebote ofensivo", "score": 0.88 },
+  { "kind": "shot", "start_s": 804.6, "end_s": 810.1, "clip_path": "9c1e7a52/shot_804.mp4", "reel_path": "9c1e7a52/reel.mp4", "caption": "Triple desde la esquina izquierda", "score": 0.81 },
+  { "kind": "hustle", "start_s": 1033.8, "end_s": 1039.0, "clip_path": "9c1e7a52/hustle_1033.mp4", "reel_path": null, "caption": "Recuperación defensiva para tapar el pase", "score": 0.64 }
+]

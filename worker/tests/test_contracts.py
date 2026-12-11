@@ -1,0 +1,284 @@
+"""Tests de contratos: fixtures vs JSON Schemas, modelos pydantic y adaptador de storage."""
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMAS = ROOT / "contracts"
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+def load(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _resolve(schema: dict, root: dict) -> dict:
+    ref = schema.get("$ref")
+    if ref is None:
+        return schema
+    node = root
+    for part in ref.removeprefix("#/").split("/"):
+        node = node[part]
+    return node
+
+
+def validate(value, schema: dict, root: dict | None = None, path: str = "$") -> list[str]:
+    """Validador mínimo del subconjunto de JSON Schema que usan los contratos."""
+    root = root or schema
+    schema = _resolve(schema, root)
+    errs: list[str] = []
+    if "const" in schema and value != schema["const"]:
+        errs.append(f"{path}: debe ser {schema['const']!r}")
+    if "enum" in schema and value not in schema["enum"]:
+        errs.append(f"{path}: {value!r} no está en {schema['enum']}")
+    t = schema.get("type")
+    if t is not None:
+        types = t if isinstance(t, list) else [t]
+        ok = False
+        for tt in types:
+            if tt == "object" and isinstance(value, dict):
+                ok = True
+            elif tt == "array" and isinstance(value, list):
+                ok = True
+            elif tt == "string" and isinstance(value, str):
+                ok = True
+            elif tt == "null" and value is None:
+                ok = True
+            elif tt == "boolean" and isinstance(value, bool):
+                ok = True
+            elif tt == "integer" and isinstance(value, int) and not isinstance(value, bool):
+                ok = True
+            elif tt == "number" and isinstance(value, (int, float)) and not isinstance(value, bool):
+                ok = True
+        if not ok:
+            return errs + [f"{path}: tipo inválido {type(value).__name__}, esperaba {t}"]
+    if isinstance(value, str):
+        if "pattern" in schema and not re.search(schema["pattern"], value):
+            errs.append(f"{path}: no cumple {schema['pattern']}")
+        if len(value) < schema.get("minLength", 0):
+            errs.append(f"{path}: demasiado corto")
+        if len(value) > schema.get("maxLength", 10**9):
+            errs.append(f"{path}: demasiado largo")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if "minimum" in schema and value < schema["minimum"]:
+            errs.append(f"{path}: {value} < mínimo")
+        if "maximum" in schema and value > schema["maximum"]:
+            errs.append(f"{path}: {value} > máximo")
+        if "exclusiveMinimum" in schema and value <= schema["exclusiveMinimum"]:
+            errs.append(f"{path}: {value} <= exclusiveMinimum")
+    if isinstance(value, dict):
+        props = schema.get("properties", {})
+        for req in schema.get("required", []):
+            if req not in value:
+                errs.append(f"{path}: falta {req}")
+        if schema.get("additionalProperties") is False:
+            for k in value:
+                if k not in props:
+                    errs.append(f"{path}: propiedad extra {k}")
+        for k, v in value.items():
+            if k in props:
+                errs += validate(v, props[k], root, f"{path}.{k}")
+    if isinstance(value, list):
+        if len(value) < schema.get("minItems", 0):
+            errs.append(f"{path}: muy pocos items")
+        if len(value) > schema.get("maxItems", 10**9):
+            errs.append(f"{path}: demasiados items")
+        if schema.get("uniqueItems") and len({json.dumps(v, sort_keys=True) for v in value}) != len(value):
+            errs.append(f"{path}: items repetidos")
+        if "items" in schema:
+            for i, v in enumerate(value):
+                errs += validate(v, schema["items"], root, f"{path}[{i}]")
+    return errs
+
+
+SINGLE = {
+    "avatar_spec": "avatar_spec.schema.json",
+    "tracks_small": "tracks.schema.json",
+    "session_metrics": "session_metrics.schema.json",
+    "recap": "recap.schema.json",
+}
+
+
+def test_validator_rejects_bad_data():
+    schema = load(SCHEMAS / "avatar_spec.schema.json")
+    bad = load(FIXTURES / "avatar_spec.json")
+    bad["skin_tone"] = "marrón"
+    bad["extra"] = 1
+    errs = validate(bad, schema)
+    assert any("skin_tone" in e for e in errs)
+    assert any("extra" in e for e in errs)
+
+
+@pytest.mark.parametrize("fixture,schema_name", list(SINGLE.items()))
+def test_fixtures_validate_against_json_schemas(fixture, schema_name):
+    schema = load(SCHEMAS / schema_name)
+    assert validate(load(FIXTURES / f"{fixture}.json"), schema) == []
+
+
+def test_all_avatar_spec_variants_validate():
+    schema = load(SCHEMAS / "avatar_spec.schema.json")
+    files = sorted((FIXTURES / "avatar_specs").glob("*.json"))
+    assert len(files) >= 4
+    for f in files:
+        assert validate(load(f), schema) == [], f.name
+
+
+def test_highlights_fixture_validates():
+    schema = load(SCHEMAS / "highlight.schema.json")
+    items = load(FIXTURES / "highlights.json")
+    assert len(items) >= 3
+    for h in items:
+        assert validate(h, schema) == []
+        assert h["end_s"] > h["start_s"]
+
+
+def test_tracks_fixture_is_three_seconds_at_ten_fps():
+    t = load(FIXTURES / "tracks_small.json")
+    assert t["fps"] == 10 and len(t["frames"]) == 30
+    assert len({p["track_id"] for f in t["frames"] for p in f["players"]}) == 3
+    assert t["ball"] and t["target_track_ids"]
+
+
+def test_calibration_schema_accepts_placeholder():
+    schema = load(SCHEMAS / "calibration.schema.json")
+    cal = load(FIXTURES / "calibration.json")
+    assert validate(cal, schema) == []
+
+
+def _props(schema: dict) -> set[str]:
+    return set(schema["properties"])
+
+
+def test_pydantic_models_match_schemas():
+    from usports import contracts as c
+
+    pairs = [
+        (c.AvatarSpec, "avatar_spec.schema.json"),
+        (c.Tracks, "tracks.schema.json"),
+        (c.SessionMetrics, "session_metrics.schema.json"),
+        (c.Highlight, "highlight.schema.json"),
+        (c.Recap, "recap.schema.json"),
+        (c.CourtCalibration, "calibration.schema.json"),
+    ]
+    for model, name in pairs:
+        schema = load(SCHEMAS / name)
+        js = model.model_json_schema()
+        assert set(js["properties"]) == _props(schema), name
+        assert set(js.get("required", [])) == set(schema["required"]), name
+        assert js.get("additionalProperties") is False, name
+
+    # enums de AvatarSpec idénticos
+    schema = load(SCHEMAS / "avatar_spec.schema.json")
+    defs = c.AvatarSpec.model_json_schema()["$defs"]
+    assert set(defs["Hair"]["properties"]["style"]["enum"]) == set(schema["properties"]["hair"]["properties"]["style"]["enum"])
+    assert set(defs["Top"]["properties"]["type"]["enum"]) == set(schema["properties"]["top"]["properties"]["type"]["enum"])
+    assert set(defs["Bottom"]["properties"]["type"]["enum"]) == set(schema["properties"]["bottom"]["properties"]["type"]["enum"])
+    acc = c.AvatarSpec.model_json_schema()["properties"]["accessories"]["items"]["enum"]
+    assert set(acc) == set(schema["properties"]["accessories"]["items"]["enum"])
+    assert set(c.Highlight.model_json_schema()["properties"]["kind"]["enum"]) == {"sprint", "jump", "shot", "hustle"}
+
+
+def test_pydantic_parses_fixtures_and_rejects_bad():
+    from usports import contracts as c
+
+    c.AvatarSpec.model_validate(load(FIXTURES / "avatar_spec.json"))
+    for f in (FIXTURES / "avatar_specs").glob("*.json"):
+        c.AvatarSpec.model_validate(load(f))
+    c.Tracks.model_validate(load(FIXTURES / "tracks_small.json"))
+    c.SessionMetrics.model_validate(load(FIXTURES / "session_metrics.json"))
+    c.Recap.model_validate(load(FIXTURES / "recap.json"))
+    for h in load(FIXTURES / "highlights.json"):
+        c.Highlight.model_validate(h)
+    c.CourtCalibration.model_validate(load(FIXTURES / "calibration.json"))
+
+    bad = load(FIXTURES / "avatar_spec.json")
+    bad["hair"]["style"] = "mohawk"
+    with pytest.raises(ValidationError):
+        c.AvatarSpec.model_validate(bad)
+    bad = load(FIXTURES / "recap.json")
+    bad["bullets"] = bad["bullets"][:2]
+    with pytest.raises(ValidationError):
+        c.Recap.model_validate(bad)
+
+
+class FakeQuery:
+    def __init__(self, log, table, op, payload):
+        self.log, self.table, self.op, self.payload, self.filters = log, table, op, payload, []
+
+    def eq(self, col, val):
+        self.filters.append((col, val))
+        return self
+
+    def execute(self):
+        self.log.append((self.table, self.op, self.payload, self.filters))
+        return type("R", (), {"data": []})()
+
+
+class FakeBucket:
+    def __init__(self, log, name, files):
+        self.log, self.name, self.files = log, name, files
+
+    def upload(self, path, file, file_options=None):
+        self.files[(self.name, path)] = file
+        self.log.append(("storage", "upload", self.name, path, file_options))
+
+    def download(self, path):
+        return self.files[(self.name, path)]
+
+    def get_public_url(self, path):
+        return f"https://x.supabase.co/storage/v1/object/public/{self.name}/{path}"
+
+
+class FakeClient:
+    def __init__(self):
+        self.log: list = []
+        self.files: dict = {}
+        self.storage = self
+
+    def table(self, name):
+        client = self
+
+        class T:
+            def update(self, payload):
+                return FakeQuery(client.log, name, "update", payload)
+
+            def insert(self, payload):
+                return FakeQuery(client.log, name, "insert", payload)
+
+        return T()
+
+    def from_(self, bucket):
+        return FakeBucket(self.log, bucket, self.files)
+
+
+def test_storage_progress_update_calls_sessions_table():
+    from usports.storage import Storage
+
+    client = FakeClient()
+    store = Storage(client)
+    store.update_progress("sess-1", stage="tracking", progress=42)
+    table, op, payload, filters = client.log[-1]
+    assert (table, op) == ("sessions", "update")
+    assert payload == {"stage": "tracking", "progress": 42}
+    assert filters == [("id", "sess-1")]
+
+    store.update_progress("sess-1", status="failed", error="sin video")
+    assert client.log[-1][2] == {"status": "failed", "error": "sin video"}
+
+    with pytest.raises(ValueError):
+        store.update_progress("sess-1", progress=101)
+
+
+def test_storage_upload_download_roundtrip():
+    from usports.storage import Storage
+
+    client = FakeClient()
+    store = Storage(client)
+    store.upload("avatars", "u1/a.png", b"png", content_type="image/png")
+    assert client.log[-1][:4] == ("storage", "upload", "avatars", "u1/a.png")
+    assert store.download("avatars", "u1/a.png") == b"png"
+    assert store.public_url("share", "u1/r.mp4").endswith("/public/share/u1/r.mp4")
