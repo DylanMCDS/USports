@@ -7,7 +7,7 @@ Fuente de verdad: `contracts/*.schema.json`. Estos modelos reflejan esos esquema
 from math import pi
 from typing import Annotated, ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_serializer
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 Hex = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 Unit = Annotated[float, Field(ge=0, le=1)]
@@ -182,6 +182,7 @@ class CourtCalibration(_Strict):
 CourtX = Annotated[float, Field(ge=0, le=28)]
 CourtY = Annotated[float, Field(ge=0, le=15)]
 Angle = Annotated[float, Field(ge=-pi, le=pi)]
+RootOffsetM = Annotated[float, Field(ge=-1, le=1)]  # metros, no ángulo
 
 
 class _KeepNull(_Strict):
@@ -193,7 +194,7 @@ class _KeepNull(_Strict):
     def _serialize(self, handler):
         data = handler(self)
         for name in self._keep_null:
-            data[name] = getattr(self, name)
+            data.setdefault(name, None)  # solo rellena las claves que exclude_none quitó
         return data
 
 
@@ -218,7 +219,7 @@ class CourtPose(_Strict):
     hipRFwd: Angle
     hipRAbd: Angle
     kneeR: Angle
-    rootY: Angle
+    rootY: RootOffsetM
 
 
 class ScenePlayer(_KeepNull):
@@ -286,3 +287,13 @@ class CourtSceneChunk(_Strict):
     frames: Annotated[list[SceneFrame], Field(min_length=1)]
     players: list[ScenePlayer] | None = None
     totals: list[SceneTotal] | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _no_explicit_null(cls, data):
+        # Opcionales: pueden omitirse, pero el esquema no acepta null explícito.
+        if isinstance(data, dict):
+            for k in ("players", "totals"):
+                if k in data and data[k] is None:
+                    raise ValueError(f"{k} no acepta null; omítelo")
+        return data

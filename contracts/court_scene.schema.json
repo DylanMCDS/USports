@@ -88,7 +88,8 @@
     "angle": {
       "type": "number",
       "minimum": -3.141592653589793,
-      "maximum": 3.141592653589793
+      "maximum": 3.141592653589793,
+      "description": "Ángulo en radianes, de -π a π."
     },
     "scene_player": {
       "type": "object",
@@ -157,7 +158,7 @@
         "kneeR",
         "rootY"
       ],
-      "description": "Ángulos en radianes con las mismas claves que Joints de web/src/components/avatar/poses.ts, sin breath ni hop. rootY es el desplazamiento vertical de la raíz en metros.",
+      "description": "Ángulos en radianes con las mismas claves que Joints de web/src/components/avatar/poses.ts, sin breath ni hop. rootY es un desplazamiento en metros (-1 a 1), no un ángulo.",
       "properties": {
         "yaw": {
           "$ref": "#/$defs/angle"
@@ -214,7 +215,7 @@
           "$ref": "#/$defs/angle"
         },
         "rootY": {
-          "$ref": "#/$defs/angle"
+          "$ref": "#/$defs/root_offset_m"
         }
       }
     },
@@ -242,9 +243,7 @@
           "$ref": "#/$defs/metres_y"
         },
         "heading_rad": {
-          "type": "number",
-          "minimum": -3.141592653589793,
-          "maximum": 3.141592653589793,
+          "$ref": "#/$defs/angle",
           "description": "Dirección del cuerpo en el plano de la cancha; 0 apunta a +x."
         },
         "speed_kmh": {
@@ -353,7 +352,8 @@
         },
         "touches": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "description": "Veces que el jugador tomó posesión del balón (cada cambio de holder_track_id hacia él cuenta una)."
         }
       }
     },
@@ -398,6 +398,12 @@
           }
         }
       }
+    },
+    "root_offset_m": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1,
+      "description": "Desplazamiento vertical de la raíz del avatar, en metros."
     }
   }
 }

@@ -13,6 +13,8 @@ const nonNegInt = z.number().int().min(0);
 const courtX = z.number().min(0).max(28);
 const courtY = z.number().min(0).max(15);
 const angle = z.number().min(-Math.PI).max(Math.PI);
+/** Desplazamiento vertical de la raíz, en metros (no es un ángulo). */
+const rootOffset = z.number().min(-1).max(1);
 
 /** Claves de `Joints` (poses.ts) menos `breath` y `hop`. */
 export const COURT_POSE_KEYS = [
@@ -57,7 +59,7 @@ export const CourtPoseSchema = z.strictObject({
   hipRFwd: angle,
   hipRAbd: angle,
   kneeR: angle,
-  rootY: angle,
+  rootY: rootOffset,
 });
 export type CourtPose = z.infer<typeof CourtPoseSchema>;
 

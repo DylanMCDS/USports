@@ -514,3 +514,23 @@ def test_chunk_schema_rejects_frames_without_seq():
     assert validate({**chunk, "otra": 1}, ref, schema) != []
     with pytest.raises(ValidationError):
         c.CourtSceneChunk.model_validate({**chunk, "frames": []})
+
+
+def test_root_y_is_meters_and_chunk_optionals_reject_null():
+    from usports import contracts as c
+
+    schema = _scene_schema()
+    assert schema["$defs"]["pose"]["properties"]["rootY"] == {"$ref": "#/$defs/root_offset_m"}
+    assert schema["$defs"]["frame_player"]["properties"]["heading_rad"]["$ref"] == "#/$defs/angle"
+    scene = _scene_fixture()
+    scene["frames"][0]["players"][0]["pose"]["rootY"] = 3.0
+    assert any("rootY" in e for e in validate(scene, schema))
+    with pytest.raises(ValidationError):
+        c.CourtScene.model_validate(scene)
+    chunk = {"seq": 0, "t0": 0.0, "frames": _scene_fixture()["frames"][:2]}
+    ref = {"$ref": "#/$defs/court_scene_chunk"}
+    for key in ("players", "totals"):
+        assert validate({**chunk, key: None}, ref, schema) != []
+        with pytest.raises(ValidationError):
+            c.CourtSceneChunk.model_validate({**chunk, key: None})
+    assert "players" not in c.CourtSceneChunk.model_validate(chunk).to_json()

@@ -164,4 +164,15 @@ describe("court_scene", () => {
     expect(CourtSceneChunkSchema.safeParse({ ...chunk, seq: -1 }).success).toBe(false);
     expect(CourtSceneChunkSchema.safeParse({ ...chunk, frames: [] }).success).toBe(false);
   });
+  it("rootY está en metros: rechaza 3.0", () => {
+    const s = load("court_scene_small.json");
+    s.frames[0].players[0].pose.rootY = 3.0;
+    expect(CourtSceneSchema.safeParse(s).success).toBe(false);
+  });
+  it("chunk: players y totals opcionales pero no null", () => {
+    const s = load("court_scene_small.json");
+    const chunk = { seq: 0, t0: 0, frames: s.frames.slice(0, 2) };
+    expect(CourtSceneChunkSchema.safeParse({ ...chunk, players: null }).success).toBe(false);
+    expect(CourtSceneChunkSchema.safeParse({ ...chunk, totals: null }).success).toBe(false);
+  });
 });
