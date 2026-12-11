@@ -26,8 +26,8 @@ Lee/escribe solo a través de `ctx`:
     ctx.report(frac: float)      progreso dentro de la etapa, 0..1 (monotónico, se escala por el peso)
     ctx.time_left() -> float     segundos que quedan del presupuesto de la invocación (CS-019)
 
-Errores: cualquier excepción = fallo de la etapa (sesión `failed` con la etapa y el mensaje; en highlights
-y recap solo degrada). `raise StageYield("motivo")` = "me quedé sin tiempo, guardé avance en
+Errores: cualquier excepción = fallo de la etapa (sesión `failed` con la etapa y el mensaje; en scene,
+highlights y recap solo degrada). `raise StageYield("motivo")` = "me quedé sin tiempo, guardé avance en
 ctx.artifacts, continúa en la siguiente invocación": la sesión sigue en `processing` y un nuevo
 `POST /sessions/{id}/process` reanuda esta misma etapa con los artifacts guardados.
 

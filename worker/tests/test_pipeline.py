@@ -124,7 +124,7 @@ def env(tmp_path):
     return client, Storage(client), tmp_path
 
 
-FAKED = ("track", "identify", "metrics", "highlights", "recap")
+FAKED = ("track", "identify", "metrics", "scene", "highlights", "recap")
 
 
 def make_stages(calls, fail=()):
@@ -140,6 +140,8 @@ def make_stages(calls, fail=()):
                 ctx.artifacts["tracks"] = {"fps": 30}
             if name == "metrics":
                 ctx.artifacts["metrics"] = dict(METRICS)
+            if name == "scene":
+                ctx.artifacts["scene_path"] = f"worker/{ctx.player_id}/{ctx.session_id}/scene.json"
             if name == "highlights":
                 (ctx.workdir / "clip0.mp4").write_bytes(b"clip")
                 ctx.local_files.append("clip0.mp4")
@@ -173,6 +175,19 @@ def test_runs_stages_in_order_and_marks_ready(env):
     clip = f"{PLAYER}/{SESSION}/clips/clip0.mp4"
     assert client.buckets["highlights"][clip] == b"clip"
     assert client.tables["highlights"][0]["clip_path"] == clip
+
+
+def test_stage_weights_sum_to_100():
+    assert sum(s.weight for s in STAGES) == 100
+
+
+def test_scene_failure_degrades_without_failing_session(env):
+    client, storage, tmp = env
+    calls = []
+    out = run_session(SESSION, deps_for(storage, tmp, make_stages(calls, fail={"scene"})))
+    assert out == "ready" and client.session["status"] == "ready"
+    assert calls == list(FAKED)  # highlights y recap siguen corriendo tras el fallo de scene
+    assert client.session["metrics"] == METRICS
 
 
 def test_progress_is_monotonic(env):
@@ -230,7 +245,7 @@ def test_resume_skips_completed_stages(env):
 
     calls.clear()
     assert run_session(SESSION, deps_for(storage, tmp, make_stages(calls))) == "ready"
-    assert calls == ["metrics", "highlights", "recap"]  # sin repetir track/identify
+    assert calls == ["metrics", "scene", "highlights", "recap"]  # sin repetir track/identify
 
 
 def test_resume_reruns_stage_whose_local_files_vanished(env):
