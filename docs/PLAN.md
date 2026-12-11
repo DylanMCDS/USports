@@ -27,7 +27,7 @@ Reglas comunes a todas las tareas:
 | 1 | CS-001 | todo |
 | 2 | CS-002 · CS-003 | contratos y UI kit |
 | 3 | CS-004 · CS-005 · CS-007 · CS-009 · CS-011 · CS-012 · CS-014 · CS-015 · CS-018 | núcleo + web en Vercel |
-| 4 | CS-006 · CS-008 · CS-010 · CS-013 · CS-019 | flujos completos + worker desplegable |
+| 4 | CS-006 · CS-008 · CS-010 · CS-013 · CS-019 | flujos completos + worker en Vercel |
 | 5 | CS-016 | demo real |
 | 6 | CS-017 | video |
 
@@ -351,7 +351,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Paths:** web/vercel.json, web/src/app/api/health/, web/tests/deploy.spec.ts, docs/DEPLOY.md, scripts/vercel-env.sh
 - **Acceptance:**
   - Recipe: detail · Hero: sin UI propia
-  - Proyecto de Vercel conectado al repo de GitHub `DylanMCDS/USports` con Root Directory `web`, framework Next.js, región `iad1` (cerca de Supabase si el proyecto está en us-east; si no, la región del proyecto de Supabase). Cada push a una rama genera un preview; `main` es producción.
+  - Proyecto de Vercel `usports` YA creado y conectado al repo de GitHub `DylanMCDS/USports` (Root Directory `web`, framework Next.js; hecho por el orquestador). Región `iad1` (cerca de Supabase si el proyecto está en us-east; si no, la región del proyecto de Supabase). Cada push a una rama genera un preview; `main` es producción.
   - Variables de entorno en Vercel (Production y Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`, `WORKER_URL`, `WORKER_TOKEN`, `NEXT_PUBLIC_SITE_URL`. `scripts/vercel-env.sh` las sube desde `web/.env.local` con la CLI de Vercel sin imprimir valores.
   - `GET /api/health` incluye `commit` (`VERCEL_GIT_COMMIT_SHA` corto) y `env` (`production|preview|development`), y `checks` que dicen si cada variable requerida está presente (booleanos, nunca valores).
   - Supabase Auth: la URL de producción y `https://*-dylanmcds.vercel.app` en Redirect URLs (documentado en `docs/DEPLOY.md`).
@@ -361,20 +361,20 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Verify:** `bash -c "cd web && PW_PORT=3118 npx playwright test tests/deploy.spec.ts"`
 - **Next step:** `web/vercel.json` con headers y región
 
-## CS-019 · Worker desplegable: contenedor + conexión segura con la web
+## CS-019 · Worker desplegado en Vercel (contenedor) + plan B en la Mac
 
 - **Type:** setup
 - **Priority:** P0
-- **Estimate:** 45 min
+- **Estimate:** 60 min
 - **Rubric / Spec:** C2, C3, C5
 - **Depends on:** CS-011
-- **Paths:** worker/Dockerfile, worker/.dockerignore, worker/fly.toml, worker/railway.json, worker/tests/test_deploy.py, docs/DEPLOY-WORKER.md, scripts/worker-tunnel.sh
+- **Paths:** worker/Dockerfile.vercel, worker/.dockerignore, worker/vercel.json, worker/usports/budget.py, worker/tests/test_deploy.py, docs/DEPLOY-WORKER.md, scripts/worker-tunnel.sh
 - **Acceptance:**
-  - `worker/Dockerfile` (python:3.12-slim + ffmpeg + uv, modelo YOLO descargado en build, usuario no root, `PORT` por env) que arranca `uvicorn usports.api:app`; imagen < 2.5 GB.
-  - Config lista para dos hosts (el humano elige): Fly.io (`fly.toml`, 4 GB RAM, `min_machines_running = 0`) y Railway (`railway.json`). CPU basta para la demo; documentar el tiempo esperado por minuto de video.
-  - Plan B para la demo: `scripts/worker-tunnel.sh` levanta el worker en la Mac (MPS) y lo expone con `cloudflared tunnel --url` para que la web en Vercel lo use vía `WORKER_URL`.
-  - Seguridad: todas las rutas excepto `/health` exigen `Authorization: Bearer $WORKER_TOKEN`; CORS cerrado (la web llama al worker desde el servidor, nunca desde el navegador).
-  - `docs/DEPLOY-WORKER.md`: comandos exactos para cada opción.
-- **Tests:** protected_routes_require_worker_token, health_is_public, dockerfile_declares_non_root_user_and_ffmpeg
+  - Proyecto de Vercel separado `usports-worker` (Root Directory `worker`) que corre el worker como contenedor: `worker/Dockerfile.vercel` (python:3.12-slim + ffmpeg + uv, pesos YOLO horneados en la imagen, usuario no root, escucha en `$PORT`, arranque < 10 s). Sin estado en el contenedor: todo entra y sale por Supabase Storage.
+  - Plan Hobby: cada invocación dura máximo 300 s con 1 vCPU. `budget.py` mide el tiempo restante y adapta el `stride` del tracking para terminar a tiempo (objetivo: video de 90 s procesado en < 240 s en CPU); si no alcanza, procesa por tramos y guarda el avance en la sesión para continuar en la siguiente invocación (la web reintenta `POST /sessions/{id}/process` hasta `ready`). Con Pro, `maxDuration` 800.
+  - Plan B para la demo: `scripts/worker-tunnel.sh` levanta el worker en la Mac (MPS, mucho más rápido) y lo expone con `cloudflared tunnel --url`; basta cambiar `WORKER_URL` en Vercel.
+  - Seguridad: todas las rutas excepto `/health` exigen `Authorization: Bearer $WORKER_TOKEN`; CORS cerrado (la web llama al worker desde el servidor).
+  - `docs/DEPLOY-WORKER.md`: comandos exactos (vercel project, env, deploy) y tiempos medidos por minuto de video en Vercel y en la Mac.
+- **Tests:** protected_routes_require_worker_token, health_is_public, budget_raises_stride_when_time_is_short, resumes_processing_from_saved_progress
 - **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_deploy.py"`
-- **Next step:** `worker/Dockerfile`
+- **Next step:** `worker/Dockerfile.vercel`
