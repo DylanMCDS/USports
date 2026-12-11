@@ -56,7 +56,7 @@ Los `Paths`, `Tests` y `Verify` de cada ticket están en `docs/PLAN.md`.
 
 ## Pendientes del usuario
 
-- `WORKER_TOKEN` está **vacío** en `web/.env.local` y `worker/.env`; el resto de las variables ya tienen valor. Generarlo con el mismo valor en ambos archivos: `! cd ~/Downloads/courtside && T=$(openssl rand -hex 32) && sed -i '' "s/^WORKER_TOKEN=$/WORKER_TOKEN=$T/" web/.env.local worker/.env && echo listo`.
+- ✅ Todas las variables de `web/.env.local` y `worker/.env` tienen valor, y `WORKER_TOKEN` coincide en ambos (verificado sin leerlo).
 - Confirmar que se ejecutaron en el SQL editor de Supabase `supabase/migrations/0001_init.sql` y `0002_worker_bucket.sql`, y que están activados los anonymous sign-ins.
 - Dar el OK para subir las env a Vercel (`bash scripts/vercel-env.sh`; prueba antes con `--dry-run`).
 - Assets de la demo: una foto propia de cuerpo entero y un video de 30–90 s con cámara fija en una cancha, en `~/Downloads/usports-assets/`.
