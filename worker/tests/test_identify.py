@@ -270,4 +270,130 @@ def test_stage_writes_artifacts(tmp_path):
     Tracks.model_validate(ctx.artifacts["tracks"])
     ctx.paths.pop("selfie")
     identify.stage(ctx)
-    assert ctx.artifacts["player_track_id"] is None
+    assert ctx.artifacts["player_track_id"] == 2  # sin selfie, identifica solo por spec
+
+
+def _two_players(tmp_path, name):
+    return make_video(
+        tmp_path / name,
+        {
+            1: dict(top=BLUE, bottom=DARK, x=50, y=100, frames=(0, N)),
+            2: dict(top=RED, bottom=DARK, x=300, y=100, frames=(0, N)),
+        },
+    )
+
+
+def test_identifies_by_spec_only_when_selfie_is_missing(tmp_path):
+    tracks = _two_players(tmp_path, "ns.mp4")
+    res = identify_player(tmp_path / "ns.mp4", tracks, None, spec(), client=FakeClaude())
+    assert res.target_track_ids == [2]
+    assert res.player_track_id == 2
+    assert res.ranking[0].track_id == 2
+
+
+def test_claude_tiebreak_without_selfie_sends_only_grid(tmp_path):
+    twins = make_video(
+        tmp_path / "tw.mp4",
+        {
+            1: dict(top=RED, bottom=DARK, x=50, y=100, frames=(0, N)),
+            2: dict(top=RED, bottom=DARK, x=300, y=100, frames=(0, N)),
+        },
+    )
+    fake = FakeClaude({"track_id": 2, "confidence": 0.8, "reason": "ok"})
+    res = identify_player(tmp_path / "tw.mp4", twins, None, spec(), client=fake)
+    blocks = fake.calls[0]["messages"][0]["content"]
+    assert sum(b["type"] == "image" for b in blocks) == 1
+    assert res.used_claude is True and res.player_track_id == 2
+
+
+def test_no_selfie_and_no_spec_finds_nobody(tmp_path):
+    tracks = _two_players(tmp_path, "nn.mp4")
+    res = identify_player(tmp_path / "nn.mp4", tracks, None, None, client=FakeClaude())
+    assert res.target_track_ids == [] and res.player_track_id is None
+
+
+@pytest.mark.parametrize("player", [{}, {"avatar_spec": None}])
+def test_stage_without_avatar_spec_degrades_to_selfie_only(tmp_path, player):
+    from usports import identify
+
+    tracks = _two_players(tmp_path, "sp.mp4")
+    cv2.imwrite(str(tmp_path / "selfie.jpg"), person_image(RED, DARK))
+    ctx = SimpleNamespace(
+        paths={"video": tmp_path / "sp.mp4", "selfie": tmp_path / "selfie.jpg"},
+        player=player,
+        artifacts={"tracks": tracks.to_json()},
+        report=lambda f: None,
+    )
+    identify.stage(ctx)
+    assert ctx.artifacts["player_track_id"] == 2
+    assert ctx.artifacts["target_track_ids"] == [2]
+    assert ctx.artifacts["identify_reason"]
+
+
+def test_stage_without_selfie_uses_spec(tmp_path):
+    from usports import identify
+
+    tracks = _two_players(tmp_path, "sp2.mp4")
+    ctx = SimpleNamespace(
+        paths={"video": tmp_path / "sp2.mp4"},
+        player={"avatar_spec": spec().to_json()},
+        artifacts={"tracks": tracks.to_json()},
+        report=lambda f: None,
+    )
+    identify.stage(ctx)
+    assert ctx.artifacts["player_track_id"] == 2
+
+
+def test_stage_with_neither_selfie_nor_spec(tmp_path):
+    from usports import identify
+
+    tracks = _two_players(tmp_path, "sp3.mp4")
+    ctx = SimpleNamespace(paths={"video": tmp_path / "sp3.mp4"}, player={}, artifacts={"tracks": tracks.to_json()}, report=lambda f: None)
+    identify.stage(ctx)
+    assert ctx.artifacts["player_track_id"] is None and ctx.artifacts["target_track_ids"] == []
+
+
+def test_player_track_id_is_ranking_winner_not_first_linked_track(tmp_path):
+    tracks = make_video(
+        tmp_path / "w.mp4",
+        {
+            1: dict(top=RED, bottom=DARK, x=50, y=100, frames=(0, 12)),
+            9: dict(top=BLUE, bottom=DARK, x=300, y=100, frames=(0, N)),
+            7: dict(top=RED, bottom=DARK, x=120, y=100, frames=(20, N)),
+        },
+    )
+    res = identify_player(tmp_path / "w.mp4", tracks, person_image(RED, DARK), spec(), client=FakeClaude())
+    assert res.target_track_ids == [1, 7]
+    assert res.player_track_id == res.ranking[0].track_id
+    assert res.player_track_id in res.target_track_ids
+
+
+def test_player_track_id_follows_claude_choice_over_first_linked(tmp_path, monkeypatch):
+    from usports import identify
+
+    tracks = _two_players(tmp_path, "w2.mp4")
+    monkeypatch.setattr(identify, "relink", lambda w, *a, **k: sorted({1, 2, w}) if w == 2 else [w])
+    cv2.imwrite(str(tmp_path / "selfie.jpg"), person_image(RED, DARK))
+    ctx = SimpleNamespace(
+        paths={"video": tmp_path / "w2.mp4", "selfie": tmp_path / "selfie.jpg"},
+        player={"avatar_spec": spec().to_json()},
+        artifacts={"tracks": tracks.to_json()},
+        report=lambda f: None,
+    )
+    identify.stage(ctx)
+    assert ctx.artifacts["target_track_ids"] == [1, 2]
+    assert ctx.artifacts["player_track_id"] == 2
+
+
+def test_claude_failure_logs_exception_type(tmp_path, caplog):
+    twins = make_video(
+        tmp_path / "lg.mp4",
+        {
+            1: dict(top=RED, bottom=DARK, x=50, y=100, frames=(0, N)),
+            2: dict(top=RED, bottom=DARK, x=300, y=100, frames=(0, N)),
+        },
+    )
+    fake = FakeClaude(stop_reason="end_turn")  # sin contenido -> StopIteration
+    with caplog.at_level("WARNING"):
+        identify_player(tmp_path / "lg.mp4", twins, person_image(RED, DARK), spec(), client=fake)
+    assert "StopIteration" in caplog.text
