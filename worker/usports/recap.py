@@ -18,7 +18,8 @@ SCHEMA_PATH = Path(__file__).resolve().parents[2] / "contracts" / "recap.schema.
 
 _STRIP = {
     "minLength", "maxLength", "pattern", "format", "minimum", "maximum",
-    "exclusiveMinimum", "exclusiveMaximum", "uniqueItems", "$schema", "$id",
+    "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "maxItems", "uniqueItems",
+    "$schema", "$id",
 }
 
 SYSTEM_PROMPT = (
@@ -60,9 +61,9 @@ _BADGE_RULES = [
     ("turbo", "bolt", "Turbo", lambda m: m.top_speed_kmh > 25),
     ("resortes", "arrow-up", "Resortes", lambda m: m.max_jump_cm > 50),
     ("motor", "route", "Motor", lambda m: m.distance_m > 3000),
-    ("francotirador", "target", "Francotirador", lambda m: m.shots_estimated >= 10),
+    ("gatillo", "target", "Gatillo", lambda m: m.shots_estimated >= 10),
     ("incansable", "timer", "Incansable", lambda m: m.on_court_s > 30 * 60),
-    ("rayo", "flame", "Rayo", lambda m: m.sprints >= 15),
+    ("rayo", "bolt", "Rayo", lambda m: m.sprints >= 15),
     ("volador", "wind", "Volador", lambda m: m.jumps >= 30),
 ]
 
@@ -76,6 +77,13 @@ def compute_badges(metrics: SessionMetrics) -> list[Badge]:
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
 
 
+_WORDS = {w: i for i, w in enumerate(
+    "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince "
+    "dieciséis diecisiete dieciocho diecinueve veinte".split())}
+_WORDS.update({"treinta": 30, "cuarenta": 40, "cincuenta": 50, "sesenta": 60, "setenta": 70,
+               "ochenta": 80, "noventa": 90, "cien": 100})
+
+
 def _allowed_values(m: SessionMetrics, highlights: list[Highlight]) -> list[float]:
     vals = [
         m.duration_s, m.on_court_s, m.distance_m, m.top_speed_kmh, m.avg_speed_kmh, m.sprints,
@@ -84,8 +92,7 @@ def _allowed_values(m: SessionMetrics, highlights: list[Highlight]) -> list[floa
         m.zones.paint * 100, m.zones.midrange * 100, m.zones.three * 100,
         m.zones.paint, m.zones.midrange, m.zones.three, len(highlights),
     ]
-    for h in highlights:
-        vals += [h.start_s, h.end_s, h.start_s / 60, h.end_s / 60, h.end_s - h.start_s]
+    for h in highlights:  # Claude solo recibe el caption de cada highlight
         vals += [float(x.replace(",", ".")) for x in _NUM.findall(h.caption)]
     return vals
 
@@ -96,7 +103,7 @@ def _matches(n: str, allowed: list[float]) -> bool:
     x = float(n)
     tol = 0.5 * 10 ** -decimals + 1e-9
     for a in allowed:
-        if abs(a - x) <= tol or (decimals == 0 and int(a) == x):
+        if abs(a - x) <= tol:
             return True
     return False
 
@@ -104,7 +111,13 @@ def _matches(n: str, allowed: list[float]) -> bool:
 def numbers_ok(recap: Recap, metrics: SessionMetrics, highlights: list[Highlight]) -> bool:
     allowed = _allowed_values(metrics, highlights)
     texts = [recap.title, recap.headline, *recap.bullets, recap.coach_tip, *(b.label for b in recap.badges)]
-    return all(_matches(n, allowed) for t in texts for n in _NUM.findall(t))
+    for t in texts:
+        if not all(_matches(n, allowed) for n in _NUM.findall(t)):
+            return False
+        for word in re.findall(r"[a-záéíóúñ]+", t.lower()):
+            if word in _WORDS and not _matches(str(_WORDS[word]), allowed):
+                return False
+    return True
 
 
 # --- Plantilla local ----------------------------------------------------------
@@ -121,13 +134,19 @@ def template_recap(metrics: SessionMetrics, highlights: list[Highlight]) -> Reca
         tip = "Tienes explosividad de sobra: trabaja la resistencia para repetirla todo el partido."
     else:
         tip = "Suma arranques cortos y explosivos en tu próximo entrenamiento para subir tu velocidad máxima."
+    if metrics.avg_speed_kmh >= 7 or metrics.distance_m >= 3000:
+        vibe = "¡Ritmo de competencia!"
+    elif metrics.avg_speed_kmh >= 4 or metrics.distance_m >= 1500:
+        vibe = "¡Buen ritmo, sigue sumando!"
+    else:
+        vibe = "Buen punto de partida: cada sesión cuenta."
     return Recap(
         title="Tu sesión en cancha",
-        headline=f"Recorriste {km} km en {mins} minutos sobre la cancha. ¡Buen ritmo!",
+        headline=f"Recorriste {km} km en {mins} minutos sobre la cancha. {vibe}",
         bullets=[
             f"Tu velocidad máxima fue {metrics.top_speed_kmh:.1f} km/h con {metrics.sprints} sprints.",
             f"Saltaste {metrics.jumps} veces y tu mejor salto estimado fue de {metrics.max_jump_cm:.0f} cm.",
-            f"Pasaste el {zone_val * 100:.0f} % del tiempo {zone_name} y lanzaste {metrics.shots_estimated} tiros estimados.",
+            f"Pasaste el {zone_val * 100:.0f} % del tiempo {zone_name} y lanzaste unos {metrics.shots_estimated} tiros.",
         ],
         badges=badges,
         coach_tip=tip,

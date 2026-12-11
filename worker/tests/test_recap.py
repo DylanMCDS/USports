@@ -71,7 +71,7 @@ def test_recap_uses_only_given_numbers(metrics, avatar, highlights):
     assert kw["betas"] == ["server-side-fallback-2026-07-01"]
     assert "temperature" not in kw and "thinking" not in kw
     schema_txt = json.dumps(kw["output_config"]["format"]["schema"])
-    for banned in ("minLength", "maxLength", "pattern", "$schema", "$id"):
+    for banned in ("minLength", "maxLength", "maxItems", "multipleOf", "pattern", "$schema", "$id"):
         assert banned not in schema_txt
 
     # número inventado -> plantilla local
@@ -86,7 +86,7 @@ def test_recap_uses_only_given_numbers(metrics, avatar, highlights):
 def test_badges_computed_deterministically(metrics):
     ids = [b.id for b in recap_mod.compute_badges(metrics)]
     assert ids == [b.id for b in recap_mod.compute_badges(metrics)]
-    assert "resortes" in ids and "francotirador" in ids
+    assert "resortes" in ids and "gatillo" in ids
     assert "turbo" not in ids and "motor" not in ids and "incansable" not in ids
     fast = metrics.model_copy(update={"top_speed_kmh": 27.0, "distance_m": 3500.0, "on_court_s": 2000, "max_jump_cm": 40, "shots_estimated": 5})
     fbadges = recap_mod.compute_badges(fast)
@@ -112,3 +112,24 @@ def test_falls_back_to_template_on_api_error(metrics, avatar, highlights):
         out = recap_mod.make_recap(metrics, avatar, highlights, client=client)
         assert isinstance(out, Recap) and len(out.bullets) == 3
         assert recap_mod.numbers_ok(out, metrics, highlights)
+
+
+def test_number_words_checked(metrics, highlights):
+    r = Recap.model_validate(_good(metrics))
+    ok = r.model_copy(update={"coach_tip": "Cierra con catorce sprints."})
+    bad = r.model_copy(update={"coach_tip": "Hiciste diez sprints más."})
+    assert recap_mod.numbers_ok(ok, metrics, highlights)
+    assert not recap_mod.numbers_ok(bad, metrics, highlights)
+
+
+def test_pydantic_failure_falls_back(metrics, avatar, highlights):
+    payload = _good(metrics)
+    payload["title"] = "x" * 61
+    out = recap_mod.make_recap(metrics, avatar, highlights, client=FakeClient(payload))
+    assert out.title == "Tu sesión en cancha"
+
+
+def test_missing_api_key_uses_template(metrics, avatar, highlights, monkeypatch):
+    monkeypatch.setattr("usports.settings.get_settings", lambda: SimpleNamespace(anthropic_api_key=""))
+    out = recap_mod.make_recap(metrics, avatar, highlights)
+    assert out.title == "Tu sesión en cancha"
