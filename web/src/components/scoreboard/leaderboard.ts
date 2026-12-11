@@ -53,6 +53,7 @@ type Episode = { kind: ScoreEventKind; i0: number; i1: number; trackId: number }
 
 interface Analysis {
   n: number;
+  lastT: number;
   times: number[];
   tracks: number[];
   labels: Map<number, string>;
@@ -76,7 +77,8 @@ export const fmt1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
 
 function analyze(scene: CourtScene): Analysis {
   const hit = cache.get(scene);
-  if (hit && hit.n === scene.frames.length) return hit;
+  const lastT = scene.frames.at(-1)?.t ?? -1;
+  if (hit && hit.n === scene.frames.length && hit.lastT === lastT) return hit;
 
   const frames = scene.frames;
   const n = frames.length;
@@ -104,6 +106,14 @@ function analyze(scene: CourtScene): Analysis {
   const last: ({ t: number; v: number; x: number; y: number } | null)[] = tracks.map(() => null);
   const sprintOpen: (Episode | null)[] = tracks.map(() => null);
   const jumpOpen: (Episode | null)[] = tracks.map(() => null);
+  /** récord abierto del sprint en curso: como mucho uno por sprint */
+  const recordOpen: (Episode | null)[] = tracks.map(() => null);
+  const closeSprint = (k: number, end: number) => {
+    if (sprintOpen[k]) sprintOpen[k]!.i1 = end;
+    if (recordOpen[k]) recordOpen[k]!.i1 = end;
+    sprintOpen[k] = null;
+    recordOpen[k] = null;
+  };
   let sessionTop = 0;
   let lead = -1;
   let challenger = -1;
@@ -137,12 +147,15 @@ function analyze(scene: CourtScene): Analysis {
         episodes.push(ep);
         curSprints[k] += 1;
         // Récord de la sesión: como mucho uno por sprint, cuando supera la marca previa.
-        if (p.speed_kmh > sessionTop) episodes.push({ ...ep, kind: "record" });
+        if (p.speed_kmh > sessionTop) {
+          recordOpen[k] = { ...ep, kind: "record" };
+          episodes.push(recordOpen[k]!);
+        }
       } else if (open && p.speed_kmh < SPRINT_REARM_KMH) {
-        for (const e of episodes) if (e.i0 === open.i0 && e.trackId === open.trackId && e.i1 === Infinity) e.i1 = i - 1;
-        sprintOpen[k] = null;
-      } else if (open && p.speed_kmh > sessionTop && !episodes.some((e) => e.kind === "record" && e.i0 === open.i0 && e.trackId === open.trackId)) {
-        episodes.push({ ...open, kind: "record", i0: i, i1: Infinity });
+        closeSprint(k, i - 1);
+      } else if (open && !recordOpen[k] && p.speed_kmh > sessionTop) {
+        recordOpen[k] = { kind: "record", i0: i, i1: Infinity, trackId: p.track_id };
+        episodes.push(recordOpen[k]!);
       }
 
       const jo = jumpOpen[k];
@@ -164,11 +177,7 @@ function analyze(scene: CourtScene): Analysis {
         win[k] = [];
         winSum[k] = 0;
       }
-      const open = sprintOpen[k];
-      if (open) {
-        for (const e of episodes) if (e.i0 >= open.i0 && e.trackId === open.trackId && e.i1 === Infinity && e.kind !== "jump") e.i1 = i - 1;
-        sprintOpen[k] = null;
-      }
+      if (sprintOpen[k]) closeSprint(k, i - 1);
       if (jumpOpen[k]) {
         jumpOpen[k]!.i1 = i - 1;
         jumpOpen[k] = null;
@@ -216,7 +225,7 @@ function analyze(scene: CourtScene): Analysis {
   }
 
   episodes.sort((a, b) => a.i0 - b.i0);
-  const out: Analysis = { n, times, tracks, labels, smooth, top, dist, sprints, leader, episodes };
+  const out: Analysis = { n, lastT, times, tracks, labels, smooth, top, dist, sprints, leader, episodes };
   cache.set(scene, out);
   return out;
 }

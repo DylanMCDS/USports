@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { animate } from "framer-motion";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
 import type { CourtScene } from "@/lib/contracts/court_scene";
 import { EASE, useReducedMotionPref } from "@/components/ui/useReducedMotion";
@@ -39,10 +39,13 @@ export function latestEvent(events: ScoreEvent[], t: number): ScoreEvent | null 
   return best;
 }
 
-function useCountingNumber(value: number) {
+/** km/h que cuentan hasta el valor nuevo; con movimiento reducido, salto directo. */
+function CountingNumber({ value, className, testId }: { value: number; className?: string; testId?: string }) {
   const reduced = useReducedMotionPref();
   const ref = useRef<HTMLSpanElement>(null);
   const shown = useRef(value);
+  // El texto inicial no cambia: después lo escribe solo el efecto, para que React no pise la animación.
+  const [initial] = useState(() => fmt1(value));
   useEffect(() => {
     const write = (v: number) => {
       shown.current = v;
@@ -52,7 +55,11 @@ function useCountingNumber(value: number) {
     const c = animate(shown.current, value, { duration: 0.4, ease: EASE, onUpdate: write, onComplete: () => write(value) });
     return () => c.stop();
   }, [value, reduced]);
-  return ref;
+  return (
+    <span data-testid={testId} ref={ref} className={className}>
+      {initial}
+    </span>
+  );
 }
 
 function BallIcon() {
@@ -106,9 +113,8 @@ export function Scoreboard({ scene, t, status = "live", joinUrl, avatarUrls = {}
   const leader = scene ? fastestNow(scene, t) : null;
   const rows = scene ? rankAt(scene, t, metric).slice(0, Math.min(5, Math.max(3, maxRows))) : [];
   const event = scene ? latestEvent(eventsAt(scene, t), t) : null;
-  const heroRef = useCountingNumber(leader?.speedKmh ?? 0);
   const mode = scene?.mode === "live" ? "En vivo · ~3 s" : "Repetición";
-  const loading = status === "loading" || (!scene && status !== "lost");
+  const loading = status === "loading" || !scene;
 
   return (
     <section
@@ -152,9 +158,7 @@ export function Scoreboard({ scene, t, status = "live", joinUrl, avatarUrls = {}
               <span className="num text-h2 font-extrabold">{leader.label}</span>
             </div>
             <p className="flex items-baseline gap-3">
-              <span data-testid="hero-speed" ref={heroRef} className="num text-mega font-extrabold">
-                {fmt1(leader.speedKmh)}
-              </span>
+              <CountingNumber key={leader.trackId} testId="hero-speed" value={leader.speedKmh} className="num text-mega font-extrabold" />
               <span className="font-body text-[48px] leading-none font-bold text-text-2">
                 km/h
               </span>

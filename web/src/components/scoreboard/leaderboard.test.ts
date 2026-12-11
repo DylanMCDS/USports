@@ -152,3 +152,34 @@ describe("eventsAt", () => {
     expect(eventsAt(scene, 1)).toEqual([]);
   });
 });
+
+describe("eventsAt · récord a mitad de sprint", () => {
+  // A marca 22 km/h. B arranca su sprint por debajo, lo supera acelerando, baja y luego vuelve a sprintar.
+  const scene = buildScene({
+    durationS: 12,
+    players: [
+      { trackId: 1, code: "AAA111", lane: 3, speed: (t) => (t >= 1 && t < 2 ? 22 : 8) },
+      {
+        trackId: 2,
+        code: "BBB222",
+        lane: 9,
+        speed: (t) => {
+          if (t >= 4 && t < 5) return 18 + (t - 4) * 6;
+          if (t >= 5 && t < 6) return 24;
+          if (t >= 8 && t < 9) return 26;
+          return t >= 6 && t < 8 ? 10 : 8;
+        },
+      },
+    ],
+  });
+  const recordsOf = (t: number) => eventsAt(scene, t).filter((e) => e.kind === "record" && e.trackId === 2);
+
+  it("record_mid_sprint_emitted_once", () => {
+    expect(recordsOf(7)).toHaveLength(1);
+    expect(recordsOf(7)[0].value).toBeCloseTo(24, 1);
+    const late = recordsOf(12);
+    expect(late).toHaveLength(2);
+    expect(late[0].value).toBeCloseTo(24, 1);
+    expect(late[1].value).toBeCloseTo(26, 1);
+  });
+});
