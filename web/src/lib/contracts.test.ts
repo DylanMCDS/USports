@@ -8,8 +8,12 @@ import {
   RecapSchema,
   HighlightSchema,
   CourtCalibrationSchema,
+  CourtSceneSchema,
+  CourtSceneChunkSchema,
+  COURT_POSE_KEYS,
   claudeSchema,
 } from "@/lib/contracts";
+import { JOINT_KEYS } from "@/components/avatar/poses";
 
 const fixtures = path.resolve(__dirname, "../../../worker/tests/fixtures");
 const load = (...p: string[]) => JSON.parse(fs.readFileSync(path.join(fixtures, ...p), "utf8"));
@@ -122,5 +126,42 @@ describe("supabase server modules", () => {
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     expect(() => admin.createAdminClient()).toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
     if (saved !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = saved;
+  });
+});
+
+describe("court_scene", () => {
+  it("zod_and_pydantic_parse_court_scene: zod parsea la fixture compartida", () => {
+    const r = CourtSceneSchema.safeParse(load("court_scene_small.json"));
+    expect(r.success).toBe(true);
+    if (r.success) {
+      expect(r.data.frames).toHaveLength(100);
+      expect(r.data.players.filter((p) => p.is_registered)).toHaveLength(1);
+      expect(r.data.fps).toBe(10);
+    }
+  });
+  it("rechaza fuera de cancha, fps distinto y estimated falso", () => {
+    const s = load("court_scene_small.json");
+    const out = structuredClone(s);
+    out.frames[0].players[0].x = 29;
+    expect(CourtSceneSchema.safeParse(out).success).toBe(false);
+    expect(CourtSceneSchema.safeParse({ ...s, fps: 25 }).success).toBe(false);
+    expect(CourtSceneSchema.safeParse({ ...s, estimated: false }).success).toBe(false);
+    expect(CourtSceneSchema.safeParse({ ...s, extra: 1 }).success).toBe(false);
+  });
+  it("pose_keys_match_avatar_joints", () => {
+    const expected = JOINT_KEYS.filter((k) => k !== "breath" && k !== "hop").sort();
+    expect([...COURT_POSE_KEYS].sort()).toEqual(expected);
+    const js = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../contracts/court_scene.schema.json"), "utf8"));
+    expect(Object.keys(js.$defs.pose.properties).sort()).toEqual(expected);
+    expect(Object.keys(js.properties).sort()).toEqual(Object.keys(CourtSceneSchema.shape).sort());
+  });
+  it("chunk_schema_rejects_frames_without_seq", () => {
+    const s = load("court_scene_small.json");
+    const chunk = { seq: 3, t0: 0, frames: s.frames.slice(0, 5) };
+    expect(CourtSceneChunkSchema.safeParse(chunk).success).toBe(true);
+    expect(CourtSceneChunkSchema.safeParse({ ...chunk, players: s.players.slice(0, 1) }).success).toBe(true);
+    expect(CourtSceneChunkSchema.safeParse({ t0: 0, frames: chunk.frames }).success).toBe(false);
+    expect(CourtSceneChunkSchema.safeParse({ ...chunk, seq: -1 }).success).toBe(false);
+    expect(CourtSceneChunkSchema.safeParse({ ...chunk, frames: [] }).success).toBe(false);
   });
 });

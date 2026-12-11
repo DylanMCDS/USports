@@ -123,3 +123,4 @@ export const SESSION_STATUSES = ["checked_in", "recording", "processing", "ready
 export type SessionStatus = (typeof SESSION_STATUSES)[number];
 
 export { claudeSchema } from "./claude-schema";
+export * from "./court_scene";

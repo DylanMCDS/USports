@@ -16,20 +16,28 @@ def load(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _resolve(schema: dict, root: dict) -> dict:
+def _resolve(schema: dict, root: dict) -> tuple[dict, dict]:
+    """Resuelve `$ref` locales (`#/...`) y a archivos hermanos (`avatar_spec.schema.json#/...`).
+
+    Devuelve (esquema, raíz): al saltar a otro archivo la raíz cambia, porque sus `$defs` son suyos.
+    """
     ref = schema.get("$ref")
     if ref is None:
-        return schema
+        return schema, root
+    file_part, _, pointer = ref.partition("#")
+    if file_part:
+        root = json.loads((SCHEMAS / file_part).read_text(encoding="utf-8"))
     node = root
-    for part in ref.removeprefix("#/").split("/"):
-        node = node[part]
-    return node
+    for part in pointer.removeprefix("/").split("/"):
+        if part:
+            node = node[part]
+    return _resolve(node, root)
 
 
 def validate(value, schema: dict, root: dict | None = None, path: str = "$") -> list[str]:
     """Validador mínimo del subconjunto de JSON Schema que usan los contratos."""
     root = root or schema
-    schema = _resolve(schema, root)
+    schema, root = _resolve(schema, root)
     errs: list[str] = []
     if "const" in schema and value != schema["const"]:
         errs.append(f"{path}: debe ser {schema['const']!r}")
@@ -392,3 +400,117 @@ def test_migration_binds_paths_to_owner_and_limits_buckets():
     for mime in ("image/jpeg", "image/png", "video/mp4", "video/quicktime", "video/webm"):
         assert mime in low
     assert "file_size_limit" in low and "allowed_mime_types" in low
+
+
+# --- court_scene (CS-020) ------------------------------------------------------
+def _joints_from_poses_ts() -> set[str]:
+    src = (ROOT / "web" / "src" / "components" / "avatar" / "poses.ts").read_text(encoding="utf-8")
+    body = src.split("export interface Joints {")[1].split("}")[0]
+    return set(re.findall(r"^\s*(\w+)\s*:\s*number;", body, re.M))
+
+
+def _scene_schema() -> dict:
+    path = SCHEMAS / "court_scene.schema.json"
+    assert path.exists(), "falta contracts/court_scene.schema.json"
+    return load(path)
+
+
+def _scene_fixture() -> dict:
+    path = FIXTURES / "court_scene_small.json"
+    assert path.exists(), "falta la fixture court_scene_small.json"
+    return load(path)
+
+
+def test_court_scene_fixture_validates_against_schema():
+    schema = _scene_schema()
+    scene = _scene_fixture()
+    assert validate(scene, schema) == []
+    # forma pedida por el ticket
+    assert scene["fps"] == 10 and scene["duration_s"] == 10 and len(scene["frames"]) == 100
+    assert scene["estimated"] is True and scene["mode"] in ("replay", "live")
+    assert len(scene["players"]) == 4
+    assert [p["is_registered"] for p in scene["players"]].count(True) == 1
+    for p in scene["players"]:
+        assert (p["player_code"] is not None) == p["is_registered"]
+    # el pase: el balón cambia de dueño entre dos jugadores
+    holders = [f["ball"]["holder_track_id"] for f in scene["frames"] if f["ball"] and f["ball"]["holder_track_id"] is not None]
+    assert len(set(holders)) == 2
+    # los ejes están documentados en el esquema y en method_notes
+    assert "28" in schema["description"] and "15" in schema["description"]
+    assert "28" in scene["method_notes"] and "15" in scene["method_notes"]
+    # rechaza datos fuera de la cancha y claves de más
+    bad = _scene_fixture()
+    bad["frames"][0]["players"][0]["x"] = 40.0
+    bad["frames"][0]["players"][0]["extra"] = 1
+    errs = validate(bad, schema)
+    assert any("x" in e for e in errs) and any("extra" in e for e in errs)
+    bad = _scene_fixture()
+    bad["estimated"] = False
+    bad["players"][0]["avatar_spec"]["skin_tone"] = "marrón"
+    errs = validate(bad, schema)
+    assert any("estimated" in e for e in errs) and any("skin_tone" in e for e in errs)
+
+
+def test_pose_keys_match_avatar_joints():
+    from usports import contracts as c
+
+    expected = _joints_from_poses_ts() - {"breath", "hop"}
+    assert len(expected) == 19 and "yaw" in expected and "rootY" in expected
+    schema = _scene_schema()
+    pose = schema["$defs"]["pose"]
+    assert set(pose["properties"]) == expected
+    assert set(pose["required"]) == expected
+    assert pose["additionalProperties"] is False
+    assert set(c.CourtPose.model_fields) == expected
+    for f in _scene_fixture()["frames"]:
+        for p in f["players"]:
+            assert set(p["pose"]) == expected
+
+
+def test_zod_and_pydantic_parse_court_scene():
+    from usports import contracts as c
+
+    fx = _scene_fixture()
+    model = c.CourtScene.model_validate(fx)
+    dumped = model.to_json()
+    assert dumped == fx
+    assert validate(dumped, _scene_schema()) == []
+    assert model.players[0].avatar_spec.top.type
+    for bad_edit in (
+        lambda d: d["frames"][0]["players"][0].__setitem__("x", 28.5),
+        lambda d: d.__setitem__("fps", 25),
+        lambda d: d.__setitem__("estimated", False),
+        lambda d: d["frames"][0]["players"][0]["pose"].pop("kneeL"),
+    ):
+        bad = _scene_fixture()
+        bad_edit(bad)
+        with pytest.raises(ValidationError):
+            c.CourtScene.model_validate(bad)
+    # nulos requeridos se conservan: ball, player_code, holder_track_id, session_id
+    assert "ball" in dumped["frames"][0] and "player_code" in dumped["players"][1]
+
+
+def test_chunk_schema_rejects_frames_without_seq():
+    from usports import contracts as c
+
+    scene = _scene_fixture()
+    schema = _scene_schema()
+    ref = {"$ref": "#/$defs/court_scene_chunk"}
+    chunk = {"seq": 3, "t0": 0.0, "frames": scene["frames"][:5]}
+    assert validate(chunk, ref, schema) == []
+    c.CourtSceneChunk.model_validate(chunk)
+    # con jugador nuevo
+    withp = {**chunk, "players": scene["players"][:1]}
+    assert validate(withp, ref, schema) == []
+    c.CourtSceneChunk.model_validate(withp)
+    # sin seq
+    noseq = {"t0": 0.0, "frames": scene["frames"][:5]}
+    assert any("seq" in e for e in validate(noseq, ref, schema))
+    with pytest.raises(ValidationError):
+        c.CourtSceneChunk.model_validate(noseq)
+    # seq negativo, sin frames y claves extra
+    assert validate({**chunk, "seq": -1}, ref, schema) != []
+    assert validate({**chunk, "frames": []}, ref, schema) != []
+    assert validate({**chunk, "otra": 1}, ref, schema) != []
+    with pytest.raises(ValidationError):
+        c.CourtSceneChunk.model_validate({**chunk, "frames": []})

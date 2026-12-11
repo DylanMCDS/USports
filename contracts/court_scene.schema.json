@@ -1,0 +1,403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://usports.app/contracts/court_scene.schema.json",
+  "title": "CourtScene",
+  "description": "Escena de la cancha virtual cuadro a cuadro para la TV (repetición o casi en vivo). Ejes unificados en metros: x a lo largo de la cancha (0 a 28), y a lo ancho (0 a 15), con el origen en la esquina de la línea de fondo local; z es la altura sobre el suelo. Con half_court=true la cámara solo ve media cancha (x queda en 0 a 14). Todo dato es una estimación por visión.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "court_id",
+    "session_id",
+    "mode",
+    "fps",
+    "duration_s",
+    "half_court",
+    "estimated",
+    "method_notes",
+    "players",
+    "frames",
+    "totals"
+  ],
+  "properties": {
+    "court_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "null cuando la escena no viene de una sesión guardada (modo live)."
+    },
+    "mode": {
+      "enum": [
+        "replay",
+        "live"
+      ]
+    },
+    "fps": {
+      "const": 10
+    },
+    "duration_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "half_court": {
+      "type": "boolean",
+      "description": "true si la cámara solo ve media cancha."
+    },
+    "estimated": {
+      "const": true
+    },
+    "method_notes": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Cómo se estimó todo, incluidos los ejes."
+    },
+    "players": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scene_player"
+      }
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/frame"
+      }
+    },
+    "totals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/total"
+      }
+    }
+  },
+  "$defs": {
+    "metres_x": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 28
+    },
+    "metres_y": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 15
+    },
+    "angle": {
+      "type": "number",
+      "minimum": -3.141592653589793,
+      "maximum": 3.141592653589793
+    },
+    "scene_player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_id",
+        "player_code",
+        "display_name",
+        "is_registered",
+        "avatar_spec",
+        "color_confidence"
+      ],
+      "properties": {
+        "track_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "player_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Código del QR; null para invitados."
+        },
+        "display_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "is_registered": {
+          "type": "boolean"
+        },
+        "avatar_spec": {
+          "$ref": "avatar_spec.schema.json"
+        },
+        "color_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Confianza de los colores de la ropa del avatar."
+        }
+      }
+    },
+    "pose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "yaw",
+        "spineFwd",
+        "spineTwist",
+        "headFwd",
+        "headYaw",
+        "headTilt",
+        "shLFwd",
+        "shLAbd",
+        "elL",
+        "shRFwd",
+        "shRAbd",
+        "elR",
+        "hipLFwd",
+        "hipLAbd",
+        "kneeL",
+        "hipRFwd",
+        "hipRAbd",
+        "kneeR",
+        "rootY"
+      ],
+      "description": "Ángulos en radianes con las mismas claves que Joints de web/src/components/avatar/poses.ts, sin breath ni hop. rootY es el desplazamiento vertical de la raíz en metros.",
+      "properties": {
+        "yaw": {
+          "$ref": "#/$defs/angle"
+        },
+        "spineFwd": {
+          "$ref": "#/$defs/angle"
+        },
+        "spineTwist": {
+          "$ref": "#/$defs/angle"
+        },
+        "headFwd": {
+          "$ref": "#/$defs/angle"
+        },
+        "headYaw": {
+          "$ref": "#/$defs/angle"
+        },
+        "headTilt": {
+          "$ref": "#/$defs/angle"
+        },
+        "shLFwd": {
+          "$ref": "#/$defs/angle"
+        },
+        "shLAbd": {
+          "$ref": "#/$defs/angle"
+        },
+        "elL": {
+          "$ref": "#/$defs/angle"
+        },
+        "shRFwd": {
+          "$ref": "#/$defs/angle"
+        },
+        "shRAbd": {
+          "$ref": "#/$defs/angle"
+        },
+        "elR": {
+          "$ref": "#/$defs/angle"
+        },
+        "hipLFwd": {
+          "$ref": "#/$defs/angle"
+        },
+        "hipLAbd": {
+          "$ref": "#/$defs/angle"
+        },
+        "kneeL": {
+          "$ref": "#/$defs/angle"
+        },
+        "hipRFwd": {
+          "$ref": "#/$defs/angle"
+        },
+        "hipRAbd": {
+          "$ref": "#/$defs/angle"
+        },
+        "kneeR": {
+          "$ref": "#/$defs/angle"
+        },
+        "rootY": {
+          "$ref": "#/$defs/angle"
+        }
+      }
+    },
+    "frame_player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_id",
+        "x",
+        "y",
+        "heading_rad",
+        "speed_kmh",
+        "airborne_m",
+        "pose"
+      ],
+      "properties": {
+        "track_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "x": {
+          "$ref": "#/$defs/metres_x"
+        },
+        "y": {
+          "$ref": "#/$defs/metres_y"
+        },
+        "heading_rad": {
+          "type": "number",
+          "minimum": -3.141592653589793,
+          "maximum": 3.141592653589793,
+          "description": "Dirección del cuerpo en el plano de la cancha; 0 apunta a +x."
+        },
+        "speed_kmh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "airborne_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Altura del salto sobre el suelo, en metros."
+        },
+        "pose": {
+          "$ref": "#/$defs/pose"
+        }
+      }
+    },
+    "ball": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z",
+        "holder_track_id"
+      ],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/metres_x"
+        },
+        "y": {
+          "$ref": "#/$defs/metres_y"
+        },
+        "z": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Altura sobre el suelo, en metros."
+        },
+        "holder_track_id": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "t",
+        "players",
+        "ball"
+      ],
+      "properties": {
+        "t": {
+          "type": "number",
+          "minimum": 0
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/frame_player"
+          }
+        },
+        "ball": {
+          "$ref": "#/$defs/ball",
+          "description": "null cuando no se ve el balón."
+        }
+      }
+    },
+    "total": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "track_id",
+        "distance_m",
+        "top_speed_kmh",
+        "avg_speed_kmh",
+        "sprints",
+        "touches"
+      ],
+      "properties": {
+        "track_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distance_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "top_speed_kmh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "avg_speed_kmh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sprints": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "touches": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "court_scene_chunk": {
+      "title": "CourtSceneChunk",
+      "description": "Tramo de una escena live para publicar por Realtime. players solo viene cuando entra un jugador nuevo; totals acumulados es opcional.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "t0",
+        "frames"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Número de tramo, creciente; el cliente ordena y detecta huecos."
+        },
+        "t0": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Segundos de la escena en que empieza el primer cuadro."
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/frame"
+          }
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scene_player"
+          }
+        },
+        "totals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/total"
+          }
+        }
+      }
+    }
+  }
+}
