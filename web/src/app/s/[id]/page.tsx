@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { loadSummary } from "@/components/summary/data";
+import { SummaryView } from "@/components/summary/SummaryView";
+
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ fixture?: string }> };
+
+const base = () =>
+  new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ??
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
+  );
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const fixture = (await searchParams).fixture === "1";
+  const data = await loadSummary(id, fixture);
+  if (!data) return { title: "Sesión no encontrada · USports", robots: { index: false } };
+  const title = `${data.recap.title} · ${data.player.displayName} en USports`;
+  const image = { url: `/api/share/${id}?format=square${fixture ? "&fixture=1" : ""}`, width: 1080, height: 1080, alt: data.recap.title };
+  return {
+    metadataBase: base(),
+    title,
+    description: data.recap.headline,
+    openGraph: { title, description: data.recap.headline, type: "website", images: [image] },
+    twitter: { card: "summary_large_image", title, description: data.recap.headline, images: [image.url] },
+  };
+}
+
+export default async function SummaryPage({ params, searchParams }: Props) {
+  const { id } = await params;
+  const fixture = (await searchParams).fixture === "1";
+  const data = await loadSummary(id, fixture);
+  if (!data) notFound();
+  return <SummaryView data={data} fixture={fixture} />;
+}
