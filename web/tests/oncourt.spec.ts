@@ -106,7 +106,7 @@ async function fakeBrowserApis(page: Page, permission: "default" | "granted" | "
       close() {}
     }
     w.Notification = FakeNotification;
-    navigator.vibrate = (pattern: VibratePattern) => {
+    (navigator as unknown as { vibrate: (p: unknown) => boolean }).vibrate = (pattern) => {
       w.__rec("vibrate", pattern);
       return true;
     };
