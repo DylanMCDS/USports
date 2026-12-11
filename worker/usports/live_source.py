@@ -57,6 +57,8 @@ def frames(
         try:
             if not cap.isOpened():
                 raise ConnectionError(f"no se pudo abrir la fuente: {source}")
+            if not file_src:
+                cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)  # cuadro más reciente: no acumular cola en el decodificador
             fps = float(cap.get(cv2.CAP_PROP_FPS) or 0) or 30.0
             next_t = clock()
             empty_rewinds = 0

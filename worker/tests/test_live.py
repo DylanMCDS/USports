@@ -91,6 +91,15 @@ def test_keeps_track_ids_across_windows():
     assert announced and {p["track_id"] for p in announced[-1]["chunk"]["players"]} == {7, 9}
 
 
+def test_resends_players_for_late_tvs():
+    clock, pub = FakeClock(), MemoryPublisher()
+    worker(clock, FakeTracker(clock, ids=(7, 9)), pub).run(camera(clock, 14.0))
+    seqs = [p["chunk"]["seq"] for p in chunks(pub) if "players" in p["chunk"]]
+    assert len(seqs) >= 2, "una TV que se conecta tarde debe recibir players[] sin esperar un check-in"
+    assert all(b - a <= 5 for a, b in zip(seqs, seqs[1:]))
+    assert len(seqs) < len(chunks(pub))
+
+
 def test_raises_stride_when_falling_behind():
     clock, pub = FakeClock(), MemoryPublisher()
     tracker = FakeTracker(clock, cost=0.25)  # 2.5 s de cómputo por cada segundo de cámara a stride 1

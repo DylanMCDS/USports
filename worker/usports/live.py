@@ -5,7 +5,7 @@
 - Cada ventana de `window_s` arma la escena (CS-021) sobre un búfer en memoria de los últimos `buffer_s` segundos
   (la escena solo confirma tracks con 2 s en cancha) y publica solo los cuadros de la ventana nueva.
 - Si el cómputo de una ventana tarda más que la ventana, sube el stride (se saltan cuadros) en vez de encolar.
-- Roster (CS-022) en caché por `track_id`; `players[]` va en el chunk solo cuando cambia.
+- Roster (CS-022) en caché por `track_id`; `players[]` va en el chunk cuando cambia y cada 5 chunks.
 - Mensaje Realtime: evento `chunk`, payload `{"chunk": court_scene_chunk, "latency_ms": int, "stride": int}`.
   El chunk es estricto (sin campos extra), por eso la latencia medida va al lado.
 - Nada de video a disco: los cuadros viven solo en memoria mientras están en el búfer.
@@ -36,6 +36,7 @@ BUFFER_S = 3.0  # > 2 s para que la escena confirme los tracks
 MAX_STRIDE = 8
 TARGET_LOAD = 0.8  # fracción de la ventana que puede usar el cómputo
 LOW_LOAD = 0.35  # por debajo, se baja el stride
+PLAYERS_EVERY = 5  # re-envía players[] cada N chunks para TVs que se conectan tarde
 
 
 def topic(court_id: str) -> str:
@@ -107,6 +108,7 @@ class LiveWorker:
         self._guest_n = 0
         self._checkin_key: frozenset = frozenset()
         self._announced: list[dict] | None = None
+        self._announced_seq = -(10**9)
 
     # --- bucle principal ---------------------------------------------------------
     def run(self, frames: Iterable[tuple[float, np.ndarray]], max_windows: int | None = None) -> int:
@@ -208,9 +210,11 @@ class LiveWorker:
             return None
         players = [p.model_dump(mode="json") for p in scene.players]
         data: dict = {"seq": self.seq, "t0": frames[0].t, "frames": frames}
-        if players != (self._announced or []):  # players[] solo cuando entra o cambia alguien
+        changed = players != (self._announced or [])
+        stale = bool(players) and self.seq - self._announced_seq >= PLAYERS_EVERY
+        if changed or stale:  # al entrar o cambiar alguien, y cada PLAYERS_EVERY chunks para TVs tardías
             data["players"] = players
-            self._announced = players
+            self._announced, self._announced_seq = players, self.seq
         return CourtSceneChunk.model_validate(data)
 
     # --- roster en vivo ----------------------------------------------------------

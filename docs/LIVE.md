@@ -59,7 +59,8 @@ Cada chunk deja una línea en el log con `seq`, jugadores, latencia y stride: si
    Cuando sobra tiempo, lo vuelve a bajar.
 5. **Roster en vivo** (CS-022): consulta los check-ins de la cancha (sesiones `checked_in`/`recording`) cada
    3 s. Un jugador nuevo con check-in se identifica por apariencia y sale con su avatar; los demás son
-   «Jugador N». `players[]` solo viaja cuando entra o cambia alguien.
+   «Jugador N». `players[]` viaja cuando entra o cambia alguien y, además, cada 5 chunks para que una TV que se
+   conecta tarde sepa quién es quién.
 
 ## Mensaje de Realtime
 
@@ -72,15 +73,20 @@ Cada chunk deja una línea en el log con `seq`, jugadores, latencia y stride: si
 ```
 
 `chunk` cumple `court_scene_chunk` (`contracts/court_scene.schema.json`); `seq` crece de 1 en 1 y el cliente
-detecta huecos. `latency_ms` va **al lado** del chunk porque el contrato no admite campos extra. Mide desde la
-captura del primer cuadro de la ventana hasta la publicación; la TV le suma su búfer para el indicador
-«En vivo · ~N s».
+detecta huecos. `latency_ms` va **al lado** del chunk porque el contrato no admite campos extra. Mide desde que el worker
+**lee** el primer cuadro de la ventana hasta la publicación; la TV le suma su búfer para el indicador
+«En vivo · ~N s». No incluye el retraso propio de la cámara ni el de la red: en RTSP el worker pide un búfer
+de 1 cuadro (`CAP_PROP_BUFFERSIZE`) para no acumular atraso en el decodificador.
+
+> Sin verificar contra un Supabase real: la publicación REST se probó solo con `--dry-run`. El formato del
+> tópico (`court:{courtId}`, sin el prefijo `realtime:`) y la respuesta 202 salen de la documentación.
 
 ## Privacidad
 
 **En modo vivo no se guarda video.** Los cuadros viven solo en memoria durante los ~3 s del búfer y no se
 escriben a disco ni se suben. Solo se publican posiciones en la cancha, poses aproximadas y el avatar de cada
-jugador. La TV muestra este aviso mientras está en vivo. El test `never_writes_video_to_disk` lo vigila.
+jugador. El test `never_writes_video_to_disk` lo vigila. La TV debe mostrar este aviso mientras está en vivo
+(pantalla de CS-026).
 
 ## Pruebas
 
