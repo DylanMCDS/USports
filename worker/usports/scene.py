@@ -7,6 +7,12 @@ velocidad de 2 km/h, distancia por cuerdas de 1.5 s) y remuestrea a 10 fps.
 Ejes: `court.py` usa x a lo ancho (0..15) e y a lo largo (0..14 o 0..28). El contrato `court_scene` usa x a lo
 LARGO (0..28) e y a lo ANCHO (0..15): `build_scene` transpone al salir (`x_escena = y_motor`, `y_escena = x_motor`).
 `heading_rad` = atan2(dy, dx) en los ejes de la escena (0 = hacia +x, el largo de la cancha).
+
+Lateralidad: el origen (0, 0) es la esquina de la línea de fondo local que queda a la IZQUIERDA de quien mira desde
+esa línea de fondo hacia el medio campo (el mismo "izquierda vista desde el aro" de `court.py`). `x` crece alejándose
+de la línea de fondo, hacia el otro aro, e `y` crece hacia la DERECHA de ese observador. En three.js (Y arriba, mano
+derecha) eso es (X, Z) = (x, y): +Z queda a la derecha de quien mira hacia +X. Un personaje que mira hacia +X se gira
+con `rotation.y = -heading_rad` (un ángulo positivo de rotation.y lleva +X hacia -Z, y heading positivo va hacia +y).
 """
 
 from __future__ import annotations
@@ -29,7 +35,10 @@ CONFIRM_S = 2.0  # segundos dentro de la cancha para confirmar un track
 KP_MAX_DT_S = 0.1  # un keypoint más viejo que esto no se usa
 HEAD_SIGMA = 2.0  # suavizado del rumbo, en cuadros
 PLAYER_H_M = metrics.DEFAULT_HEIGHT_M
-PI_LIM = 3.1415  # los ángulos redondeados no deben pasar de pi
+PI_LIM = 3.141  # los ángulos redondeados a 3 decimales no deben pasar de pi
+ANGLE_ND = 3  # decimales de pose y rumbo al serializar (peso de scene.json)
+POS_ND = 3
+REHOLD_GAP_FRAMES = 5  # un bote: <= 0.5 s sin poseedor entre dos posesiones del mismo track no es otro toque
 
 METHOD_NOTES = (
     "Estimación por visión a 10 fps con {calib}. Ejes en metros: x a lo largo de la cancha (0 a 28) e y a lo ancho "
@@ -134,25 +143,23 @@ def _nearest(ts: np.ndarray, t: float):
     return j if abs(ts[j] - t) <= KP_MAX_DT_S + 1e-9 else None
 
 
-def _torso_heading(kp, hom: court_mod.Homography, aspect_unused, prev: float | None) -> float | None:
-    """Rumbo (ejes de la escena) del torso a partir de los hombros. Ambiguo adelante/atrás: se elige el más cercano
-    al rumbo previo, o el que mira hacia la cámara si no hay previo."""
+def _torso_heading(kp, hom: court_mod.Homography) -> float | None:
+    """Rumbo (ejes de la escena) del torso con el jugador quieto, a partir de los hombros.
+
+    La línea de hombros no distingue frente de espalda; lo resuelve la lateralidad de COCO: si el hombro izquierdo
+    (kp 5) queda a la DERECHA del derecho (kp 6) en la imagen, el jugador mira a la cámara; si no, está de espalda."""
     if not kp or kp[5][2] < pose_lift.MIN_CONF or kp[6][2] < pose_lift.MIN_CONF:
         return None
     a, b = hom.to_court([(kp[5][0], kp[5][1]), (kp[6][0], kp[6][1])])
     sh = b - a
     n = float(np.hypot(*sh))
-    if n < 1e-6:
+    if n < 1e-6 or abs(kp[5][0] - kp[6][0]) < 1e-6:
         return None
     perp = np.array([-sh[1], sh[0]]) / n  # en ejes del motor
-    cands = [perp, -perp]
-    if prev is not None:
-        pv = np.array([math.sin(prev), math.cos(prev)])  # rumbo de escena -> vector del motor (x_m = y_e)
-        pick = max(cands, key=lambda c: float(c @ pv))
-    else:
-        mid = (np.array([kp[5][0], kp[5][1]]) + np.array([kp[6][0], kp[6][1]])) / 2
-        cam = hom.to_court([tuple(mid + [0.0, 0.02])])[0] - hom.to_court([tuple(mid)])[0]
-        pick = max(cands, key=lambda c: float(c @ cam))
+    mid = (np.array([kp[5][0], kp[5][1]]) + np.array([kp[6][0], kp[6][1]])) / 2
+    cam = hom.to_court([tuple(mid + [0.0, 0.02])])[0] - hom.to_court([tuple(mid)])[0]  # hacia la cámara
+    facing_camera = kp[5][0] > kp[6][0]
+    pick = max((perp, -perp), key=lambda c: (1.0 if facing_camera else -1.0) * float(c @ cam))
     return math.atan2(pick[0], pick[1])  # escena: dx_e = y_m, dy_e = x_m
 
 
@@ -221,7 +228,7 @@ def _track_data(tracks: Tracks, tid: int, hom: court_mod.Homography, aspect: flo
         for i in range(len(kk)):
             hd = math.atan2(vx[i], vy[i]) if spd[i] > 0 else None  # escena: dx_e = y_m, dy_e = x_m -> atan2(x_m, y_m)
             if hd is None:
-                hd = _torso_heading(kp_at[i], hom, aspect, prev_heading)
+                hd = _torso_heading(kp_at[i], hom)
             if hd is not None:
                 prev_heading = hd
             raw.append(hd)
@@ -315,12 +322,14 @@ def build_scene(
         balls = ball3d.estimate(tracks.ball, hom, aspect=aspect, n_frames=n_frames, hands=hands, foot_xy=foot_xy, kv=kv, dt=DT)
 
     touches = {tid: 0 for tid in data}
-    prev_h = None
-    for b in balls:
+    last_h, last_k = None, -10**9
+    for k, b in enumerate(balls):
         h = b.holder if b is not None else None
-        if h is not None and h != prev_h and h in touches:
-            touches[h] += 1
-        prev_h = h
+        if h is None:
+            continue
+        if h in touches and not (h == last_h and k - last_k - 1 <= REHOLD_GAP_FRAMES):
+            touches[h] += 1  # posesión nueva: otro jugador o una pausa larga (un bote no cuenta)
+        last_h, last_k = h, k
 
     # --- totales (mismo motor que CS-009 por track) ---
     totals = []
@@ -345,10 +354,10 @@ def build_scene(
         )
 
     def sx(v):  # largo
-        return _r(min(max(v, 0.0), 28.0), 3)
+        return _r(min(max(v, 0.0), 28.0), POS_ND)
 
     def sy(v):  # ancho
-        return _r(min(max(v, 0.0), 15.0), 3)
+        return _r(min(max(v, 0.0), 15.0), POS_ND)
 
     frames = []
     for k in range(n_frames):
@@ -357,13 +366,13 @@ def build_scene(
             i = td.frames.get(k)
             if i is None:
                 continue
-            pose = {key: _r(val, 4, PI_LIM if key != "rootY" else 1.0) for key, val in td.pose[i].items()}
+            pose = {key: _r(val, ANGLE_ND, PI_LIM if key != "rootY" else 1.0) for key, val in td.pose[i].items()}
             pl.append(
                 {
                     "track_id": tid,
                     "x": sx(td.y[i]),
                     "y": sy(td.x[i]),
-                    "heading_rad": _r(td.heading[i], 4, PI_LIM),
+                    "heading_rad": _r(td.heading[i], ANGLE_ND, PI_LIM),
                     "speed_kmh": _r(td.speed[i], 2),
                     "airborne_m": _r(td.airborne[i], 3),
                     "pose": pose,

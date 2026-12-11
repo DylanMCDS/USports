@@ -285,3 +285,82 @@ def test_stage_uploads_scene_json_to_worker_bucket():
     assert by[1].is_registered and by[1].player_code == "K7QM4P" and not by[2].is_registered
     assert ctx.artifacts["scene_path"] == "worker/p1/s1/scene.json"
     assert storage.updates == [("s1", {"scene_path": "worker/p1/s1/scene.json"})]
+
+
+# --- CS-021 revisión: lateralidad, rebotes y bordes del poseedor ---------------------------------------------
+A_POS, B_POS = (3.0, 4.0), (3.0, 10.0)
+# Piso bajo la muñeca derecha de A (cuelga a 0.2 m de su cuerpo, a la escala del jugador, no la del piso).
+_au, _av = _img(*A_POS)
+WRIST = tuple(float(c) for c in HOM.to_court([(_au + 0.2 * K / ASPECT, _av)])[0])
+Z_HAND = 0.895
+
+
+def _world(ball_fn, secs: float = 3.4) -> Tracks:
+    """A y B quietos; `ball_fn(t) -> (x_m, y_m, z)` da el balón en coordenadas del motor."""
+    players = {1: line(*A_POS, 0, 0, secs), 2: line(*B_POS, 0, 0, secs)}
+    dets = []
+    for i in range(int(round(secs * FPS))):
+        t = i / FPS
+        gx, gy, z = ball_fn(t)
+        u, vg = _img(gx, gy)
+        d = ball3d.expected_diameter(HOM, gx, gy, ASPECT) / (1.0 - z / ball3d.CAMERA_H_M)
+        dets.append({"t": round(t, 4), "bbox": [u - d / ASPECT / 2, vg - z * K - d / 2, d / ASPECT, d]})
+    return build(players, ball=dets)
+
+
+def _holders(scene):
+    return {round(f.t, 1): (f.ball.holder_track_id if f.ball else "null") for f in scene.frames}
+
+
+def test_still_torso_heading_uses_coco_left_right():
+    path = line(5.0, 6.0, 0.0, 0.0, 3.0)
+    back = build_scene(build({1: path}), CAL, {})  # kp 5 (izq.) a la izquierda de la imagen: de espaldas
+    tr = build({1: path})
+    for fr in tr.frames:  # hombros invertidos: kp 5 a la derecha de kp 6 = mira a la cámara
+        for p in fr.players:
+            p.keypoints[5], p.keypoints[6] = p.keypoints[6], p.keypoints[5]
+    front = build_scene(tr, CAL, {})
+    h_back = back.frames[15].players[0].heading_rad
+    h_front = front.frames[15].players[0].heading_rad
+    assert abs(h_back) < 0.2  # de espaldas a la cámara: mira hacia +x de la escena (lejos de la línea de fondo)
+    assert abs(abs(h_front) - math.pi) < 0.2  # de frente a la cámara: mira hacia -x
+
+
+def test_bounce_of_same_holder_is_one_touch():
+    def ball(t):
+        if 1.0 <= t < 1.3:  # el balón se separa de la mano 0.3 s y vuelve al mismo jugador
+            return WRIST[0], WRIST[1] + 3.0, Z_HAND
+        return WRIST[0], WRIST[1], Z_HAND
+
+    scene = build_scene(_world(ball), CAL, {})
+    hs = _holders(scene)
+    assert hs[0.5] == 1 and hs[2.0] == 1
+    assert any(hs[round(t / 10, 1)] is None for t in range(10, 13))  # hubo cuadros sin poseedor
+    assert {t.track_id: t.touches for t in scene.totals}[1] == 1
+
+
+def test_holder_radius_edges_055_and_065():
+    def at(d):
+        return lambda t: (WRIST[0], WRIST[1] + d, Z_HAND)
+
+    near = _holders(build_scene(_world(at(0.55), 2.0), CAL, {}))
+    far = _holders(build_scene(_world(at(0.65), 2.0), CAL, {}))
+    assert near[1.0] == 1
+    assert far[1.0] is None
+
+
+def test_possession_dwell_edges_02s_and_04s():
+    def ball(span):
+        def fn(t):
+            if 1.0 <= t < 1.0 + span - 1e-6:
+                return WRIST[0], WRIST[1], Z_HAND
+            return WRIST[0], WRIST[1] + 4.0, Z_HAND  # lejos de ambos
+
+        return fn
+
+    short = build_scene(_world(ball(0.2), 2.5), CAL, {})
+    long_ = build_scene(_world(ball(0.4), 2.5), CAL, {})
+    assert all(v != 1 for v in _holders(short).values())
+    assert sum(v == 1 for v in _holders(long_).values()) == 4
+    assert {t.track_id: t.touches for t in short.totals}[1] == 0
+    assert {t.track_id: t.touches for t in long_.totals}[1] == 1
