@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+import time
 from typing import Protocol
 
 import cv2
@@ -228,6 +229,44 @@ def _norm_kps(kps: np.ndarray, w: int, h: int) -> list[list[float]]:
     ]
 
 
+def build_tracks(
+    samples: list[tuple[float, list[RawPerson]]],
+    ball_raw: list[tuple[float, list[float]]],
+    fps: float,
+    W: int,
+    H: int,
+    stride: int,
+) -> Tracks:
+    """Une ids (stitching) y arma el contrato `Tracks` a partir de las muestras crudas."""
+    remap = stitch_ids(samples)
+    frames: list[TrackFrame] = []
+    for t, persons in samples:
+        players, used = [], set()
+        for p in persons:
+            tid = remap[p.track_id]
+            if tid in used:  # dos tracklets unidos no pueden coexistir en un frame
+                tid = p.track_id
+            used.add(tid)
+            has_kp = p.keypoints is not None and len(p.keypoints) >= 17
+            players.append(
+                TrackPlayer(
+                    track_id=tid,
+                    bbox=_norm_box(p.xyxy, W, H),
+                    conf=float(np.clip(p.conf, 0, 1)),
+                    keypoints=_norm_kps(p.keypoints, W, H) if has_kp else None,
+                )
+            )
+        frames.append(TrackFrame(t=round(t, 4), players=players))
+    return Tracks(
+        fps=fps / stride,
+        width=W,
+        height=H,
+        frames=frames,
+        ball=[BallDetection(t=round(t, 4), bbox=_norm_box(b, W, H)) for t, b in ball_raw],
+        target_track_ids=[],
+    )
+
+
 def track_video(
     path: str | Path,
     stride: int = 2,
@@ -264,33 +303,78 @@ def track_video(
         if on_progress and total:
             on_progress(min(0.99, done / total))
 
-    remap = stitch_ids(samples)
-    frames: list[TrackFrame] = []
-    for t, persons in samples:
-        players, used = [], set()
-        for p in persons:
-            tid = remap[p.track_id]
-            if tid in used:  # dos tracklets unidos no pueden coexistir en un frame
-                tid = p.track_id
-            used.add(tid)
-            has_kp = p.keypoints is not None and len(p.keypoints) >= 17
-            players.append(
-                TrackPlayer(
-                    track_id=tid,
-                    bbox=_norm_box(p.xyxy, W, H),
-                    conf=float(np.clip(p.conf, 0, 1)),
-                    keypoints=_norm_kps(p.keypoints, W, H) if has_kp else None,
-                )
-            )
-        frames.append(TrackFrame(t=round(t, 4), players=players))
-
     if on_progress:
         on_progress(1.0)
-    return Tracks(
-        fps=meta.fps / stride,
-        width=W,
-        height=H,
-        frames=frames,
-        ball=[BallDetection(t=round(t, 4), bbox=_norm_box(b, W, H)) for t, b in ball_raw],
-        target_track_ids=[],
+    return build_tracks(samples, ball_raw, meta.fps, W, H, stride)
+
+
+# --- etapa de pipeline: tracking por tramos y reanudable (CS-019) ---------------------
+STAGE_RESERVE_S = 8.0  # margen para guardar el avance antes de ceder
+
+
+def _load_models(imgsz: int, device: str):
+    return UltralyticsPose(imgsz, device), UltralyticsBall(imgsz, device)
+
+
+def _pack_person(p: RawPerson, offset: int) -> list:
+    kps = None if p.keypoints is None else [[round(float(x), 1), round(float(y), 1), round(float(c), 3)] for x, y, c in p.keypoints[:17]]
+    app = None if p.appearance is None else [round(float(v), 4) for v in p.appearance]
+    return [p.track_id + offset, [round(float(v), 1) for v in p.xyxy], round(p.conf, 4), kps, app]
+
+
+def _unpack_person(r: list) -> RawPerson:
+    return RawPerson(
+        track_id=int(r[0]), xyxy=list(r[1]), conf=float(r[2]),
+        keypoints=None if r[3] is None else np.array(r[3], dtype=float),
+        appearance=None if r[4] is None else np.array(r[4], dtype=float),
     )
+
+
+def stage(ctx) -> None:
+    """Etapa `track`: procesa frames dentro de `ctx.time_left()` y cede (`StageYield`) si no alcanza.
+
+    Avance en `ctx.artifacts["track_progress"]` (JSON): stride, imgsz, next_frame, id_offset, samples, ball.
+    Cada tramo usa un tracker nuevo; sus ids se desplazan para no chocar y `build_tracks` (stitching sobre
+    todo el resultado) los reconecta en el límite. Al terminar escribe `tracks` y borra el avance.
+    """
+    from usports.budget import plan_tracking
+    from usports.pipeline import StageYield
+
+    video = ctx.paths["video"]
+    meta = read_meta(video)
+    device = pick_device()
+    prog = ctx.artifacts.get("track_progress")
+    if prog is None:
+        plan = plan_tracking(meta.frame_count, meta.fps, ctx.time_left(), device)
+        prog = {"stride": plan.stride, "imgsz": plan.imgsz, "next_frame": 0, "id_offset": 0, "samples": [], "ball": []}
+        ctx.artifacts["track_progress"] = prog
+    stride, imgsz = int(prog["stride"]), int(prog["imgsz"])
+    total = max(1, -(-meta.frame_count // stride))
+
+    prog["id_offset"] = max((r[0] for _, ps in prog["samples"] for r in ps), default=0)
+    pose, ball = _load_models(imgsz, device)  # tracker nuevo: sus ids empiezan en 1
+    offset = int(prog["id_offset"])
+    started, n_new = time.monotonic(), 0
+    for idx, t, frame in iter_frames(video, stride, start=int(prog["next_frame"])):
+        if n_new:  # siempre al menos un frame por invocación (garantiza progreso)
+            avg = (time.monotonic() - started) / n_new
+            if ctx.time_left() < STAGE_RESERVE_S + 2 * avg:
+                raise StageYield(f"tracking en {idx}/{meta.frame_count} frames")
+        persons = pose.persons(frame)
+        for p in persons:
+            p.appearance = _appearance(frame, p.xyxy)
+        prog["samples"].append([round(t, 4), [_pack_person(p, offset) for p in persons]])
+        if ball is not None:
+            cands = ball.balls(frame)
+            if cands:
+                prog["ball"].append([round(t, 4), [round(float(v), 1) for v in max(cands, key=lambda c: c[1])[0]]])
+        prog["next_frame"] = idx + stride
+        n_new += 1
+        ctx.report(min(0.99, len(prog["samples"]) / total))
+
+    samples = [(t, [_unpack_person(r) for r in ps]) for t, ps in prog["samples"]]
+    ctx.artifacts["tracks"] = build_tracks(
+        samples, [(t, b) for t, b in prog["ball"]], meta.fps, meta.width, meta.height, stride
+    ).to_json()
+    del ctx.artifacts["track_progress"]
+    ctx.report(1.0)

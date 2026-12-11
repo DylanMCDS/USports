@@ -1,0 +1,40 @@
+# Worker USports como contenedor en Vercel (CS-019). Build context: worker/
+FROM python:3.12-slim AS base
+
+ENV PYTHONPATH=/app PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 \
+    PATH="/opt/venv/bin:$PATH" VIRTUAL_ENV=/opt/venv \
+    YOLO_CONFIG_DIR=/tmp/ultralytics PORT=80
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg libglib2.0-0 curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+WORKDIR /app
+
+# Dependencias. uv.lock resuelve torch desde PyPI, que en Linux arrastra ruedas CUDA (nvidia-*, cuda-*, triton;
+# varios GB). Aquí (solo en la imagen; el desarrollo local no cambia) se exporta el lock sin torch/CUDA y se
+# instala torch CPU desde el índice de PyTorch (~200 MB).
+COPY pyproject.toml uv.lock ./
+RUN uv venv /opt/venv \
+    && uv export --frozen --no-dev --no-hashes --no-emit-project \
+       | grep -viE '^(nvidia-|cuda-|triton|torch==|torchvision==)' > /tmp/requirements.txt \
+    && uv pip install --python /opt/venv/bin/python -r /tmp/requirements.txt \
+    && uv pip install --python /opt/venv/bin/python --index-url https://download.pytorch.org/whl/cpu \
+       --extra-index-url https://pypi.org/simple "torch==2.15.0" "torchvision>=0.29,<0.30"
+
+COPY usports ./usports
+
+# Pesos horneados: sin descargas en el arranque (< 10 s). tracking.py los busca en worker/models = /app/models.
+RUN python -c "from usports.tracking import POSE_WEIGHTS, DET_WEIGHTS, _load_yolo; _load_yolo(POSE_WEIGHTS); _load_yolo(DET_WEIGHTS)" \
+    && ls -l /app/models
+
+RUN useradd --create-home --uid 10001 worker && chown -R worker /app
+USER worker
+ENV OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+
+EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=3s CMD curl -fs http://localhost:${PORT}/health || exit 1
+# El paquete no se instala: se importa desde /app (cwd), así MODELS_DIR = /app/models.
+CMD ["sh", "-c", "exec uvicorn usports.api:app --host 0.0.0.0 --port ${PORT:-80}"]
