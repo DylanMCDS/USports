@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { loadSummary } from "@/components/summary/data";
 import { SummaryView } from "@/components/summary/SummaryView";
+import Avatar3D from "@/components/avatar/Avatar3D";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ fixture?: string }> };
 
@@ -32,5 +33,12 @@ export default async function SummaryPage({ params, searchParams }: Props) {
   const fixture = (await searchParams).fixture === "1";
   const data = await loadSummary(id, fixture);
   if (!data) notFound();
-  return <SummaryView data={data} fixture={fixture} />;
+  const spec = data.player.avatarSpec;
+  return (
+    <SummaryView
+      data={data}
+      fixture={fixture}
+      render3d={spec ? <Avatar3D spec={spec} pose="celebrate" /> : undefined}
+    />
+  );
 }

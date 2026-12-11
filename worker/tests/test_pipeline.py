@@ -468,3 +468,27 @@ def _ctx(storage, tmp, artifacts):
 
     return StageContext(session_id=SESSION, session={}, player_id=PLAYER, player={}, workdir=tmp,
                         storage=storage, settings=Settings(), artifacts=artifacts)
+
+
+def test_download_stage_fetches_avatar_and_tolerates_failure(tmp_path):
+    from usports.pipeline import StageContext, download_stage
+
+    class S:
+        def __init__(self, fail_avatar):
+            self.fail_avatar = fail_avatar
+
+        def download_owned(self, bucket, path, owner):
+            if bucket == "avatars" and self.fail_avatar:
+                raise RuntimeError("boom")
+            return b"x"
+
+    for fail in (False, True):
+        wd = tmp_path / f"w{fail}"
+        ctx = StageContext(
+            session_id="s", session={"video_path": "p1/v.mp4"}, player_id="p1",
+            player={"avatar_png_path": "p1/a.png"}, workdir=wd, storage=S(fail),
+            settings=None, report=lambda f: None, time_left=lambda: 100.0,
+        )
+        download_stage(ctx)
+        assert (wd / "avatar.png").exists() is (not fail)
+        assert (wd / "video.mp4").exists()

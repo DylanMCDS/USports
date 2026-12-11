@@ -78,6 +78,10 @@ import hashlib
 import importlib
 import json
 import shutil
+
+import logging
+
+log = logging.getLogger(__name__)
 import tempfile
 import time
 from dataclasses import dataclass, field
@@ -208,6 +212,16 @@ def download_stage(ctx: StageContext) -> None:
         selfie = ctx.workdir / ("selfie" + (Path(selfie_path).suffix or ".jpg"))
         selfie.write_bytes(sdata)
         ctx.local_files.append(selfie.name)
+    # Avatar PNG (opcional): lo usa el reel de highlights; si falla, el reel usa una silueta.
+    avatar_path = ctx.player.get("avatar_png_path")
+    if avatar_path:
+        try:
+            adata = ctx.storage.download_owned("avatars", avatar_path, ctx.player_id)
+            avatar = ctx.workdir / "avatar.png"
+            avatar.write_bytes(adata)
+            ctx.local_files.append(avatar.name)
+        except Exception as e:  # noqa: BLE001 — el avatar nunca debe tumbar la sesión
+            log.warning("avatar no descargado: %s", type(e).__name__)
 
 
 def _inside(workdir: Path, rel: str) -> Path | None:
@@ -273,7 +287,7 @@ def resolve_stage(spec: StageSpec) -> Callable[[StageContext], None]:
 
 
 def _refresh_paths(ctx: StageContext) -> None:
-    for key in ("video", "selfie"):
+    for key in ("video", "selfie", "avatar"):
         found = sorted(ctx.workdir.glob(f"{key}.*")) if ctx.workdir.exists() else []
         if found:
             ctx.paths[key] = found[0]
