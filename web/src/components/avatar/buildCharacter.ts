@@ -20,6 +20,11 @@ export interface Character {
   root: THREE.Group;
   descriptor: AvatarDescriptor;
   setPose(pose: Pose): void;
+  /**
+   * Modo `driven` (CS-023): joints externos cada frame, con mezcla (blendJoints) hacia ellos para evitar tirones.
+   * `ball` es el balón de dribble en el espacio del personaje (null/omitido = sin balón). `setPose` vuelve al modo procedural.
+   */
+  setJoints(joints: Joints, ball?: { x: number; y: number; z: number } | null): void;
   /** avanza la animación (dt en s) */
   update(dt: number): void;
   /** salta directo a una pose en un instante (para exportar PNG) */
@@ -150,9 +155,27 @@ function hipGeometry(d: AvatarDescriptor, long: boolean) {
 // ---------- construcción ----------
 export interface BuildOptions {
   ballColor?: string;
+  /**
+   * Opt-in (por defecto false): comparte geometrías y materiales entre personajes del mismo spec (cancha con muchos
+   * jugadores). Decisión: en modo compartido `setReveal`, `setRim` y `setBallColor` afectan a TODO el grupo del spec
+   * (no se clona el material al primer uso, para no perder el ahorro). Quien use reveal/PNG/rim por personaje
+   * (Avatar3D, AvatarReveal, toPng) no pasa `shared` y recibe materiales propios, como en CS-005.
+   */
+  shared?: boolean;
 }
 
-export function buildCharacter(spec: AvatarSpec, opts: BuildOptions = {}): Character {
+interface Template {
+  root: THREE.Group;
+  descriptor: AvatarDescriptor;
+  mats: Set<THREE.Material>;
+  geos: Set<THREE.BufferGeometry>;
+  textures: THREE.Texture[];
+  rim: RimUniforms;
+  ballMat: THREE.MeshToonMaterial;
+  ballTex: THREE.Texture | null;
+}
+
+function buildTemplate(spec: AvatarSpec, opts: BuildOptions): Template {
   const d = mapSpec(spec);
   const { body } = d;
   const L = body.limb;
@@ -302,8 +325,8 @@ export function buildCharacter(spec: AvatarSpec, opts: BuildOptions = {}): Chara
     }
     return { sh, elbow, hand };
   };
-  const armL = arms(1);
-  const armR = arms(-1);
+  arms(1);
+  arms(-1);
 
   // --- piernas
   const legs = (side: 1 | -1) => {
@@ -361,8 +384,8 @@ export function buildCharacter(spec: AvatarSpec, opts: BuildOptions = {}): Chara
     }
     return { hip, knee, ankle };
   };
-  const legL = legs(1);
-  const legR = legs(-1);
+  legs(1);
+  legs(-1);
 
   // --- accesorios del torso
   for (const a of d.accessories) {
@@ -391,9 +414,58 @@ export function buildCharacter(spec: AvatarSpec, opts: BuildOptions = {}): Chara
   const ball = add(bodyG, mesh(new THREE.SphereGeometry(DIM.ballR, 28, 20), ballMat, "ball"));
   ball.visible = false;
 
-  // ---------- animación ----------
+  return { root, descriptor: d, mats, geos, textures, rim, ballMat, ballTex };
+}
+
+// ---------- caché por spec ----------
+const templateCache = new Map<string, { tpl: Template; refs: number }>();
+
+function disposeTemplate(t: Template) {
+  t.geos.forEach((g) => g.dispose());
+  t.mats.forEach((m) => m.dispose());
+  t.textures.forEach((x) => x.dispose());
+}
+
+/** Número de specs con geometrías/materiales vivos en la caché (para tests y diagnóstico). */
+export function sharedTemplateCount() {
+  return templateCache.size;
+}
+
+export function buildCharacter(spec: AvatarSpec, opts: BuildOptions = {}): Character {
+  const shared = opts.shared === true;
+  const key = shared ? JSON.stringify([spec, opts.ballColor ?? null]) : "";
+  let tpl: Template;
+  if (shared) {
+    let e = templateCache.get(key);
+    if (!e) {
+      e = { tpl: buildTemplate(spec, opts), refs: 0 };
+      templateCache.set(key, e);
+    }
+    e.refs++;
+    tpl = e.tpl;
+  } else tpl = buildTemplate(spec, opts);
+  const { descriptor: d, mats, rim, ballMat, ballTex } = tpl;
+
+  // clone comparte geometrías y materiales con la plantilla; solo los nodos son propios
+  const root = tpl.root.clone(true);
+  const node = (name: string) => root.getObjectByName(name) as THREE.Group;
+  const bodyG = node("body");
+  const pelvis = node("pelvis");
+  const spine = node("spine");
+  const chest = node("chest");
+  const neckTop = node("neckTop");
+  const head = node("head");
+  const armL = { sh: node("shoulderL"), elbow: node("elbowL") };
+  const armR = { sh: node("shoulderR"), elbow: node("elbowR") };
+  const legL = { hip: node("hipL"), knee: node("kneeL"), ankle: node("ankleL") };
+  const legR = { hip: node("hipR"), knee: node("kneeR"), ankle: node("ankleR") };
+  const ball = node("ball") as unknown as THREE.Mesh;
+
   const cur = poseTarget("idle", 0).joints;
   let pose: Pose = "idle";
+  let driven = false;
+  let drivenBall: { x: number; y: number; z: number } | null = null;
+  const drivenJ = poseTarget("idle", 0).joints;
   let clock = 0;
   let ballVis = 0;
   let ballSpin = 0;
@@ -426,21 +498,34 @@ export function buildCharacter(spec: AvatarSpec, opts: BuildOptions = {}): Chara
     }
   };
 
+  let released = false;
   const character: Character = {
     root,
     descriptor: d,
     height: 1.9,
     setPose(p) {
       pose = p;
+      driven = false;
+    },
+    setJoints(joints, ballPos = null) {
+      driven = true;
+      for (const k of JOINT_KEYS) drivenJ[k] = joints[k];
+      drivenBall = ballPos ? { ...ballPos } : null;
     },
     update(dt) {
       clock += dt;
+      if (driven) {
+        blendJoints(cur, drivenJ, Math.min(dt, 0.1));
+        apply(cur, drivenBall, dt);
+        return;
+      }
       const tgt = poseTarget(pose, clock);
       blendJoints(cur, tgt.joints, Math.min(dt, 0.1));
       apply(cur, tgt.ball, dt);
     },
     snap(p, t) {
       pose = p;
+      driven = false;
       clock = t;
       const tgt = poseTarget(p, t);
       for (const k of JOINT_KEYS) cur[k] = tgt.joints[k];
@@ -476,13 +561,19 @@ export function buildCharacter(spec: AvatarSpec, opts: BuildOptions = {}): Chara
       rim.uRimK.value = strength;
     },
     dispose() {
-      geos.forEach((g) => g.dispose());
-      mats.forEach((m) => m.dispose());
-      textures.forEach((t) => t.dispose());
+      if (released) return;
+      released = true;
+      if (!shared) return disposeTemplate(tpl);
+      const e = templateCache.get(key);
+      if (e && --e.refs <= 0) {
+        templateCache.delete(key);
+        disposeTemplate(tpl);
+      }
     },
   };
   return character;
 }
+
 
 // ---------- cabeza, pelo ----------
 interface HeadKit {

@@ -5,3 +5,8 @@ export type { AvatarRevealProps } from "./AvatarReveal";
 export { toPng } from "./toPng";
 export type { ToPngOptions } from "./toPng";
 export type { Pose } from "./poses";
+export { buildCharacter } from "./buildCharacter";
+export type { Character, BuildOptions } from "./buildCharacter";
+export { sampleScene, poseConfidence, gaitWeight, overlayDribble, lerpAngle } from "./driven";
+export type { SampledPlayer } from "./driven";
+export type { Joints } from "./poses";
