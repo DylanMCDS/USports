@@ -22,11 +22,13 @@ Fecha: 2026-12-11. Repo: https://github.com/DylanMCDS/USports (rama `main`).
 | CS-001 a 012, 014, 015, 018, 019 | ✅ main | — | — |
 | CS-020 contrato court_scene | ✅ main | merge eeffca6 | `rootY` en metros (-1..1); la fixture no trae sprints (máx 14 km/h) |
 | CS-006 check-in QR | ✅ main | merge 842cbaa | Sin `/api/checkin` (todo con RLS). Nits: toPng sin PNG sigue en silencio; el indicador de Next dev sale en las capturas |
+| CS-021 escena worker | ✅ main | merge 5979951 + 85a4f70 | Etapa `scene` registrada (opcional, peso 3; track bajó a 47). **Correr `supabase/migrations/0003_session_scene.sql`**. Ejes: (X, Z) three = (x, y), `rotation.y = -heading`. Escena de 10 jugadores × 90 s ≈ 3 MB (considerar gzip). `CAMERA_H_M = 6` es un supuesto |
+| CS-023 avatar guiado | ✅ main | merge a7da894 | En la cancha usar `buildCharacter(spec, { shared: true })`, sin reveal ni rim por jugador. `sampleScene` da null en huecos > 0.5 s: ocultar el avatar. En live, acotar t a `frames.at(-1).t`. Nits: JSDoc duplicado de `heading` en driven.ts:15 |
 
-**Siguiente:** ola 4.2 (CS-021, 022, 023 y 025), luego CS-024 y 027, CS-026 y CS-013 (hay un `/demo` provisional en main).
+**Siguiente:** CS-022 y CS-025 (resto de la ola 4.2), luego CS-024 y 027, CS-026 y CS-013 (hay un `/demo` provisional en main).
 **Ola 5:** CS-016, e2e en la producción de Vercel. **Ola 6:** CS-017, video demo.
 
-**Máquina Windows:** `uv` va instalado con pip de Python 3.13 en `%APPDATA%\Python\Python313\Scripts` (hay que agregarlo al PATH). Antes de `tsc` hay que correr `npx next typegen`. Los worktrees están en `.claude/worktrees/`.
+**Máquina Windows:** `uv` va instalado con pip de Python 3.13 en `%APPDATA%\Python\Python313\Scripts` (hay que agregarlo al PATH). Antes de `tsc` hay que correr `npx next typegen`. `avatar_lab_renders_canvas_without_console_errors` falla a veces en la primera corrida en frío (pasa al repetir). Los worktrees están en `.claude/worktrees/`.
 
 ## Al retomar
 
