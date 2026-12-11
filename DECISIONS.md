@@ -5,3 +5,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797011889 | CS-022 | frames={t: BGR}; umbral match 0.5 | Why: sin video en tests
 - 1797012376 | CS-013 | calibración en courts demo-<uuid> vía service role | Why: el worker lee courts.calibration
 - 1797021708 | CS-024 | etiquetas DOM proyectadas (sin drei Html); balón --heat-1 | Why: Html perdía la etiqueta del 1er jugador; el anillo es el único accent
+- 1797021720 | CS-025 | Scoreboard por props (scene, t, status, joinUrl, avatarUrls); robo = cambio de poseedor a >4 m | Why: CS-026 lo consume; el spec define robo entre jugadores lejanos
