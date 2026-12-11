@@ -1,0 +1,94 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AvatarSpec } from "@/lib/contracts";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { ProgressRing } from "@/components/ui/ProgressRing";
+import { fetchSession, type SessionRow } from "./api";
+import { BottomBar } from "./ui";
+
+const Avatar3D = dynamic(() => import("@/components/avatar/Avatar3D"), { ssr: false, loading: () => <div className="skeleton h-full w-full" /> });
+
+const POLL_MS = 3000; // red de seguridad si Realtime se cae
+
+/** «Estás en cancha»: estado en vivo de la sesión (Realtime + sondeo) hasta que el resumen está listo. */
+export default function OnCourt({ sb, session, spec, playerCode }: { sb: SupabaseClient; session: SessionRow; spec: AvatarSpec; playerCode: string }) {
+  const router = useRouter();
+  const [row, setRow] = useState<SessionRow>(session);
+  const navigated = useRef(false);
+
+  useEffect(() => {
+    let stop = false;
+    const apply = (next: Partial<SessionRow> | null | undefined) => {
+      if (stop || !next?.status) return;
+      setRow((prev) => ({ ...prev, ...next }));
+    };
+    const channel = sb
+      .channel(`checkin-session-${session.id}`)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "sessions", filter: `id=eq.${session.id}` }, (p) => apply(p.new as SessionRow))
+      .subscribe();
+    const poll = setInterval(() => void fetchSession(sb, session.id).then(apply), POLL_MS);
+    return () => {
+      stop = true;
+      clearInterval(poll);
+      void sb.removeChannel(channel);
+    };
+  }, [sb, session.id]);
+
+  useEffect(() => {
+    if (row.status === "ready" && !navigated.current) {
+      navigated.current = true;
+      router.push(`/s/${session.id}`);
+    }
+  }, [row.status, session.id, router]);
+
+  const processing = row.status === "processing";
+  const failed = row.status === "failed";
+  const ready = row.status === "ready";
+  const title = failed ? "No pudimos procesar tu partido" : ready ? "Tu resumen está listo" : processing ? "Procesando tu partido" : "Estás en cancha";
+  const statusText = failed
+    ? "Algo salió mal al analizar el video."
+    : ready
+      ? "Abriendo tu resumen…"
+      : processing
+        ? "Estamos analizando tu video. No cierres esta pantalla."
+        : row.status === "recording"
+          ? "Grabando tu partido"
+          : "Juega tranquilo. Te avisamos aquí cuando termine.";
+
+  return (
+    <div data-testid="step-oncourt" className="flex flex-1 flex-col">
+      <div className="relative mx-auto h-[360px] w-full max-w-[420px]">
+        <Avatar3D spec={spec} pose={processing ? "dribble" : "idle"} />
+        {processing && (
+          <div className="absolute right-4 top-4">
+            <ProgressRing label="Procesando tu partido" value={row.progress} size={76} stroke={7}>
+              <span className="num text-lead font-extrabold">{Math.round(row.progress)}</span>
+            </ProgressRing>
+          </div>
+        )}
+      </div>
+      <div className="flex flex-col items-center gap-3 px-4 text-center">
+        <h1 className="num text-h1 font-extrabold uppercase" aria-live="polite">{title}</h1>
+        <div data-testid="oncourt-status" role="status" className="flex flex-col items-center gap-2">
+          <Badge tone={failed ? "bad" : processing ? "accent" : "ok"} solid={processing}>
+            {failed ? "Con error" : ready ? "Listo" : processing ? "Procesando" : row.status === "recording" ? "Grabando" : "En cancha"}
+          </Badge>
+          <p className="max-w-[34ch] text-body text-text-2">{statusText}</p>
+          {processing && row.stage && <p className="text-body text-text">{row.stage}</p>}
+          {failed && row.error && <p className="max-w-[34ch] text-body text-bad">{row.error}</p>}
+        </div>
+        <span className="num text-lead font-bold text-glow">{playerCode}</span>
+      </div>
+      {ready && (
+        <BottomBar>
+          <Button size="lg" full href={`/s/${session.id}`}>Ver mi resumen</Button>
+        </BottomBar>
+      )}
+    </div>
+  );
+}
