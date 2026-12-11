@@ -23,3 +23,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797024746 | CS-043 | 422 se reconoce por el mensaje del servidor (cuerpo entero): StepError no trae status y api.ts está fuera de Paths | Why: spec pide copy propio para foto de medio cuerpo
 - 1797024950 | CS-043 | 422 por mensaje del servidor | Why: StepError sin status; api.ts fuera de Paths
 - 1797025082 | CS-044 | Progreso con ProgressRing existente (StoryProgress de CS-045 no existe); navegación al resumen con 1.5 s de espera | Why: No tocar progress/ ni props de OnCourt
+- 1797025241 | CS-044 | props de OnCourt sin cambios; ProgressRing hasta que exista StoryProgress | Why: CS-045 aún no aterriza; CheckinFlow de CS-043 importa OnCourt
