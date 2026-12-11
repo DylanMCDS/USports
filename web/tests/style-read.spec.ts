@@ -19,7 +19,7 @@ test.use({
   },
 });
 
-const SHOTS = path.resolve(__dirname, "../../docs/shots/CS-043");
+const SHOTS = path.resolve(__dirname, "../test-results/CS-043");
 const UID = "11111111-2222-4333-8444-555555555555";
 const SESSION_ID = "99999999-aaaa-4bbb-8ccc-dddddddddddd";
 const CODE = "US-K7M2";
