@@ -16,3 +16,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797023563 | CS-027 | latencia va en payload junto al chunk (evento chunk) | Why: court_scene_chunk es additionalProperties:false
 - 1797023796 | CS-027 | latency_ms en payload junto al chunk, evento chunk | Why: court_scene_chunk es estricto
 - 1797023818 | CS-039 | manchas = un radialGradient por celda sobre CourtSvg, ordenadas de tenue a intensa; reparto por mayor resto | Why: spec pide manchas de luz, no tabla, y que sumen 100
+- 1797023953 | deadline decision/CS-025-1797022804/1797023704 | BLOCKED_OTHER_TASK | Option: Ampliar Paths con web/src/app/kit/scoreboard/page.tsx; Why: Playwright necesita una ruta; la de CS-026 aún no existe; no money, accounts, publishing or scope expansion.
