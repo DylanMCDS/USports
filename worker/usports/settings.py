@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     supabase_service_role_key: str = ""
     anthropic_api_key: str = ""
     worker_url: str = ""
+    worker_token: str = ""
 
     def require(self, name: str) -> str:
         """Devuelve la variable requerida o falla con un mensaje claro al usarla."""
