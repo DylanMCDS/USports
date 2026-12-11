@@ -10,3 +10,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797022235 | CS-024 | etiquetas DOM proyectadas; balón --heat-1; shots fuera de Paths por aceptación | Why: drei Html perdía una etiqueta; anillo único accent
 - 1797022620 | CS-025 | ruta extra web/src/app/kit/scoreboard/page.tsx aprobada por el humano; récord una vez por sprint | Why: Playwright necesita ruta; CS-026 aún no existe
 - 1797022771 | CS-024 | etiquetas DOM proyectadas; balón --heat-1; no tomé review de CS-022 | Why: drei Html perdía una etiqueta; el anillo es el único accent
+- 1797023027 | deadline decision/CS-025-1797022116/1797023016 | BLOCKED_OTHER_TASK | Option: Ampliar Paths con web/src/app/kit/scoreboard/page.tsx (solo monta el fixture del marcador); Why: Playwright necesita una ruta; /court/[id]/tv es de CS-026 y no existe aún. Aprobado por YORCH12 en la sesión; no money, accounts, publishing or scope expansion.
