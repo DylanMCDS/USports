@@ -1,0 +1,11 @@
+{
+  "skin_tone": "#e0ac69",
+  "hair": { "style": "ponytail", "color": "#b8791f" },
+  "top": { "type": "longsleeve", "primary": "#7c3aed", "secondary": "#f9fafb", "number": "11" },
+  "bottom": { "type": "shorts", "color": "#4c1d95", "stripe": "#f9fafb" },
+  "shoes": { "primary": "#f9fafb", "accent": "#7c3aed" },
+  "accessories": ["wristband", "cap"],
+  "build": "athletic",
+  "signature": "Cola de caballo, manga larga morada con el 11",
+  "confidence": 0.8
+}

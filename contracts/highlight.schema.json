@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://usports.app/contracts/highlight.schema.json",
+  "title": "Highlight",
+  "description": "Un momento destacado de la sesión (fila de la tabla highlights sin ids de base de datos). Tiempos en segundos del video original.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "start_s", "end_s", "clip_path", "reel_path", "caption", "score"],
+  "properties": {
+    "kind": { "enum": ["sprint", "jump", "shot", "hustle"] },
+    "start_s": { "type": "number", "minimum": 0 },
+    "end_s": { "type": "number", "minimum": 0 },
+    "clip_path": { "type": "string", "minLength": 1, "description": "Ruta en el bucket highlights." },
+    "reel_path": { "type": ["string", "null"], "description": "Ruta del reel en el bucket share; null si este momento no entró al reel." },
+    "caption": { "type": "string", "minLength": 1, "maxLength": 90, "description": "Texto corto en español." },
+    "score": { "type": "number", "minimum": 0, "maximum": 1, "description": "Ranking relativo; mayor es mejor." }
+  }
+}

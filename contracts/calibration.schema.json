@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://usports.app/contracts/calibration.schema.json",
+  "title": "CourtCalibration",
+  "description": "Calibración mínima de una media cancha: 4 esquinas en la imagen (normalizadas 0-1) y tamaño real en metros. Orden de esquinas: baseline_left, baseline_right, halfline_right, halfline_left (vistas desde el aro hacia el centro). Coordenadas de cancha: x 0..width_m a lo ancho, y 0..length_m desde la línea de fondo hasta la línea de medio campo.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["corners", "width_m", "length_m"],
+  "properties": {
+    "corners": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y"],
+        "properties": {
+          "x": { "type": "number", "minimum": 0, "maximum": 1 },
+          "y": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "width_m": { "type": "number", "exclusiveMinimum": 0 },
+    "length_m": { "type": "number", "exclusiveMinimum": 0 },
+    "placeholder": { "type": "boolean", "description": "true si la calibración aún no fue medida en la cancha real." }
+  }
+}
