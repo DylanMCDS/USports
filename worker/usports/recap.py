@@ -1,0 +1,198 @@
+"""CS-012: recap narrado con Claude, badges deterministas y plantilla local."""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from pathlib import Path
+from typing import Any
+
+from .contracts import AvatarSpec, Badge, Highlight, Recap, SessionMetrics
+
+log = logging.getLogger(__name__)
+
+MODEL = "claude-opus-5-5"
+BETA = "server-side-fallback-2026-07-01"
+SCHEMA_PATH = Path(__file__).resolve().parents[2] / "contracts" / "recap.schema.json"
+
+_STRIP = {
+    "minLength", "maxLength", "pattern", "format", "minimum", "maximum",
+    "exclusiveMinimum", "exclusiveMaximum", "uniqueItems", "$schema", "$id",
+}
+
+SYSTEM_PROMPT = (
+    "Eres el narrador de una app deportiva en español (tono de Strava o Nike Run Club): "
+    "cercano, motivador, directo, sin emojis. Escribe el recap de una sesión de baloncesto. "
+    "Usa EXCLUSIVAMENTE los números del JSON de entrada; nunca inventes, compares con promedios "
+    "ni estimes cifras nuevas. Distancia en km con un decimal, tiempo en minutos enteros. "
+    "Las métricas son estimaciones por visión. En 'badges' devuelve exactamente los badges dados "
+    "(mismo id e icono) y solo redacta su label (máx. 30 caracteres). "
+    "title máx. 60, headline máx. 140, 3 bullets máx. 160, coach_tip máx. 200 caracteres."
+)
+
+
+def claude_schema(schema: Any) -> Any:
+    """Quita palabras clave no soportadas por structured outputs; const -> enum."""
+    if isinstance(schema, list):
+        return [claude_schema(s) for s in schema]
+    if not isinstance(schema, dict):
+        return schema
+    out: dict[str, Any] = {}
+    for k, v in schema.items():
+        if k in _STRIP:
+            continue
+        if k == "minItems" and v > 1:
+            continue
+        if k == "const":
+            out["enum"] = [v]
+            continue
+        if k == "properties":
+            out[k] = {n: claude_schema(s) for n, s in v.items()}
+        else:
+            out[k] = claude_schema(v)
+    return out
+
+
+# --- Badges -------------------------------------------------------------------
+# (id, icono, etiqueta por defecto, regla). El orden es la prioridad; máximo 4.
+_BADGE_RULES = [
+    ("turbo", "bolt", "Turbo", lambda m: m.top_speed_kmh > 25),
+    ("resortes", "arrow-up", "Resortes", lambda m: m.max_jump_cm > 50),
+    ("motor", "route", "Motor", lambda m: m.distance_m > 3000),
+    ("francotirador", "target", "Francotirador", lambda m: m.shots_estimated >= 10),
+    ("incansable", "timer", "Incansable", lambda m: m.on_court_s > 30 * 60),
+    ("rayo", "flame", "Rayo", lambda m: m.sprints >= 15),
+    ("volador", "wind", "Volador", lambda m: m.jumps >= 30),
+]
+
+
+def compute_badges(metrics: SessionMetrics) -> list[Badge]:
+    out = [Badge(id=i, label=label, emoji_free_icon=icon) for i, icon, label, rule in _BADGE_RULES if rule(metrics)]
+    return out[:4]
+
+
+# --- Verificación de números --------------------------------------------------
+_NUM = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def _allowed_values(m: SessionMetrics, highlights: list[Highlight]) -> list[float]:
+    vals = [
+        m.duration_s, m.on_court_s, m.distance_m, m.top_speed_kmh, m.avg_speed_kmh, m.sprints,
+        m.jumps, m.max_jump_cm, m.shots_estimated,
+        m.duration_s / 60, m.on_court_s / 60, m.distance_m / 1000,
+        m.zones.paint * 100, m.zones.midrange * 100, m.zones.three * 100,
+        m.zones.paint, m.zones.midrange, m.zones.three, len(highlights),
+    ]
+    for h in highlights:
+        vals += [h.start_s, h.end_s, h.start_s / 60, h.end_s / 60, h.end_s - h.start_s]
+        vals += [float(x.replace(",", ".")) for x in _NUM.findall(h.caption)]
+    return vals
+
+
+def _matches(n: str, allowed: list[float]) -> bool:
+    n = n.replace(",", ".")
+    decimals = len(n.split(".")[1]) if "." in n else 0
+    x = float(n)
+    tol = 0.5 * 10 ** -decimals + 1e-9
+    for a in allowed:
+        if abs(a - x) <= tol or (decimals == 0 and int(a) == x):
+            return True
+    return False
+
+
+def numbers_ok(recap: Recap, metrics: SessionMetrics, highlights: list[Highlight]) -> bool:
+    allowed = _allowed_values(metrics, highlights)
+    texts = [recap.title, recap.headline, *recap.bullets, recap.coach_tip, *(b.label for b in recap.badges)]
+    return all(_matches(n, allowed) for t in texts for n in _NUM.findall(t))
+
+
+# --- Plantilla local ----------------------------------------------------------
+def template_recap(metrics: SessionMetrics, highlights: list[Highlight]) -> Recap:
+    km = f"{metrics.distance_m / 1000:.1f}"
+    mins = round(metrics.on_court_s / 60)
+    zones = {"cerca del aro": metrics.zones.paint, "en media distancia": metrics.zones.midrange,
+             "en la línea de tres": metrics.zones.three}
+    zone_name, zone_val = max(zones.items(), key=lambda kv: kv[1])
+    badges = compute_badges(metrics)
+    if metrics.max_jump_cm > 50:
+        tip = "Tus saltos son tu arma: cuida rodillas con movilidad y calentamiento antes de cada sesión."
+    elif metrics.top_speed_kmh > 25:
+        tip = "Tienes explosividad de sobra: trabaja la resistencia para repetirla todo el partido."
+    else:
+        tip = "Suma arranques cortos y explosivos en tu próximo entrenamiento para subir tu velocidad máxima."
+    return Recap(
+        title="Tu sesión en cancha",
+        headline=f"Recorriste {km} km en {mins} minutos sobre la cancha. ¡Buen ritmo!",
+        bullets=[
+            f"Tu velocidad máxima fue {metrics.top_speed_kmh:.1f} km/h con {metrics.sprints} sprints.",
+            f"Saltaste {metrics.jumps} veces y tu mejor salto estimado fue de {metrics.max_jump_cm:.0f} cm.",
+            f"Pasaste el {zone_val * 100:.0f} % del tiempo {zone_name} y lanzaste {metrics.shots_estimated} tiros estimados.",
+        ],
+        badges=badges,
+        coach_tip=tip,
+    )
+
+
+# --- Claude -------------------------------------------------------------------
+def _facts(metrics: SessionMetrics, avatar_spec: AvatarSpec, highlights: list[Highlight], badges: list[Badge]) -> dict:
+    m = metrics.model_dump(mode="json", exclude={"intensity_series", "heatmap", "method_notes"})
+    m["distance_km"] = round(metrics.distance_m / 1000, 1)
+    m["on_court_min"] = round(metrics.on_court_s / 60)
+    return {
+        "metrics": m,
+        "player": avatar_spec.signature,
+        "highlights": [{"kind": h.kind, "caption": h.caption} for h in highlights],
+        "badges": [b.model_dump(mode="json") for b in badges],
+    }
+
+
+def _default_client():
+    import anthropic
+
+    return anthropic.Anthropic(timeout=45.0, max_retries=2)
+
+
+def make_recap(
+    metrics: SessionMetrics,
+    avatar_spec: AvatarSpec,
+    highlights: list[Highlight],
+    client: Any = None,
+) -> Recap:
+    badges = compute_badges(metrics)
+    try:
+        if client is None:
+            from .settings import get_settings
+
+            if not get_settings().anthropic_api_key:
+                raise RuntimeError("sin ANTHROPIC_API_KEY")
+            client = _default_client()
+        schema = claude_schema(json.loads(SCHEMA_PATH.read_text()))
+        response = client.beta.messages.create(
+            model=MODEL,
+            max_tokens=4000,
+            betas=[BETA],
+            fallbacks="default",
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
+            system=SYSTEM_PROMPT,
+            messages=[{"role": "user", "content": [
+                {"type": "text", "text": json.dumps(_facts(metrics, avatar_spec, highlights, badges), ensure_ascii=False)},
+            ]}],
+        )
+        if response.stop_reason == "refusal":
+            raise RuntimeError("refusal")
+        text = next(b.text for b in response.content if b.type == "text")
+        data = json.loads(text)
+        # Los badges los decide el código; Claude solo aporta la redacción del label.
+        labels = {b.get("id"): b.get("label") for b in data.get("badges", []) if isinstance(b, dict)}
+        data["badges"] = [
+            Badge(id=b.id, emoji_free_icon=b.emoji_free_icon, label=(labels.get(b.id) or b.label)[:30]).model_dump()
+            for b in badges
+        ]
+        recap = Recap.model_validate(data)
+        if not numbers_ok(recap, metrics, highlights):
+            raise ValueError("números fuera de los datos")
+        return recap
+    except Exception as exc:  # noqa: BLE001 - cualquier fallo degrada a la plantilla
+        log.warning("recap: usando plantilla local (%s)", exc)
+        return template_recap(metrics, highlights)
