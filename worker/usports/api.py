@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 
+from usports.routes import router
+
 app = FastAPI(title="USports worker")
+app.include_router(router)
 
 
 @app.get("/health")

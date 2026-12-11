@@ -7,7 +7,7 @@
 from typing import Any, Protocol
 
 SESSION_STATUSES = ("checked_in", "recording", "processing", "ready", "failed")
-BUCKETS = ("selfies", "videos", "avatars", "highlights", "share")
+BUCKETS = ("selfies", "videos", "avatars", "highlights", "share", "worker")
 
 
 def assert_owned_path(path: str, owner_id: str) -> None:
@@ -47,8 +47,26 @@ class Storage:
         assert_owned_path(path, owner_id)
         return self.download(bucket, path)
 
+    def upload_json(self, bucket: str, path: str, obj: Any) -> str:
+        import json
+
+        return self.upload(bucket, path, json.dumps(obj).encode(), "application/json")
+
     def public_url(self, bucket: str, path: str) -> str:
         return self._client.storage.from_(bucket).get_public_url(path)
+
+    # --- filas ---
+    def get_row(self, table: str, row_id: str) -> dict | None:
+        """Fila por id; None solo si no existe (cualquier otro error se propaga)."""
+        res = self._client.table(table).select("*").eq("id", row_id).limit(1).execute()
+        return res.data[0] if res.data else None
+
+    def insert_rows(self, table: str, rows: list[dict]) -> None:
+        if rows:
+            self._client.table(table).insert(rows).execute()
+
+    def delete_where(self, table: str, column: str, value: Any) -> None:
+        self._client.table(table).delete().eq(column, value).execute()
 
     # --- sesiones ---
     def update_session(self, session_id: str, **fields: Any) -> None:
