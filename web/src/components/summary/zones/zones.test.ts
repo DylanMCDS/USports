@@ -24,8 +24,10 @@ describe("HeatGlow", () => {
     // Va sobre la cancha (CourtSvg) y con nombre accesible.
     expect(html).toContain('data-testid="court-paint"');
     expect(html).toMatch(/aria-label="[^"]*calor/i);
-    // La celda 0 (columna 0, fila 0) cae junto a la línea de fondo izquierda.
-    const first = html.match(/<circle[^>]*data-testid="heat-blob"[^>]*>/)![0];
+    // Las más intensas se pintan encima: la última es la celda 0 (columna 0, fila 0, valor 1),
+    // que cae junto a la línea de fondo izquierda.
+    const circles = html.match(/<circle[^>]*data-testid="heat-blob"[^>]*>/g)!;
+    const first = circles[circles.length - 1];
     const cx = Number(first.match(/cx="([\d.]+)"/)![1]);
     const cy = Number(first.match(/cy="([\d.]+)"/)![1]);
     expect(cx).toBeLessThan(150 / 14);
