@@ -13,8 +13,9 @@ const FIXTURE_SOURCES = [
   { src: "/demo/fixture-court.mp4", type: "video/mp4" },
 ];
 
-export default async function LivePage({ searchParams }: PageProps<"/court/[courtId]/live">) {
+export default async function LivePage({ params, searchParams }: PageProps<"/court/[courtId]/live">) {
   const sp = await searchParams;
+  const { courtId } = await params;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
   if (one(sp.fixture) === "1") {
@@ -33,7 +34,7 @@ export default async function LivePage({ searchParams }: PageProps<"/court/[cour
     );
   }
 
-  const res = await loadLive(one(sp.session));
+  const res = await loadLive(one(sp.session), courtId);
   if (res.kind !== "ok") return <LiveConsole state={res} />;
   const { data } = res;
   return (

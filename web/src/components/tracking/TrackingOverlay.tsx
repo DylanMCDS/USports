@@ -229,7 +229,7 @@ function drawBadge(s: DrawState, cx: number, top: number, h: number) {
   ctx.clip();
   if (s.avatar && s.avatar.naturalWidth) {
     const a = s.avatar;
-    // face-first crop: top 60 % of the figure
+    // square crop from the top of the image (face first)
     const sw = a.naturalWidth;
     const sh = Math.min(a.naturalHeight, sw);
     ctx.drawImage(a, 0, 0, sw, sh, cx - r, cy - r, r * 2, r * 2);
@@ -416,12 +416,22 @@ export function TrackingOverlay({
 
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
+    // re-render when the device pixel ratio changes (zoom, moving between screens)
+    let mq: MediaQueryList | null = null;
+    const watchDpr = () => {
+      mq?.removeEventListener("change", onDpr);
+      mq = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      mq.addEventListener("change", onDpr);
+    };
+    function onDpr() { resize(); watchDpr(); }
+    watchDpr();
     resize();
     schedule();
     const evts = ["seeked", "seeking", "loadeddata", "loadedmetadata", "timeupdate", "pause", "play"] as const;
     evts.forEach((e) => video.addEventListener(e, redraw));
     return () => {
       ro.disconnect();
+      mq?.removeEventListener("change", onDpr);
       evts.forEach((e) => video.removeEventListener(e, redraw));
       if (hasVfc) video.cancelVideoFrameCallback(vfc);
       cancelAnimationFrame(raf);

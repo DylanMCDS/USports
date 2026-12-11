@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
+import { useReducedMotionPref } from "@/components/ui/useReducedMotion";
 import type { Tracks } from "@/lib/contracts";
 import { CourtMinimap } from "@/components/tracking/CourtMinimap";
 import { TrackedVideo } from "@/components/tracking/TrackedVideo";
@@ -45,6 +46,7 @@ function Message({ title, body, tone }: { title: string; body: string; tone?: "b
 
 export function LiveConsole({ state }: { state: LiveState }) {
   const [sample, setSample] = useState<OverlaySample | null>(null);
+  const reduced = useReducedMotionPref();
   const onSample = useCallback((s: OverlaySample) => setSample(s), []);
 
   if (state.kind === "empty") return <Message title={EMPTY_COPY[state.reason][0]} body={EMPTY_COPY[state.reason][1]} />;
@@ -102,7 +104,7 @@ export function LiveConsole({ state }: { state: LiveState }) {
             calibration={state.calibration}
             onSample={onSample}
             debug={state.fixture}
-            autoPlay={state.fixture}
+            autoPlay={state.fixture && !reduced}
             loop={state.fixture}
             label="Video de la cancha con el jugador resaltado"
           />
