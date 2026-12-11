@@ -15,6 +15,7 @@ Fecha: 2026-12-11. Repo: https://github.com/DylanMCDS/USports (rama `main`).
 - **Dependencias:** solo las agrega el orquestador en `main`. Los builders no tocan los lockfiles.
 - **Usuario:** se le habla en español. Nunca se leen ni imprimen secretos.
 - **UAK (desde 2026-12-11):** kit en modo sprint, stack nextjs. Backlog en `.uak/TASKS.md` (CS-013 a CS-056, los pendientes); estado en la rama `claims`. Cada agente: `bash .uak/bin/uak start` y `bash .uak/bin/wt new ID`. Los tickets CS-028 a CS-056 salen del cruce con el repo equivocado de UTSports.
+- **Decisiones del 2026-12-11:** backlog aprobado. La TV muestra en público el código, nombre y avatar de quien hace check-in (CS-028 y CS-029 en P0). El stand lleva la cámara en vivo (CS-027, CS-048 y CS-049 en P0) y la demo por subida más la TV en repetición quedan como respaldo.
 
 ## Estado de los tickets
 

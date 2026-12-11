@@ -542,7 +542,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 ## CS-027 · Worker casi en vivo: cámara de la cancha → escena por Realtime
 
 - **Type:** feature
-- **Priority:** P1
+- **Priority:** P0
 - **Estimate:** 60 min
 - **Rubric / Spec:** C2, C5
 - **Depends on:** CS-021, CS-022
@@ -561,7 +561,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 ## CS-028 · Eventos de la cancha: llegada, avatar listo y en cancha, solo con datos públicos
 
 - **Type:** feature
-- **Priority:** P0 (condicionado a la decisión 1; si no se aprueba, P1)
+- **Priority:** P0
 - **Estimate:** 45 min
 - **Rubric / Spec:** C1, C2 · UTSports US-067
 - **Depends on:** CS-006, CS-002
@@ -582,7 +582,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 ## CS-029 · Tu avatar aparece en la pantalla de la cancha al hacer check-in
 
 - **Type:** feature
-- **Priority:** P0 (condicionado a la decisión 1; si no se aprueba, P1)
+- **Priority:** P0
 - **Estimate:** 45 min
 - **Rubric / Spec:** C1, C4 · UTSports US-068
 - **Depends on:** CS-028, CS-005, CS-003
@@ -981,7 +981,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 ## CS-048 · Conexión a la cámara fija: estado, miniatura, grabación por tramos e ingreso común
 
 - **Type:** feature
-- **Priority:** P1
+- **Priority:** P0
 - **Estimate:** 60 min
 - **Rubric / Spec:** C2, C5 · UTSports US-035
 - **Depends on:** CS-027
@@ -1003,7 +1003,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 ## CS-049 · Cancha en uso real: «En cancha» → «Procesando» → «Listo» sin tocar nada
 
 - **Type:** feature
-- **Priority:** P1 (P0 solo si se decide el circuito completo en vivo en el stand; ver la decisión 2)
+- **Priority:** P0
 - **Estimate:** 60 min
 - **Rubric / Spec:** C2, C3 · UTSports US-036
 - **Depends on:** CS-027, CS-022, CS-011, CS-048
