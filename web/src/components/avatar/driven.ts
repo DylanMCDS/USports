@@ -13,6 +13,7 @@ export interface SampledPlayer {
   x: number;
   y: number;
   /** dirección de desplazamiento (rad, ±π) */
+  /** dirección de desplazamiento; ÚNICO ángulo envuelto a ±π (los joints no se envuelven, ver `lerpAngle`) */
   heading: number;
   speedKmh: number;
   /** SOLO informativo: `joints.rootY` ya incluye el salto; no lo sumes de nuevo a la posición vertical */
@@ -106,26 +107,45 @@ export function overlayDribble(j: Joints, t: number) {
   return { joints: out, ball: d.ball };
 }
 
+/** Hueco máximo (s) del track que se interpola; mayor => el jugador no está (null). */
+export const MAX_GAP_S = 0.5;
+/** Con vecino de un solo lado (antes de aparecer / después de salir) se sujeta como máximo 1 frame (s). */
+export const CLAMP_S = 0.1;
+const EPS = 1e-9;
+
+/** Devuelve null si el track no está presente en `t` según las reglas de MAX_GAP_S y CLAMP_S. */
 export function sampleScene(scene: CourtScene, trackId: number, t: number): SampledPlayer | null {
   const frames = scene.frames;
   if (frames.length === 0) return null;
-  const tt = Math.max(frames[0].t, Math.min(frames[frames.length - 1].t, t));
-  const i = frameIndex(frames, tt);
   const has = (fr: SceneFrame) => fr.players.find((p) => p.track_id === trackId);
-  // vecino anterior (<= tt) y siguiente (> tt) donde el track está presente: un hueco se interpola de lado a lado
+  const i = frames[0].t > t ? -1 : frameIndex(frames, t);
+  // vecinos acotados a MAX_GAP_S: anterior (<= t) y siguiente (> t) donde el track está presente
   let ia = i;
-  while (ia >= 0 && !has(frames[ia])) ia--;
+  while (ia >= 0 && t - frames[ia].t <= MAX_GAP_S + EPS && !has(frames[ia])) ia--;
+  if (ia >= 0 && (t - frames[ia].t > MAX_GAP_S + EPS || !has(frames[ia]))) ia = -1;
   let ib = i + 1;
-  while (ib < frames.length && !has(frames[ib])) ib++;
-  if (ia < 0 && ib >= frames.length) return null;
-  if (ia < 0) ia = ib;
-  if (ib >= frames.length) ib = ia;
-  const a = frames[ia];
-  const b = frames[ib];
+  while (ib < frames.length && frames[ib].t - t <= MAX_GAP_S + EPS && !has(frames[ib])) ib++;
+  if (ib < frames.length && (frames[ib].t - t > MAX_GAP_S + EPS || !has(frames[ib]))) ib = frames.length;
+  const hasA = ia >= 0;
+  const hasB = ib < frames.length;
+  let a: SceneFrame;
+  let b: SceneFrame;
+  if (hasA && hasB && frames[ib].t - frames[ia].t <= MAX_GAP_S + EPS) {
+    a = frames[ia];
+    b = frames[ib]; // hueco corto: se interpola de lado a lado
+  } else {
+    // un solo lado (o hueco largo): se sujeta como máximo CLAMP_S sobre el vecino más cercano; si no, null
+    const dA = hasA ? t - frames[ia].t : Infinity;
+    const dB = hasB ? frames[ib].t - t : Infinity;
+    const near = dA <= dB ? dA : dB;
+    if (near > CLAMP_S + EPS) return null;
+    a = b = dA <= dB ? frames[ia] : frames[ib];
+  }
+  const tt = t;
   const A = has(a)!;
   const B = has(b)!;
   const span = b.t - a.t;
-  const f = ia !== ib && span > 1e-9 ? Math.max(0, Math.min(1, (tt - a.t) / span)) : 0;
+  const f = a !== b && span > 1e-9 ? Math.max(0, Math.min(1, (tt - a.t) / span)) : 0;
   const lerp = (u: number, v: number) => u + (v - u) * f;
 
   const ja = toJoints(A, A.airborne_m);

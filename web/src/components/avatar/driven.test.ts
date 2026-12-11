@@ -33,6 +33,8 @@ function makeScene(frames: CourtScene["frames"]): CourtScene {
     frames, totals: [],
   };
 }
+/** frames a 10 fps de 0 a 1 s, como los emite el worker */
+const dense = (mk: (t: number) => CourtScene["frames"][0]) => Array.from({ length: 11 }, (_, k) => mk(k / 10));
 const fr = (t: number, p: Partial<CourtScene["frames"][0]["players"][0]> & { pose: CourtPose }, holder: number | null = null) => ({
   t,
   players: [{ track_id: 1, x: 5, y: 5, heading_rad: 0, speed_kmh: 0, airborne_m: 0, ...p }],
@@ -77,9 +79,39 @@ describe("driven_interpolates_joints_between_frames", () => {
     expect(s!.x).toBeCloseTo(1.5, 6);
     const edge = sampleScene(scene, 1, 0.3)!;
     expect(edge.x).toBeCloseTo(3, 6);
-    // solo hay frame previo: se sujeta en el último valor
-    const tail = makeScene([fr(0, { x: 7, pose: richPose() }), { t: 0.1, players: [], ball: null }]);
+    // solo hay frame previo: se sujeta como máximo 1 frame (0.1 s) y luego null
+    const tail = makeScene([fr(0, { x: 7, pose: richPose() }), { t: 0.1, players: [], ball: null }, { t: 1, players: [], ball: null }]);
     expect(sampleScene(tail, 1, 0.1)!.x).toBeCloseTo(7, 6);
+    expect(sampleScene(tail, 1, 0.11)).toBeNull();
+    expect(sampleScene(tail, 1, 0.5)).toBeNull();
+  });
+
+  it("hueco corto (<= 0.5 s) interpola; hueco largo devuelve null; antes de aparecer devuelve null", () => {
+    const empty = (t: number) => ({ t, players: [], ball: null });
+    const frames: CourtScene["frames"] = [];
+    for (let k = 0; k <= 100; k++) {
+      const t = Math.round(k * 10) / 100;
+      if (k === 10) frames.push(fr(t, { x: 1, pose: richPose() }));
+      else if (k === 13) frames.push(fr(t, { x: 4, pose: richPose() }));
+      else if (k === 80) frames.push(fr(t, { x: 20, pose: richPose() }));
+      else frames.push(empty(t));
+    }
+    const scene = makeScene(frames);
+    // salió en 1.0..1.3 (corto): interpola
+    expect(sampleScene(scene, 1, 1.15)!.x).toBeCloseTo(2.5, 6);
+    // entre 1.3 y 8.0 (hueco largo): ni ghost ni línea recta
+    expect(sampleScene(scene, 1, 3)).toBeNull();
+    expect(sampleScene(scene, 1, 6)).toBeNull();
+    // justo tras salir se sujeta 1 frame; después null
+    expect(sampleScene(scene, 1, 1.35)!.x).toBeCloseTo(4, 6);
+    expect(sampleScene(scene, 1, 1.45)).toBeNull();
+    // antes de la primera aparición: null (salvo el margen de 1 frame)
+    expect(sampleScene(scene, 1, 0)).toBeNull();
+    expect(sampleScene(scene, 1, 0.5)).toBeNull();
+    expect(sampleScene(scene, 1, 0.95)!.x).toBeCloseTo(1, 6);
+    // 8.0 existe pero hueco previo largo: sujeta 1 frame hacia atrás, no cruza la cancha
+    expect(sampleScene(scene, 1, 7.95)!.x).toBeCloseTo(20, 6);
+    expect(sampleScene(scene, 1, 7.5)).toBeNull();
   });
 
   it("lerpAngle no envuelve: en el borde ±π sigue continuo y blendJoints no da vuelta", () => {
@@ -93,9 +125,10 @@ describe("driven_interpolates_joints_between_frames", () => {
   it("devuelve null si el track no está, y sujeta t fuera de rango", () => {
     const scene = makeScene([fr(0, { x: 1, pose: richPose() }), fr(0.1, { x: 2, pose: richPose() })]);
     expect(sampleScene(scene, 99, 0.05)).toBeNull();
-    const s = sampleScene(scene, 1, 5);
+    const s = sampleScene(scene, 1, 0.15);
     expect(s).not.toBeNull();
     expect(s!.x).toBeCloseTo(2, 6);
+    expect(sampleScene(scene, 1, 5)).toBeNull();
   });
 
   it("rootY de la escena es un desplazamiento en metros sobre la altura de cadera", () => {
@@ -120,7 +153,7 @@ describe("driven_interpolates_joints_between_frames", () => {
 
 describe("low_confidence_pose_blends_to_gait_by_speed", () => {
   const sample = (speed: number, t = 0.3, pose = flatPose()) => {
-    const s = sampleScene(makeScene([fr(0, { speed_kmh: speed, pose }), fr(1, { speed_kmh: speed, pose })]), 1, t);
+    const s = sampleScene(makeScene(dense((t) => fr(t, { speed_kmh: speed, pose }))), 1, t);
     expect(s).not.toBeNull();
     return s!;
   };
@@ -175,7 +208,7 @@ describe("low_confidence_pose_blends_to_gait_by_speed", () => {
 
 describe("holder_overlays_dribble", () => {
   const scene = (holder: number | null) =>
-    makeScene([fr(0, { pose: richPose() }, holder), fr(1, { pose: richPose() }, holder)]);
+    makeScene(dense((t) => fr(t, { pose: richPose() }, holder)));
 
   it("el poseedor lleva balón de dribble y el brazo derecho sigue la pose de dribble", () => {
     const s = sampleScene(scene(1), 1, 0.37)!;
