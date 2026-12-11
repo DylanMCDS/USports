@@ -7,7 +7,7 @@ Fecha: 2026-12-11. Repo: https://github.com/DylanMCDS/USports (rama `main`).
 
 - **Orquestador (Opus):** planea, lanza los builders, integra y empuja.
 - **Builders (Sonnet):** subagentes en worktrees aislados, uno por ticket, rama `feat/cs-0NN`. Tests primero, commit sin push.
-- **Revisor (Opus):** un agente independiente de solo lectura. Corre Verify, mira capturas y devuelve APPROVE o REJECT con file:line.
+- **Revisor (Sonnet):** un agente independiente de solo lectura. Corre Verify, mira capturas y devuelve APPROVE o REJECT con file:line.
 - **Integración:**
   - Merge con `git merge --no-ff feat/cs-0NN`.
   - Después corre la suite completa (`cd web && npx vitest run && npx tsc --noEmit && npm run lint && PW_PORT=3190 npx playwright test`; `cd worker && uv run pytest -q`).
