@@ -1,7 +1,7 @@
 "use client";
 /**
  * Laboratorio de la cancha virtual (CS-024): fixture de CS-020/CS-021 con controles de tiempo y cámara, y un contador
- * de fps. Parámetros: `?t=2` (tiempo fijo), `playing=0|1`, `cam=auto|broadcast|detail|fixed`, `n=10` (estrés).
+ * de fps. Parámetros: `?t=2` (tiempo fijo), `playing=0|1`, `cam=auto|broadcast|detail|fixed`, `n=10` (estrés), `half=1` (media cancha).
  */
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -79,7 +79,8 @@ function Lab() {
   const [cam, setCam] = useState<CameraMode>(() => (qcam && CAMS.some((c) => c.id === qcam) ? qcam : "auto"));
   const [n, setN] = useState(() => Math.max(BASE.players.length, Math.min(10, Number(q.get("n")) || BASE.players.length)));
   const [now, setNow] = useState(0);
-  const scene = useMemo(() => withPlayers(BASE, n), [n]);
+  const [half, setHalf] = useState(() => q.get("half") === "1");
+  const scene = useMemo(() => ({ ...withPlayers(BASE, n), half_court: half }), [n, half]);
 
   // contador de fps (rAF de la página: el lienzo dibuja en el mismo ciclo)
   const fpsRef = useRef<HTMLSpanElement>(null);
@@ -170,6 +171,9 @@ function Lab() {
         ))}
         <button style={btn(n === 10)} aria-pressed={n === 10} onClick={() => setN((v) => (v === 10 ? BASE.players.length : 10))}>
           10 jugadores
+        </button>
+        <button style={btn(half)} aria-pressed={half} onClick={() => setHalf((v) => !v)}>
+          Media cancha
         </button>
       </div>
     </main>

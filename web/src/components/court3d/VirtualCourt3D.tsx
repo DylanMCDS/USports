@@ -71,6 +71,13 @@ function usePrefersReducedMotion() {
 }
 
 /** Recursos compartidos: spotlight suave por jugador, sombra de contacto, anillo --accent y balón libre. */
+/** Color del balón: `--heat-1` (cuero oscuro). Nunca `--accent`: el anillo del más rápido es el único accent. */
+export function ballColor() {
+  if (typeof document === "undefined") return "#5A2A12";
+  const v = getComputedStyle(document.documentElement).getPropertyValue("--heat-1").trim();
+  return /^#[0-9a-f]{6}$/i.test(v) ? v : "#5A2A12";
+}
+
 function createFx(tokens: Tokens) {
   const spotTex = radialTexture(tokens.glow, 0.55);
   const shadowTex = radialTexture("#000000", 0.7);
@@ -91,7 +98,7 @@ function createFx(tokens: Tokens) {
   ring.name = "fastest-ring";
   ring.position.y = 0.012;
   ring.visible = false;
-  const ballMat = new THREE.MeshLambertMaterial({ color: "#e8631b" });
+  const ballMat = new THREE.MeshLambertMaterial({ color: ballColor() });
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 14), ballMat);
   ball.name = "ball";
   ball.visible = false;
@@ -173,7 +180,7 @@ function World({ scene, t, playing, mode, rootRef, labelsRef, fadeRef, onTime, o
       const shadow = new THREE.Mesh(fx.disc, fx.shadowMat);
       shadow.scale.setScalar(1.1);
       shadow.position.y = 0.009;
-      const c = buildCharacter(spec, { shared: true });
+      const c = buildCharacter(spec, { shared: true, ballColor: ballColor() });
       c.snap("idle", 0.3);
       s.group.add(spot, shadow, c.root);
       extras.push(spot, shadow);
