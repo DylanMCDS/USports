@@ -127,18 +127,32 @@ function HeatCells({ cells, cols = 14, rows = 8, smooth = true }: HeatGrid) {
   const uid = useId().replace(/:/g, "");
   const cw = COURT.width / cols;
   const ch = COURT.halfLength / rows;
+  // Each cell becomes a translucent blob; the blur merges neighbours into soft glow.
+  // Low values stay transparent (alpha ramp) instead of painting dark squares.
+  const blobs = cells
+    .slice(0, cols * rows)
+    .map((v, i) => ({ v, i }))
+    .filter(({ v }) => v > 0.04)
+    .sort((a, b) => a.v - b.v);
   return (
     <g clipPath={`url(#${uid}-clip)`} data-testid="court-heat">
       <defs>
         <clipPath id={`${uid}-clip`}><rect x="0" y="0" width={COURT.width} height={COURT.halfLength} /></clipPath>
-        <filter id={`${uid}-soft`} x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation={Math.min(cw, ch) * 0.45} /></filter>
+        <filter id={`${uid}-soft`} filterUnits="userSpaceOnUse" x="-40" y="-40" width={COURT.width + 80} height={COURT.halfLength + 80}>
+          <feGaussianBlur stdDeviation={Math.max(cw, ch) * 0.7} />
+        </filter>
       </defs>
       <g filter={smooth ? `url(#${uid}-soft)` : undefined}>
-        {cells.slice(0, cols * rows).map((v, i) =>
-          v > 0.01 ? (
-            <rect key={i} x={(i % cols) * cw} y={Math.floor(i / cols) * ch} width={cw + 0.1} height={ch + 0.1} style={{ fill: heatColor(v) }} />
-          ) : null,
-        )}
+        {blobs.map(({ v, i }) => (
+          <ellipse
+            key={i}
+            cx={((i % cols) + 0.5) * cw}
+            cy={(Math.floor(i / cols) + 0.5) * ch}
+            rx={cw * 0.95}
+            ry={ch * 0.95}
+            style={{ fill: heatColor(0.3 + 0.7 * v), opacity: +(Math.min(1, v * 1.25) ** 1.2).toFixed(3) }}
+          />
+        ))}
       </g>
     </g>
   );

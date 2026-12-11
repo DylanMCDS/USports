@@ -46,9 +46,13 @@ test("reduced_motion_disables_animations", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/kit");
-  // Count-up shows its final value immediately
-  const value = page.getByTestId("kit-stat-km").getByTestId("stat-value");
+  // Count-up must show its final value, also after hydration has run
+  const tile = page.getByTestId("kit-stat-km");
+  await tile.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1200);
+  const value = tile.getByTestId("stat-value");
   await expect(value).toHaveText("2.4");
+  await expect(page.getByTestId("kit-stat-km").getByTestId("stat-value")).not.toHaveText("0.0");
   // No running CSS animations on the page
   const running = await page.evaluate(() =>
     document.getAnimations().filter((a) => a.playState === "running" && a.effect && (a.effect as KeyframeEffect).getTiming().iterations === Infinity).length,

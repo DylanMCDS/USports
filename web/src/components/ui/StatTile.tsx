@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { animate, useInView } from "framer-motion";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EASE, useReducedMotionPref } from "./useReducedMotion";
 
 export type Delta = { value: string; dir: "up" | "down" | "flat" };
@@ -31,23 +31,29 @@ function useFigure(target: number, decimals: number, enabled: boolean, live: boo
   const shown = useRef(target);
   const countUp = enabled && !live && !reduced;
 
-  const write = (v: number) => {
-    shown.current = v;
-    if (ref.current) ref.current.textContent = v.toFixed(decimals);
-  };
+  const write = useCallback(
+    (v: number) => {
+      shown.current = v;
+      if (ref.current) ref.current.textContent = v.toFixed(decimals);
+    },
+    [decimals],
+  );
+
+  // Static figure (reduced motion, or before/without a count-up): always show the real value.
+  useLayoutEffect(() => {
+    if (enabled && !live && !countUp) write(target);
+  }, [enabled, live, countUp, target, write]);
 
   // Once-only count-up: park at 0 (DOM only) until in view, then animate.
   useLayoutEffect(() => {
     if (countUp && !inView) write(0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [countUp, inView, decimals]);
+  }, [countUp, inView, write]);
 
   useEffect(() => {
     if (!countUp || !inView) return;
     const c = animate(0, target, { duration: 0.6, ease: EASE, onUpdate: write, onComplete: () => write(target) });
     return () => c.stop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [countUp, inView, target, decimals]);
+  }, [countUp, inView, target, write]);
 
   // Live: tween from whatever is on screen to the new value.
   useEffect(() => {
@@ -55,8 +61,7 @@ function useFigure(target: number, decimals: number, enabled: boolean, live: boo
     if (reduced) { write(target); return; }
     const c = animate(shown.current, target, { duration: 0.4, ease: EASE, onUpdate: write, onComplete: () => write(target) });
     return () => c.stop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, live, reduced, target, decimals]);
+  }, [enabled, live, reduced, target, write]);
 
   return { ref, text: target.toFixed(decimals) };
 }

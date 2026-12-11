@@ -205,8 +205,8 @@ export function KitDemo() {
             </div>
             <div className="md:col-span-2">
               <Cap>Mapa + panel de 400 px (desde 1024 px)</Cap>
-              <AppShell contained noNav aside={<StatTile live label="Velocidad en vivo" value={speed} decimals={1} unit="km/h" note="estimado por visión" />}>
-                <div className="p-4"><CourtSvg title="Cancha en vivo"><CourtPath points={[[2, 3], [5, 6], [8, 5], [11, 9], [9, 12]]} /><CourtPoints points={[{ x: 9, y: 12, r: 0.45 }]} /></CourtSvg></div>
+              <AppShell contained noNav className="!h-auto" aside={<StatTile live label="Velocidad en vivo" value={speed} decimals={1} unit="km/h" note="estimado por visión" />}>
+                <div className="mx-auto w-full max-w-[420px] p-4"><CourtSvg title="Cancha en vivo"><CourtPath points={[[2, 3], [5, 6], [8, 5], [11, 9], [9, 12]]} /><CourtPoints points={[{ x: 9, y: 12, r: 0.45 }]} /></CourtSvg></div>
               </AppShell>
             </div>
             <div>
