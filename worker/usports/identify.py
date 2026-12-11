@@ -13,6 +13,7 @@ from typing import Any
 import anthropic
 import cv2
 import numpy as np
+from pydantic import ValidationError
 
 from . import appearance
 from .contracts import AvatarSpec, Tracks
@@ -76,6 +77,7 @@ class IdentifyResult:
     used_claude: bool
     reason_es: str
     extra: dict = field(default_factory=dict)
+    player_track_id: int | None = None  # ganador del ranking (o elección de Claude), no el 1º track ligado
 
 
 # --- muestreo de crops por track -------------------------------------------------------
@@ -91,22 +93,6 @@ def _crop(frame: np.ndarray, bbox: list[float], keypoints) -> tuple[np.ndarray, 
         kp[:, 0] = (kp[:, 0] * fw - x0) / (x1 - x0)
         kp[:, 1] = (kp[:, 1] * fh - y0) / (y1 - y0)
     return frame[y0:y1, x0:x1], kp
-
-
-def _sample_plan(tracks: Tracks, per_track: int) -> dict[int, dict[int, Any]]:
-    """frame_idx -> {track_id: TrackPlayer}, con hasta `per_track` muestras repartidas por track."""
-    seen: dict[int, list[tuple[int, Any]]] = {}
-    for fr in tracks.frames:
-        idx = int(round(fr.t * tracks.fps))
-        for p in fr.players:
-            seen.setdefault(p.track_id, []).append((idx, p))
-    plan: dict[int, dict[int, Any]] = {}
-    for tid, items in seen.items():
-        pick = np.unique(np.linspace(0, len(items) - 1, min(per_track, len(items))).round().astype(int))
-        for i in pick:
-            idx, p = items[int(i)]
-            plan.setdefault(idx, {})[tid] = p
-    return plan
 
 
 def _read_frames(video_path, wanted: set[int]):
@@ -178,7 +164,14 @@ def spec_score(sig: appearance.Signature, spec: AvatarSpec) -> float:
     return W_TOP * top + W_BOTTOM * bottom + W_SHOES * shoes
 
 
-def score_track(sig, selfie_sig, spec: AvatarSpec) -> float:
+def score_track(sig, selfie_sig, spec: AvatarSpec | None) -> float:
+    """Sin selfie puntúa solo por spec (W_SPEC=1); sin spec, solo por histograma (W_HIST=1)."""
+    if selfie_sig is None and spec is None:
+        return 0.0
+    if selfie_sig is None:
+        return float(spec_score(sig, spec))
+    if spec is None:
+        return float(appearance.hist_similarity(sig, selfie_sig))
     return float(W_HIST * appearance.hist_similarity(sig, selfie_sig) + W_SPEC * spec_score(sig, spec))
 
 
@@ -214,8 +207,22 @@ def _default_client():
     return anthropic.Anthropic(timeout=45.0, max_retries=2)
 
 
-def _ask_claude(client, selfie: np.ndarray, grid: np.ndarray, candidate_ids: list[int], spec: AvatarSpec) -> dict | None:
+def _ask_claude(client, selfie: np.ndarray | None, grid: np.ndarray, candidate_ids: list[int], spec: AvatarSpec | None) -> dict | None:
     """Devuelve {track_id, confidence, reason} o None si hay rechazo / respuesta inválida."""
+    ids = ", ".join(f"#{i}" for i in candidate_ids)
+    described = f" ({spec.signature}; camiseta {spec.top.primary}, short {spec.bottom.color})" if spec else ""
+    content: list[dict] = []
+    if selfie is not None:
+        content += [
+            {"type": "text", "text": f"Foto de check-in del jugador{described}. Candidatos: {ids}"},
+            {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": _jpeg_b64(selfie)}},
+        ]
+    else:
+        content.append({"type": "text", "text": f"No hay foto de check-in; descripción del jugador{described}. Candidatos: {ids}"})
+    content += [
+        {"type": "text", "text": "Cuadrícula de candidatos:"},
+        {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": _jpeg_b64(grid)}},
+    ]
     try:
         response = client.beta.messages.create(
             model=MODEL,
@@ -224,13 +231,7 @@ def _ask_claude(client, selfie: np.ndarray, grid: np.ndarray, candidate_ids: lis
             fallbacks="default",
             output_config={"effort": "low", "format": {"type": "json_schema", "schema": claude_schema(CLAUDE_SCHEMA)}},
             system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": [
-                {"type": "text", "text": f"Foto de check-in del jugador ({spec.signature}). Candidatos: "
-                                         + ", ".join(f"#{i}" for i in candidate_ids)},
-                {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": _jpeg_b64(selfie)}},
-                {"type": "text", "text": "Cuadrícula de candidatos:"},
-                {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": _jpeg_b64(grid)}},
-            ]}],
+            messages=[{"role": "user", "content": content}],
         )
         if response.stop_reason == "refusal":
             return None
@@ -240,7 +241,7 @@ def _ask_claude(client, selfie: np.ndarray, grid: np.ndarray, candidate_ids: lis
             return None
         return {"track_id": int(data["track_id"]), "confidence": float(data["confidence"]), "reason": str(data["reason"])}
     except (anthropic.APIError, ValueError, KeyError, TypeError, StopIteration) as e:  # se queda el ganador determinista
-        log.warning("verificación con Claude falló: %s", e)
+        log.warning("verificación con Claude falló: %s: %s", type(e).__name__, e)
         return None
 
 
@@ -263,7 +264,9 @@ def color_name_es(hex_color: str) -> str:
     return next(n for lim, n in _COLOR_NAMES if deg < lim)
 
 
-def reason_for(spec: AvatarSpec) -> str:
+def reason_for(spec: AvatarSpec | None) -> str:
+    if spec is None:
+        return "Te encontramos por tu foto de check-in"
     noun = _TOP_NOUN.get(spec.top.type, "playera")
     color = color_name_es(spec.top.primary)
     text = f"Te encontramos por la {noun} {color}"
@@ -286,7 +289,7 @@ def _plausible(frm: Span, to: Span, tracks: Tracks) -> bool:
     return metres <= MAX_SPEED_MS * dt + POSITION_SLACK_M
 
 
-def relink(target: int, sigs, spans, tracks: Tracks, spec: AvatarSpec) -> list[int]:
+def relink(target: int, sigs, spans, tracks: Tracks, spec: AvatarSpec | None) -> list[int]:
     """Liga tracks que son el mismo jugador: sin solape temporal con los ya ligados, trayectoria físicamente
     plausible, misma camiseta (histograma + ΔE del torso) y un `spec_score` parecido al del ganador.
 
@@ -294,7 +297,7 @@ def relink(target: int, sigs, spans, tracks: Tracks, spec: AvatarSpec) -> list[i
     """
     linked = [target]
     base = sigs[target]
-    base_spec = spec_score(base, spec)
+    base_spec = spec_score(base, spec) if spec else 0.0
     for tid in sorted((t for t in spans if t != target and t in sigs), key=lambda t: spans[t].start):
         c, sp = sigs[tid], spans[tid]
         if any(_overlaps(sp, spans[l]) for l in linked):
@@ -309,7 +312,7 @@ def relink(target: int, sigs, spans, tracks: Tracks, spec: AvatarSpec) -> list[i
         if c.dominant_torso and base.dominant_torso and \
                 appearance.delta_e(c.dominant_torso[0][0], base.dominant_torso[0][0]) > REID_TORSO_DELTA_E:
             continue
-        if abs(spec_score(c, spec) - base_spec) > REID_SPEC_TOLERANCE:
+        if spec and abs(spec_score(c, spec) - base_spec) > REID_SPEC_TOLERANCE:
             continue
         linked.append(tid)
     return sorted(linked, key=lambda t: spans[t].start)
@@ -318,19 +321,21 @@ def relink(target: int, sigs, spans, tracks: Tracks, spec: AvatarSpec) -> list[i
 def identify_player(
     video_path,
     tracks: Tracks,
-    selfie_bgr: np.ndarray,
-    avatar_spec: AvatarSpec,
+    selfie_bgr: np.ndarray | None,
+    avatar_spec: AvatarSpec | None,
     client: Any = None,
     samples_per_track: int = 8,
     selfie_keypoints: np.ndarray | None = None,
 ) -> IdentifyResult:
     """`selfie_keypoints` (17,3 normalizados a la selfie) es opcional: cargar un modelo de pose solo para
     la selfie no vale el coste, así que sin él se usan proporciones del bbox (foto de cuerpo completo)."""
+    if selfie_bgr is None and avatar_spec is None:
+        return IdentifyResult([], [], False, "No tenemos tu foto de check-in ni tu avatar para encontrarte.")
     reason = reason_for(avatar_spec)
     sigs, crops, spans = _collect(video_path, tracks, samples_per_track)
     if not sigs:
         return IdentifyResult([], [], False, "No pudimos encontrarte en el video.")
-    selfie_sig = appearance.signature(selfie_bgr, selfie_keypoints)
+    selfie_sig = appearance.signature(selfie_bgr, selfie_keypoints) if selfie_bgr is not None else None
     ranking = sorted((RankEntry(t, score_track(s, selfie_sig, avatar_spec)) for t, s in sigs.items()),
                      key=lambda r: (-r.score, r.track_id))
     winner, used_claude, extra = ranking[0].track_id, False, {}
@@ -354,6 +359,7 @@ def identify_player(
         used_claude=used_claude,
         reason_es=reason,
         extra=extra,
+        player_track_id=winner,
     )
 
 
@@ -362,15 +368,20 @@ def stage(ctx) -> None:
     tracks = Tracks.model_validate(ctx.artifacts["tracks"])
     selfie_path = ctx.paths.get("selfie")
     selfie = cv2.imread(str(selfie_path)) if selfie_path else None
-    if selfie is None:
+    raw_spec = (ctx.player or {}).get("avatar_spec")
+    try:
+        spec = AvatarSpec.model_validate(raw_spec) if raw_spec else None
+    except ValidationError as e:
+        log.warning("avatar_spec inválido, se ignora: %s", e)
+        spec = None
+    if selfie is None and spec is None:
         ctx.artifacts.update(player_track_id=None, target_track_ids=[], identify_reason="No tenemos tu foto de check-in para encontrarte.")
         return
-    spec = AvatarSpec.model_validate(ctx.player["avatar_spec"])
     ctx.report(0.1)
     res = identify_player(ctx.paths["video"], tracks, selfie, spec)
     tracks.target_track_ids = res.target_track_ids
     ctx.artifacts["tracks"] = tracks.to_json()
-    ctx.artifacts["player_track_id"] = res.target_track_ids[0] if res.target_track_ids else None
+    ctx.artifacts["player_track_id"] = res.player_track_id
     ctx.artifacts["target_track_ids"] = res.target_track_ids
     ctx.artifacts["identify_reason"] = res.reason_es
     ctx.report(1.0)
