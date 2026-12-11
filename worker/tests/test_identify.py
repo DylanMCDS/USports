@@ -45,7 +45,7 @@ def spec(top="#d42020", bottom="#2a1e1e", number="23") -> AvatarSpec:
     return AvatarSpec.model_validate(data)
 
 
-def make_video(path, people):
+def make_video(path, people, stride=1, speed=2):
     """people: {track_id: dict(top, bottom, x, y, frames=(a, b))}; devuelve Tracks sintético."""
     vw = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), FPS, (W, H))
     frames = []
@@ -57,14 +57,15 @@ def make_video(path, people):
             a, b = p["frames"]
             if not a <= i < b:
                 continue
-            x, y = p["x"] + 2 * (i - a), p["y"]
+            x, y = p["x"] + speed * (i - a), p["y"]
             draw_person(img, x, y, bw, bh, p["top"], p["bottom"], rng=np.random.default_rng(i))
             players.append({"track_id": tid, "bbox": [x / W, y / H, bw / W, bh / H], "conf": 0.9})
-        frames.append({"t": i / FPS, "players": players})
+        if i % stride == 0:
+            frames.append({"t": i / FPS, "players": players})
         vw.write(img)
     vw.release()
     return Tracks.model_validate(
-        {"fps": FPS, "width": W, "height": H, "frames": frames, "ball": [], "target_track_ids": []}
+        {"fps": FPS / stride, "width": W, "height": H, "frames": frames, "ball": [], "target_track_ids": []}
     )
 
 
@@ -169,3 +170,104 @@ def test_returns_human_readable_match_reason(tmp_path):
     )
     assert res2.reason_es.startswith("Te encontramos por la playera azul")
     assert "#" not in res2.reason_es
+
+
+def test_uses_video_fps_not_tracks_fps_when_tracking_stride_gt_1(tmp_path):
+    tracks = make_video(
+        tmp_path / "s2.mp4",
+        {
+            1: dict(top=BLUE, bottom=DARK, x=20, y=100, frames=(0, N)),
+            2: dict(top=RED, bottom=DARK, x=300, y=100, frames=(0, N)),
+        },
+        stride=2,
+        speed=6,
+    )
+    assert tracks.fps == FPS / 2
+    res = identify_player(tmp_path / "s2.mp4", tracks, person_image(RED, DARK), spec(), client=FakeClaude())
+    assert res.target_track_ids == [2]
+    assert res.ranking[0].score - res.ranking[1].score > 0.3
+
+
+def test_does_not_link_far_away_similar_player(tmp_path):
+    # el 6 aparece 0.15 s después en el otro extremo con la misma camiseta: físicamente imposible
+    tracks = make_video(
+        tmp_path / "far.mp4",
+        {
+            1: dict(top=RED, bottom=DARK, x=50, y=100, frames=(0, 12)),
+            6: dict(top=RED, bottom=DARK, x=500, y=100, frames=(15, N)),
+            9: dict(top=BLUE, bottom=DARK, x=300, y=100, frames=(0, N)),
+        },
+        speed=0,
+    )
+    res = identify_player(tmp_path / "far.mp4", tracks, person_image(RED, DARK), spec(), client=FakeClaude())
+    ids = {r.track_id for r in res.ranking[:2]}
+    assert ids == {1, 6}  # los dos rojos quedan arriba...
+    assert len(res.target_track_ids) == 1  # ...pero no se fusionan
+
+
+def test_does_not_link_overlapping_same_jersey_teammate_but_links_near_reappearance(tmp_path):
+    tracks = make_video(
+        tmp_path / "mate.mp4",
+        {
+            1: dict(top=RED, bottom=DARK, x=200, y=100, frames=(0, 12)),
+            2: dict(top=RED, bottom=DARK, x=450, y=100, frames=(5, N)),  # compañero solapado en el tiempo
+            7: dict(top=RED, bottom=DARK, x=215, y=100, frames=(20, N)),  # reaparece junto al punto de salida
+            9: dict(top=BLUE, bottom=DARK, x=40, y=100, frames=(0, N)),
+        },
+        speed=0,
+    )
+    # 1, 2 y 7 son indistinguibles por color: Claude (falso) decide que el jugador es el 1
+    fake = FakeClaude({"track_id": 1, "confidence": 0.9, "reason": "es el 1"})
+    res = identify_player(tmp_path / "mate.mp4", tracks, person_image(RED, DARK), spec(), client=fake)
+    assert 2 not in res.target_track_ids
+    assert res.target_track_ids == [1, 7]
+
+
+def test_images_sent_to_claude_are_downscaled(tmp_path):
+    import base64
+
+    twins = make_video(
+        tmp_path / "t.mp4",
+        {
+            1: dict(top=RED, bottom=DARK, x=50, y=100, frames=(0, N)),
+            2: dict(top=RED, bottom=DARK, x=300, y=100, frames=(0, N)),
+        },
+    )
+    big = cv2.resize(person_image(RED, DARK), (2400, 6000), interpolation=cv2.INTER_NEAREST)
+    fake = FakeClaude({"track_id": 2, "confidence": 0.8, "reason": "ok"})
+    res = identify_player(tmp_path / "t.mp4", twins, big, spec(), client=fake)
+    images = [b for b in fake.calls[0]["messages"][0]["content"] if b["type"] == "image"]
+    assert images
+    for b in images:
+        assert b["source"]["media_type"] == "image/jpeg"
+        img = cv2.imdecode(np.frombuffer(base64.b64decode(b["source"]["data"]), np.uint8), cv2.IMREAD_COLOR)
+        assert max(img.shape[:2]) <= 1568
+    assert res.extra["claude_reason"] == "ok"
+
+
+def test_stage_writes_artifacts(tmp_path):
+    from usports import identify
+
+    tracks = make_video(
+        tmp_path / "st.mp4",
+        {
+            1: dict(top=BLUE, bottom=DARK, x=50, y=100, frames=(0, N)),
+            2: dict(top=RED, bottom=DARK, x=300, y=100, frames=(0, N)),
+        },
+    )
+    cv2.imwrite(str(tmp_path / "selfie.jpg"), person_image(RED, DARK))
+    ctx = SimpleNamespace(
+        paths={"video": tmp_path / "st.mp4", "selfie": tmp_path / "selfie.jpg"},
+        player={"avatar_spec": spec().to_json()},
+        artifacts={"tracks": tracks.to_json()},
+        report=lambda f: None,
+    )
+    identify.stage(ctx)
+    assert ctx.artifacts["player_track_id"] == 2
+    assert ctx.artifacts["target_track_ids"] == [2]
+    assert ctx.artifacts["tracks"]["target_track_ids"] == [2]
+    assert "roja" in ctx.artifacts["identify_reason"]
+    Tracks.model_validate(ctx.artifacts["tracks"])
+    ctx.paths.pop("selfie")
+    identify.stage(ctx)
+    assert ctx.artifacts["player_track_id"] is None
