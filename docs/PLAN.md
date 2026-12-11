@@ -354,7 +354,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
   - Proyecto de Vercel `usports` YA creado y conectado al repo de GitHub `DylanMCDS/USports` (Root Directory `web`, framework Next.js; hecho por el orquestador). Región `iad1` (cerca de Supabase si el proyecto está en us-east; si no, la región del proyecto de Supabase). Cada push a una rama genera un preview; `main` es producción.
   - Variables de entorno en Vercel (Production y Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`, `WORKER_URL`, `WORKER_TOKEN`, `NEXT_PUBLIC_SITE_URL`. `scripts/vercel-env.sh` las sube desde `web/.env.local` con la CLI de Vercel sin imprimir valores.
   - `GET /api/health` incluye `commit` (`VERCEL_GIT_COMMIT_SHA` corto) y `env` (`production|preview|development`), y `checks` que dicen si cada variable requerida está presente (booleanos, nunca valores).
-  - Supabase Auth: la URL de producción y `https://*-dylanmcds.vercel.app` en Redirect URLs (documentado en `docs/DEPLOY.md`).
+  - Supabase Auth: la URL de producción y `https://usports-*-martinezcastillodylan06-9713.vercel.app/**` en Redirect URLs (documentado en `docs/DEPLOY.md`).
   - `web/tests/deploy.spec.ts` corre contra `DEPLOY_URL` (si no existe, contra local): health ok, la landing carga sin errores de consola, headers de seguridad básicos (`x-content-type-options`, `referrer-policy`) puestos en `vercel.json`.
   - `docs/DEPLOY.md`: pasos exactos para el humano (conectar repo, variables, dominio) y para el agente (CLI `vercel` con `npx vercel`, `vercel pull`, `vercel deploy --prebuilt`).
 - **Tests:** health_reports_commit_and_env_checks, landing_loads_without_console_errors, security_headers_present

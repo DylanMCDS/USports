@@ -60,7 +60,7 @@ data = RecapModel.model_validate(json.loads(text))
 ```
 
 Para el schema en Python quita las mismas palabras clave que `claudeSchema` (minLength, maxLength, pattern, format,
-minimum, maximum, exclusiveMinimum, uniqueItems, minItems > 1, $schema, $id; `const` → `enum`) y valida después con pydantic.
+minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, uniqueItems, maxItems, minItems > 1, $schema, $id; `const` → `enum`) y valida después con pydantic.
 
 ## Tests
 
