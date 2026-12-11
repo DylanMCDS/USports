@@ -27,7 +27,7 @@ Fecha: 2026-12-10. Repo: https://github.com/DylanMCDS/USports (rama `main`).
 | CS-018 Vercel web | ✅ main | — | Subir env con `scripts/vercel-env.sh` (con OK del usuario) |
 | CS-003 design system | 🔁 ronda 3 | feat/cs-003 @9f70b08 (+ posibles commits sin terminar) | Arreglar StatTile (reduced motion muestra 0) y heatmap en bloques → re-revisar → merge |
 | CS-005 avatar 3D | 🔨 construyendo | feat/cs-005 (worktree agent-a0bda911…, quizá sin commits) | Revisar el estado del worktree; si está a medias, relanzar builder con el mismo prompt |
-| CS-009 métricas | 🔍 en revisión | feat/cs-009 @42b0c85 | Lanzar revisor (verificar matemáticas: jitter que infla la distancia, homografía, orientación del heatmap vs CourtSvg) |
+| CS-009 métricas | 🔁 cambios pedidos | feat/cs-009 @42b0c85 | Ver "Correcciones CS-009" abajo → re-revisar → merge |
 | CS-011 pipeline worker | 🔁 corrigiendo | feat/cs-011 @ae0bd14 (puede tener más) | Mover state/tracks al bucket privado `worker` (migración 0002 ya en main), validar con contratos, nits → re-revisar |
 
 **Ola 3 pendiente de lanzar** (dependen de CS-003): CS-014 y CS-015.
@@ -42,6 +42,17 @@ Los `Paths`, `Tests` y `Verify` de cada ticket están en `docs/PLAN.md`.
 1. `git worktree list` y `git -C <worktree> status` en cada rama sin merge. Si un builder murió a medias, el worktree puede tener cambios sin commit: revísalos y relanza un builder en ese mismo worktree (o en uno nuevo) con el prompt del ticket.
 2. Termina la ola 3 (CS-003, 005, 009, 011) y lanza CS-014 y CS-015 en cuanto CS-003 esté en main.
 3. Limpia los worktrees ya integrados (cs-001, 002, 004, 007, 012, 018) con `git worktree remove`.
+
+## Correcciones CS-009 (pedidas por el revisor; sus scripts de prueba están en /private/tmp/cs009/)
+
+1. **Bloqueante, `metrics.py:330`.** La distancia fantasma por jitter es un problema: un jugador quieto con 2–3 px de jitter suma de 4 a 16 m en 90 s, y una caminata sale +20 %. Hay que poner a cero las velocidades menores a ~1 km/h con histéresis, o medir el path a ~2 Hz sobre posiciones suavizadas. Añadir un test: jugador quieto con jitter ⇒ distancia ≈ 0.
+2. **Bloqueante, `metrics.py:159` y `:350`.** `intensity_series` tiene un punto de más (90 s ⇒ 91 puntos). Usar `duration = round(n/fps, 3)` y comprobar `len == round(duration)`.
+3. **`metrics.py:131`.** El reset tras 5 frames rechazados debe basarse en tiempo (~1 s), y el salto debe cortar el segmento en vez de sumar distancia.
+4. **`metrics.py:211` y `:340`.** Hay saltos falsos por jitter en jugadores lejanos: suavizar cadera y tobillo, o exigir ≥ 0.1 s por encima de 12 cm.
+5. **Nits:**
+   - Perder al jugador más de 8 s no debe terminar la sesión; solo debe hacerlo salir del polígono.
+   - Falta el corner three a 0.9 m.
+   - **Convención de ejes:** CourtSvg (CS-003) usa x a lo largo, mientras que court.py usa x a lo ancho. Hay que unificar, documentarlo y transponer en la UI.
 
 ## Pendientes del usuario
 
