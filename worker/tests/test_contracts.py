@@ -134,6 +134,7 @@ def test_highlights_fixture_validates():
     for h in items:
         assert validate(h, schema) == []
         assert h["end_s"] > h["start_s"]
+        assert re.match(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/", h["clip_path"])
 
 
 def test_tracks_fixture_is_three_seconds_at_ten_fps():
@@ -282,3 +283,79 @@ def test_storage_upload_download_roundtrip():
     assert client.log[-1][:4] == ("storage", "upload", "avatars", "u1/a.png")
     assert store.download("avatars", "u1/a.png") == b"png"
     assert store.public_url("share", "u1/r.mp4").endswith("/public/share/u1/r.mp4")
+
+
+def _has_null(v) -> bool:
+    if v is None:
+        return True
+    if isinstance(v, dict):
+        return any(_has_null(x) for x in v.values())
+    if isinstance(v, list):
+        return any(_has_null(x) for x in v)
+    return False
+
+
+def test_pydantic_dump_round_trips_against_json_schemas():
+    """to_json() omite opcionales vacíos: el resultado valida contra el JSON Schema (y por tanto zod)."""
+    from usports import contracts as c
+
+    cases = [
+        (c.AvatarSpec, FIXTURES / "avatar_spec.json", "avatar_spec.schema.json"),
+        (c.AvatarSpec, FIXTURES / "avatar_specs" / "bald_tshirt.json", "avatar_spec.schema.json"),
+        (c.AvatarSpec, FIXTURES / "avatar_specs" / "curly_tank.json", "avatar_spec.schema.json"),
+        (c.Tracks, FIXTURES / "tracks_small.json", "tracks.schema.json"),
+        (c.SessionMetrics, FIXTURES / "session_metrics.json", "session_metrics.schema.json"),
+        (c.Recap, FIXTURES / "recap.json", "recap.schema.json"),
+        (c.CourtCalibration, FIXTURES / "calibration.json", "calibration.schema.json"),
+    ]
+    for model, fx, schema_name in cases:
+        dumped = model.model_validate(load(fx)).to_json()
+        assert not _has_null(dumped), fx.name
+        assert validate(dumped, load(SCHEMAS / schema_name)) == [], fx.name
+        assert dumped == load(fx), fx.name
+
+    # Sin keypoints ni opcionales: no deben aparecer como null
+    t = load(FIXTURES / "tracks_small.json")
+    for f in t["frames"]:
+        for p in f["players"]:
+            p.pop("keypoints", None)
+    dumped = c.Tracks.model_validate(t).to_json()
+    assert "keypoints" not in dumped["frames"][0]["players"][0]
+    assert validate(dumped, load(SCHEMAS / "tracks.schema.json")) == []
+
+    # reel_path es nullable y requerido: se conserva como null
+    schema = load(SCHEMAS / "highlight.schema.json")
+    for h in load(FIXTURES / "highlights.json"):
+        dumped = c.Highlight.model_validate(h).to_json()
+        assert "reel_path" in dumped
+        assert validate(dumped, schema) == []
+
+
+def test_migration_locks_down_client_writes():
+    sql = (ROOT / "supabase" / "migrations" / "0001_init.sql").read_text(encoding="utf-8")
+    low = re.sub(r"--.*", "", sql).lower()
+    # El cliente no escribe datos del worker
+    assert "revoke all on public.players, public.courts, public.sessions, public.highlights from anon, authenticated" in low
+    assert "grant insert (court_id) on public.sessions to authenticated" in low
+    assert "grant update (status, video_path, ended_at) on public.sessions to authenticated" in low
+    assert "grant update (display_name, avatar_spec, selfie_path, avatar_png_path) on public.players" in low
+    assert "grant insert (id, display_name" in low and "player_code" not in low.split("grant insert (id")[1].split(")")[0]
+    assert "create policy highlights_write_own" not in low
+    # Nada de lectura anónima directa de tablas privadas
+    for tbl in ("sessions", "players", "highlights"):
+        for m in re.finditer(r"create policy \w+ on public\." + tbl + r" for select to ([^\n]*)", low):
+            assert "anon" not in m.group(1), tbl
+    assert "get_shared_session(p_id uuid)" in low
+    assert "grant execute on function public.get_shared_session(uuid) to anon, authenticated" in low
+    shared = low.split("create or replace function public.get_shared_session")[1].split("$$;")[0]
+    assert "selfie_path" not in shared and "video_path" not in shared and "player_id'" not in shared
+    assert "set search_path = ''" in shared
+    gen = low.split("function public.generate_player_code")[1].split("end $$")[0]
+    assert "security definer" in gen and "set search_path = ''" in gen
+    # Storage: highlights y share no se escriben desde el cliente
+    for op in ("insert", "update", "delete"):
+        body = low.split(f"create policy usports_objects_{op}_own")[1].split(";")[0]
+        assert "'highlights'" not in body and "'share'" not in body, op
+        assert "'selfies'" in body and "'videos'" in body and "'avatars'" in body
+    assert "usports_objects_select_public" not in low.replace("drop policy if exists usports_objects_select_public", "")
+    assert "storage.buckets" in low and "on conflict (id) do nothing" in low

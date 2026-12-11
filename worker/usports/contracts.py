@@ -16,6 +16,10 @@ BBox = Annotated[list[Unit], Field(min_length=4, max_length=4)]
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    def to_json(self) -> dict:
+        """Serializa para JSON omitiendo opcionales vacíos (el JSON Schema y zod rechazan null)."""
+        return self.model_dump(mode="json", exclude_none=True)
+
 
 # --- AvatarSpec ---------------------------------------------------------------
 class Hair(_Strict):
@@ -135,6 +139,12 @@ class Highlight(_Strict):
     reel_path: str | None
     caption: Annotated[str, Field(min_length=1, max_length=90)]
     score: Unit
+
+    def to_json(self) -> dict:
+        # reel_path es nullable y requerido por el esquema: se conserva como null.
+        data = super().to_json()
+        data["reel_path"] = self.reel_path
+        return data
 
 
 # --- Recap --------------------------------------------------------------------

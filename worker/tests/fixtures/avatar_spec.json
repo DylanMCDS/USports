@@ -1,7 +1,7 @@
 {
   "skin_tone": "#8d5a3b",
   "hair": { "style": "short", "color": "#1a1412" },
-  "top": { "type": "jersey", "primary": "#1f3a8a", "secondary": "#f5c518", "number": "23", "text": "UNAM" },
+  "top": { "type": "jersey", "primary": "#1f3a8a", "secondary": "#f5c518", "number": "23", "text": "SOL" },
   "bottom": { "type": "shorts", "color": "#111827", "stripe": "#f5c518" },
   "shoes": { "primary": "#f9fafb", "accent": "#ef4444" },
   "accessories": ["wristband", "knee_sleeve"],

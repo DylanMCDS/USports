@@ -121,3 +121,5 @@ export type CourtCalibration = z.infer<typeof CourtCalibrationSchema>;
 
 export const SESSION_STATUSES = ["checked_in", "recording", "processing", "ready", "failed"] as const;
 export type SessionStatus = (typeof SESSION_STATUSES)[number];
+
+export { claudeSchema } from "./claude-schema";

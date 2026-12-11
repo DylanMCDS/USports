@@ -20,11 +20,17 @@ Cada visitante obtiene un `auth.uid()` que es el `players.id`.
 
 - Rutas de Storage: `{player_id}/{archivo}`; la RLS exige que la primera carpeta sea `auth.uid()`.
 - El worker usa la service role key (salta RLS). Nunca la expongas al navegador.
-- Un cliente no puede marcar una sesión como `ready` ni `failed`; solo el worker.
-- Cualquiera puede leer una sesión `ready` por id (página para compartir), junto con sus highlights y el perfil del jugador.
+- Permisos por columna: el cliente solo inserta `sessions(court_id)` y actualiza `sessions(status, video_path, ended_at)` (nunca `ready`/`failed`); progreso, métricas, recap y highlights los escribe solo el worker. En `players` solo puede cambiar `display_name`, `avatar_spec`, `selfie_path` y `avatar_png_path`.
+- Storage: el cliente escribe solo en `selfies`, `videos` y `avatars` bajo `{auth.uid()}/`; `highlights` y `share` los escribe solo el worker.
+- `anon` no puede listar sesiones, jugadores ni highlights. La página para compartir llama al RPC `get_shared_session(p_id uuid)` (security definer): devuelve la sesión `ready` con su recap, métricas, highlights y los campos públicos del jugador (`player_code`, `display_name`, `avatar_spec`, `avatar_png_path`; nunca `selfie_path`).
 - Las subidas grandes van directo del navegador a Storage con URL firmada (`web/src/lib/supabase/storage.ts`).
 
 ## Variables
 
 Web (`web/.env.local` / Vercel): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (solo servidor).
 Worker (`worker/.env`): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+
+## Contratos y Claude
+
+- En `avatar_spec`, `top.number`, `top.text` y `bottom.stripe` son opcionales a propósito (un look puede no tenerlos). En Python usa `Modelo.to_json()` para serializar: omite los opcionales vacíos, porque el JSON Schema y zod rechazan `null`.
+- Al pasar un esquema a `output_config.format` de Claude, usa `claudeSchema(schema)` (`web/src/lib/contracts/`): quita keywords no soportados (`minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `uniqueItems`, `maxItems`, `minItems` > 1, `$schema`, `$id`) y convierte `const` en `enum`. Después valida siempre la respuesta con zod.

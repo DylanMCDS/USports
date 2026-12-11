@@ -8,6 +8,7 @@ import {
   RecapSchema,
   HighlightSchema,
   CourtCalibrationSchema,
+  claudeSchema,
 } from "@/lib/contracts";
 
 const fixtures = path.resolve(__dirname, "../../../worker/tests/fixtures");
@@ -70,5 +71,56 @@ describe("zod matches JSON schemas", () => {
       const js = JSON.parse(fs.readFileSync(path.join(contracts, `${name}.schema.json`), "utf8"));
       expect(Object.keys(zs.shape).sort(), name).toEqual(Object.keys(js.properties).sort());
     }
+  });
+});
+
+describe("claudeSchema", () => {
+  const contracts = path.resolve(__dirname, "../../../contracts");
+  const names = ["avatar_spec", "tracks", "session_metrics", "highlight", "recap", "calibration"];
+  const banned = ["minLength", "maxLength", "pattern", "minimum", "maximum", "exclusiveMinimum", "uniqueItems", "maxItems", "const", "$schema", "$id"];
+
+  const keysDeep = (n: unknown, acc: string[] = [], inProps = false): string[] => {
+    if (Array.isArray(n)) n.forEach((x) => keysDeep(x, acc));
+    else if (n && typeof n === "object") {
+      for (const [k, v] of Object.entries(n)) {
+        if (!inProps) acc.push(k);
+        keysDeep(v, acc, !inProps && (k === "properties" || k === "$defs"));
+      }
+    }
+    return acc;
+  };
+
+  it("removes unsupported keywords but keeps structure", () => {
+    for (const name of names) {
+      const js = JSON.parse(fs.readFileSync(path.join(contracts, `${name}.schema.json`), "utf8"));
+      const out = claudeSchema(js);
+      const keys = keysDeep(out);
+      for (const b of banned) expect(keys, `${name}:${b}`).not.toContain(b);
+      expect(out.required).toEqual(js.required);
+      expect(Object.keys(out.properties)).toEqual(Object.keys(js.properties));
+      expect(out.additionalProperties).toBe(false);
+    }
+  });
+
+  it("keeps enums, turns const into enum and does not mutate the input", () => {
+    const js = JSON.parse(fs.readFileSync(path.join(contracts, "session_metrics.schema.json"), "utf8"));
+    const before = JSON.stringify(js);
+    const out = claudeSchema(js);
+    expect(out.properties.estimated).toEqual({ enum: [true] });
+    expect(out.properties.heatmap.properties.cols).toEqual({ enum: [14] });
+    expect(JSON.stringify(js)).toBe(before);
+    const av = claudeSchema(JSON.parse(fs.readFileSync(path.join(contracts, "avatar_spec.schema.json"), "utf8")));
+    expect(av.properties.hair.properties.style.enum).toContain("braids");
+    expect(av.$defs).toBeDefined();
+  });
+});
+
+describe("supabase server modules", () => {
+  it("can be imported in node and fail clearly without env", async () => {
+    const admin = await import("@/lib/supabase/admin");
+    const saved = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    expect(() => admin.createAdminClient()).toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
+    if (saved !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = saved;
   });
 });
