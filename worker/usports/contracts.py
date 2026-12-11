@@ -4,9 +4,10 @@ Fuente de verdad: `contracts/*.schema.json`. Estos modelos reflejan esos esquema
 (el test `test_pydantic_models_match_schemas` vigila que no diverjan).
 """
 
-from typing import Annotated, Literal
+from math import pi
+from typing import Annotated, ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_serializer, model_validator
 
 Hex = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
 Unit = Annotated[float, Field(ge=0, le=1)]
@@ -173,3 +174,126 @@ class CourtCalibration(_Strict):
     width_m: Annotated[float, Field(gt=0)]
     length_m: Annotated[float, Field(gt=0)]
     placeholder: bool | None = None
+
+
+# --- CourtScene (cancha virtual de la TV, CS-020) -------------------------------
+# Ejes en metros: x a lo largo de la cancha (0-28), y a lo ancho (0-15), origen en la esquina de la línea de
+# fondo local; z es la altura. Los nulos requeridos del esquema (ball, player_code...) se conservan en to_json().
+CourtX = Annotated[float, Field(ge=0, le=28)]
+CourtY = Annotated[float, Field(ge=0, le=15)]
+Angle = Annotated[float, Field(ge=-pi, le=pi)]
+RootOffsetM = Annotated[float, Field(ge=-1, le=1)]  # metros, no ángulo
+
+
+class _KeepNull(_Strict):
+    """Como `_Strict`, pero los campos de `_keep_null` salen como null aunque se omitan los None."""
+
+    _keep_null: ClassVar[tuple[str, ...]] = ()
+
+    @model_serializer(mode="wrap")
+    def _serialize(self, handler):
+        data = handler(self)
+        for name in self._keep_null:
+            data.setdefault(name, None)  # solo rellena las claves que exclude_none quitó
+        return data
+
+
+class CourtPose(_Strict):
+    """Mismas claves que `Joints` de poses.ts, sin breath ni hop. Radianes (rootY en metros)."""
+
+    yaw: Angle
+    spineFwd: Angle
+    spineTwist: Angle
+    headFwd: Angle
+    headYaw: Angle
+    headTilt: Angle
+    shLFwd: Angle
+    shLAbd: Angle
+    elL: Angle
+    shRFwd: Angle
+    shRAbd: Angle
+    elR: Angle
+    hipLFwd: Angle
+    hipLAbd: Angle
+    kneeL: Angle
+    hipRFwd: Angle
+    hipRAbd: Angle
+    kneeR: Angle
+    rootY: RootOffsetM
+
+
+class ScenePlayer(_KeepNull):
+    _keep_null = ("player_code", "display_name")
+    track_id: NonNegInt
+    player_code: str | None
+    display_name: str | None
+    is_registered: bool
+    avatar_spec: AvatarSpec
+    color_confidence: Unit
+
+
+class FramePlayer(_Strict):
+    track_id: NonNegInt
+    x: CourtX
+    y: CourtY
+    heading_rad: Angle
+    speed_kmh: NonNeg
+    airborne_m: NonNeg
+    pose: CourtPose
+
+
+class SceneBall(_KeepNull):
+    _keep_null = ("holder_track_id",)
+    x: CourtX
+    y: CourtY
+    z: NonNeg
+    holder_track_id: NonNegInt | None
+
+
+class SceneFrame(_KeepNull):
+    _keep_null = ("ball",)
+    t: NonNeg
+    players: list[FramePlayer]
+    ball: SceneBall | None
+
+
+class SceneTotal(_Strict):
+    track_id: NonNegInt
+    distance_m: NonNeg
+    top_speed_kmh: NonNeg
+    avg_speed_kmh: NonNeg
+    sprints: NonNegInt
+    touches: NonNegInt
+
+
+class CourtScene(_KeepNull):
+    _keep_null = ("session_id",)
+    court_id: Annotated[str, Field(min_length=1)]
+    session_id: str | None
+    mode: Literal["replay", "live"]
+    fps: Literal[10]
+    duration_s: NonNeg
+    half_court: bool
+    estimated: Literal[True]
+    method_notes: Annotated[str, Field(min_length=1)]
+    players: list[ScenePlayer]
+    frames: list[SceneFrame]
+    totals: list[SceneTotal]
+
+
+class CourtSceneChunk(_Strict):
+    seq: NonNegInt
+    t0: NonNeg
+    frames: Annotated[list[SceneFrame], Field(min_length=1)]
+    players: list[ScenePlayer] | None = None
+    totals: list[SceneTotal] | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _no_explicit_null(cls, data):
+        # Opcionales: pueden omitirse, pero el esquema no acepta null explícito.
+        if isinstance(data, dict):
+            for k in ("players", "totals"):
+                if k in data and data[k] is None:
+                    raise ValueError(f"{k} no acepta null; omítelo")
+        return data
