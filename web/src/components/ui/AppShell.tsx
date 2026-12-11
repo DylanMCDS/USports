@@ -7,7 +7,7 @@ export function NavBar({ playerCode, responsive = true, className }: { playerCod
     <nav
       aria-label="Principal"
       className={clsx(
-        "h-16 items-center justify-between border-b border-line px-4 md:px-8",
+        "h-16 shrink-0 items-center justify-between border-b border-line px-4 md:px-8",
         responsive ? "hidden md:flex" : "flex",
         className,
       )}
@@ -20,7 +20,7 @@ export function NavBar({ playerCode, responsive = true, className }: { playerCod
         USPORTS
       </Link>
       {playerCode && (
-        <span className="num inline-flex min-h-8 items-center rounded-full border border-line bg-surface px-3 text-lead font-bold">
+        <span className="num inline-flex min-h-8 items-center rounded-full border border-line-strong bg-surface px-3 text-lead font-bold">
           {playerCode}
         </span>
       )}
@@ -28,10 +28,13 @@ export function NavBar({ playerCode, responsive = true, className }: { playerCod
   );
 }
 
-export function PageHeader({ title, subtitle, className }: { title: string; subtitle?: string; className?: string }) {
+export function PageHeader({
+  title, subtitle, level = 1, className,
+}: { title: string; subtitle?: string; /** heading level; use 2 inside previews so a page keeps one h1 */ level?: 1 | 2; className?: string }) {
+  const H = level === 1 ? "h1" : "h2";
   return (
     <div className={clsx("flex flex-col gap-2 pb-6 pt-6 md:pt-12", className)}>
-      <h1 className="num text-h1 font-extrabold uppercase md:text-hero">{title}</h1>
+      <H className="num text-h1 font-extrabold uppercase md:text-hero">{title}</H>
       {subtitle && <p className="max-w-[56ch] text-body text-text-2">{subtitle}</p>}
     </div>
   );
@@ -48,7 +51,9 @@ export type AppShellProps = {
   playerCode?: string;
   /** Sticky bottom primary action area (one button). */
   action?: ReactNode;
-  /** Render inside a fixed-height frame (kit previews). */
+  /** Side panel (400 px from lg up, stacked below on mobile): map + panel screens. */
+  aside?: ReactNode;
+  /** Render inside a fixed-height frame (kit previews). Uses a div instead of <main>. */
   contained?: boolean;
   /** Show the nav bar at every width (default: md and up). */
   alwaysNav?: boolean;
@@ -57,7 +62,8 @@ export type AppShellProps = {
   "data-testid"?: string;
 };
 
-export function AppShell({ children, header, playerCode, action, contained, alwaysNav, noNav, className, ...rest }: AppShellProps) {
+export function AppShell({ children, header, playerCode, action, aside, contained, alwaysNav, noNav, className, ...rest }: AppShellProps) {
+  const Body = contained ? "div" : "main";
   return (
     <div
       data-testid={rest["data-testid"]}
@@ -69,7 +75,14 @@ export function AppShell({ children, header, playerCode, action, contained, alwa
     >
       {!noNav && <NavBar playerCode={playerCode} responsive={!alwaysNav} />}
       {header && <div className="px-4 md:px-8">{header}</div>}
-      <main className="flex flex-1 flex-col">{children}</main>
+      <div className="flex flex-1 flex-col lg:flex-row">
+        <Body className="flex min-w-0 flex-1 flex-col">{children}</Body>
+        {aside && (
+          <aside className="w-full shrink-0 border-t border-line bg-surface p-4 lg:w-[400px] lg:border-l lg:border-t-0 lg:p-6">
+            {aside}
+          </aside>
+        )}
+      </div>
       {action && (
         <div className="sticky bottom-0 z-10 mt-auto bg-gradient-to-t from-bg from-70% to-transparent px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-6 md:px-8">
           <div className="mx-auto w-full max-w-[560px]">{action}</div>

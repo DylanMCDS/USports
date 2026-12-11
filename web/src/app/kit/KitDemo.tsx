@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AppShell, NavBar, PageHeader, PageLayout } from "@/components/ui/AppShell";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { CourtSvg, heatColor } from "@/components/ui/CourtSvg";
+import { CourtPath, CourtPoints, CourtSvg } from "@/components/ui/CourtSvg";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -48,7 +48,20 @@ const TYPE: [string, string, string][] = [
   ["text-lead", "21", "Destacado"],
 ];
 
+// 8 rows (row 0 = baseline) x 14 cols, a plausible scoring hot spot near the basket and the right wing.
+const HEAT = Array.from({ length: 8 * 14 }, (_, i) => {
+  const r = Math.floor(i / 14), c = i % 14;
+  const a = Math.exp(-(((r - 1) ** 2) / 3 + ((c - 6.5) ** 2) / 10));
+  const b = 0.7 * Math.exp(-(((r - 4) ** 2) / 4 + ((c - 11) ** 2) / 4));
+  return Math.min(1, a + b);
+});
+
 export function KitDemo() {
+  const [speed, setSpeed] = useState(14.2);
+  useEffect(() => {
+    const t = setInterval(() => setSpeed((v) => Math.max(6, Math.min(24, +(v + (Math.random() - 0.5) * 6).toFixed(1)))), 1800);
+    return () => clearInterval(t);
+  }, []);
   const [sheet, setSheet] = useState(false);
   const [step, setStep] = useState(2);
   const toast = useToast();
@@ -87,15 +100,23 @@ export function KitDemo() {
             <Button loading data-testid="kit-button-loading">Analizando</Button>
             <Button disabled data-testid="kit-button-disabled">Sin conexión</Button>
             <Button size="lg">Entrar a la cancha</Button>
+            <Button variant="danger">Borrar video</Button>
+            <Button variant="ghost" icon aria-label="Ajustes">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="16" cy="7" r="2" stroke="currentColor" strokeWidth="2" /><circle cx="8" cy="17" r="2" stroke="currentColor" strokeWidth="2" /></svg>
+            </Button>
+            <Button href="/demo" variant="ghost">Enlace al demo</Button>
+            <Button href="/demo" loading>Enlace cargando</Button>
+            <Button href="/demo" disabled>Enlace apagado</Button>
           </div>
-          <Button full>Ancho completo, el de abajo en cada paso</Button>
+          <Button full>Continuar</Button>
         </Section>
 
         <Section id="stat-tile" title="Estadística" note="Número tabular grande, unidad pequeña y cambio. Cuenta hacia arriba una vez al entrar.">
-          <div className="grid gap-4 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div className="grid gap-4 md:grid-cols-[1.4fr_1fr_1fr] md:[&>*:last-child]:col-span-1">
             <StatTile data-testid="kit-stat-km" size="lg" label="Corriste" value={2.4} decimals={1} unit="km" delta={{ value: "+0.3 km", dir: "up" }} note="estimado por visión" />
             <StatTile label="Velocidad máxima" value={18.7} decimals={1} unit="km/h" delta={{ value: "-0.4", dir: "down" }} />
             <StatTile label="Sprints" value={34} delta={{ value: "igual", dir: "flat" }} />
+            <StatTile live label="Velocidad en vivo" value={speed} decimals={1} unit="km/h" note="se actualiza cada pocos segundos" />
           </div>
         </Section>
 
@@ -106,7 +127,7 @@ export function KitDemo() {
               <span className="num text-h2 font-extrabold">64<span className="text-body font-medium text-text-2">%</span></span>
             </ProgressRing>
             <ProgressRing label="Listo" value={100} size={96}>
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M5 12.5l4.5 4.5L19 7" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M5 12.5l4.5 4.5L19 7" stroke="var(--text)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </ProgressRing>
             <ProgressRing label="Buscándote en la cancha" size={96} />
           </div>
@@ -114,7 +135,7 @@ export function KitDemo() {
 
         <Section id="step-header" title="Encabezado de paso" note="Atrás y puntos de paso. En 390 px reemplaza a la barra superior.">
           <div className="max-w-[390px] rounded-tile bg-surface px-3">
-            <StepHeader step={step} total={4} title="Tu playera" onBack={() => setStep((s) => Math.max(1, s - 1))} />
+            <StepHeader step={step} total={4} title="Tu playera" onBack={() => setStep((s) => Math.max(1, s - 1))} right={<Button variant="ghost" className="!min-h-11 !px-3">Saltar</Button>} />
           </div>
           <div className="flex gap-3">
             <Button variant="ghost" onClick={() => setStep((s) => Math.max(1, s - 1))}>Anterior</Button>
@@ -126,11 +147,13 @@ export function KitDemo() {
           <div>
             <Button variant="ghost" onClick={() => setSheet(true)}>Abrir hoja</Button>
           </div>
-          <Sheet open={sheet} onClose={() => setSheet(false)} title="Ajusta las esquinas">
+          <Sheet
+            open={sheet}
+            onClose={() => setSheet(false)}
+            title="Ajusta las esquinas"
+            footer={<Button full onClick={() => setSheet(false)}>Listo, seguir</Button>}
+          >
             <p className="text-body text-text-2">Arrastra cada punto hasta una esquina de la cancha para que podamos medir tus metros.</p>
-            <div className="mt-6">
-              <Button full onClick={() => setSheet(false)}>Listo, seguir</Button>
-            </div>
           </Sheet>
         </Section>
 
@@ -175,9 +198,15 @@ export function KitDemo() {
               <Cap>390 px · flujo</Cap>
               <AppShell contained noNav header={<StepHeader step={1} total={3} title="Check-in" backHref="/kit" />} action={<Button full>Tomar foto</Button>}>
                 <div className="flex flex-1 flex-col gap-3 px-4 pt-4">
-                  <PageHeader title="Ponte de cuerpo entero" className="!pt-0" />
+                  <PageHeader level={2} title="Ponte de cuerpo entero" className="!pt-0" />
                   <Skeleton shape="tile" className="h-56" />
                 </div>
+              </AppShell>
+            </div>
+            <div className="md:col-span-2">
+              <Cap>Mapa + panel de 400 px (desde 1024 px)</Cap>
+              <AppShell contained noNav aside={<StatTile live label="Velocidad en vivo" value={speed} decimals={1} unit="km/h" note="estimado por visión" />}>
+                <div className="p-4"><CourtSvg title="Cancha en vivo"><CourtPath points={[[2, 3], [5, 6], [8, 5], [11, 9], [9, 12]]} /><CourtPoints points={[{ x: 9, y: 12, r: 0.45 }]} /></CourtSvg></div>
               </AppShell>
             </div>
             <div>
@@ -202,10 +231,14 @@ export function KitDemo() {
             <div>
               <Cap>Con brillo</Cap>
               <CourtSvg title="Cancha con brillo" glow>
-                {[[75, 48], [60, 70], [92, 72], [40, 40], [112, 36], [75, 98]].map(([x, y], i) => (
-                  <circle key={i} cx={x} cy={y} r="3.2" fill={heatColor(0.55 + i * 0.07)} />
-                ))}
+                <CourtPoints points={[[4.8, 7.5], [7, 6], [7.2, 9.2], [4, 4], [3.6, 11.2], [9.8, 7.5]].map(([x, y], i) => ({ x, y, t: 0.55 + i * 0.07 }))} />
               </CourtSvg>
+            </div>
+          </div>
+          <div className="grid items-start gap-6 md:grid-cols-2">
+            <div>
+              <Cap>Celdas de calor 14 x 8 (fila 0 en la línea de fondo)</Cap>
+              <CourtSvg title="Mapa de calor" heat={{ cells: HEAT }} />
             </div>
           </div>
           <div className="max-w-[260px]">

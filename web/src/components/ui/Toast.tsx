@@ -18,12 +18,11 @@ const ICON: Record<ToastTone, { d: string; cls: string }> = {
 
 /** Visual only. Pass `live` to expose it to screen readers. */
 export function ToastView({
-  message, tone = "info", actionLabel, onAction, onDismiss, live,
-}: ToastInput & { onDismiss?: () => void; live?: boolean }) {
+  message, tone = "info", actionLabel, onAction, onDismiss,
+}: ToastInput & { onDismiss?: () => void }) {
   const ic = ICON[tone];
   return (
     <div
-      role={live ? "status" : undefined}
       className="pointer-events-auto flex w-full max-w-[440px] items-center gap-3 rounded-tile border border-line bg-surface py-2 pl-3 pr-2 shadow-lift"
     >
       <span className={clsx("grid h-7 w-7 shrink-0 place-items-center rounded-full", ic.cls)} aria-hidden>
@@ -33,7 +32,7 @@ export function ToastView({
       </span>
       <span className="min-w-0 flex-1 py-1 text-body font-medium">{message}</span>
       {actionLabel && (
-        <button type="button" onClick={onAction} className="min-h-11 rounded-control px-3 font-bold text-accent hover:bg-line">
+        <button type="button" onClick={onAction} className="min-h-11 rounded-control px-3 font-bold text-text underline decoration-text-2 underline-offset-4 hover:bg-line">
           {actionLabel}
         </button>
       )}
@@ -70,7 +69,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 px-4 pb-[max(16px,env(safe-area-inset-bottom))]">
+      {/* persistent live region: mounted once so screen readers announce every toast */}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="false"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 px-4 pb-[max(16px,env(safe-area-inset-bottom))]"
+      >
         <AnimatePresence initial={false}>
           {items.map((t) => (
             <motion.div
@@ -82,7 +87,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               transition={{ duration: 0.32, ease: EASE }}
               className="flex w-full justify-center"
             >
-              <ToastView {...t} live onDismiss={() => dismiss(t.id)} />
+              <ToastView {...t} onDismiss={() => dismiss(t.id)} />
             </motion.div>
           ))}
         </AnimatePresence>

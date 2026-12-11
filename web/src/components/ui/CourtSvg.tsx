@@ -24,18 +24,69 @@ export type ZoneId = "paint" | "mid" | "three";
 /** Intensity 0..1 per zone; colored with the heat ramp. */
 export type ZoneHeat = Partial<Record<ZoneId, number>>;
 
-const STOPS = ["#0b0d10", "#5a2a12", "#ff5a1f", "#ffd7a8"] as const;
-
-/** Sequential heat ramp (DESIGN.md): bg -> #5A2A12 -> accent -> glow. */
+/**
+ * Sequential heat ramp (DESIGN.md): --heat-0 (bg) -> --heat-1 -> --heat-2 (accent) -> --heat-3 (glow).
+ * Returns a CSS color built from the tokens, so SVG/DOM consumers stay in sync with globals.css.
+ * Use it in `style={{ fill: heatColor(t) }}`.
+ */
 export function heatColor(t: number): string {
-  const x = Math.min(1, Math.max(0, t)) * (STOPS.length - 1);
-  const i = Math.min(STOPS.length - 2, Math.floor(x));
+  const x = Math.min(1, Math.max(0, t)) * 3;
+  const i = Math.min(2, Math.floor(x));
+  const pct = Math.round((x - i) * 100);
+  return `color-mix(in srgb, var(--heat-${i + 1}) ${pct}%, var(--heat-${i}))`;
+}
+
+/** For canvas / three.js consumers: read the ramp from the computed tokens once, then interpolate. */
+export function readHeatStops(el: Element = document.documentElement): [number, number, number][] {
+  const cs = getComputedStyle(el);
+  const probe = document.createElement("canvas").getContext("2d")!;
+  return [0, 1, 2, 3].map((k) => {
+    probe.fillStyle = "#000";
+    probe.fillStyle = cs.getPropertyValue(`--heat-${k}`).trim();
+    const hex = probe.fillStyle as string; // normalized to #rrggbb
+    return [1, 3, 5].map((o) => parseInt(hex.slice(o, o + 2), 16)) as [number, number, number];
+  });
+}
+
+export function heatColorFromStops(stops: [number, number, number][], t: number): string {
+  const x = Math.min(1, Math.max(0, t)) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(x));
   const f = x - i;
-  const a = STOPS[i], b = STOPS[i + 1];
-  const ch = (s: string, k: number) => parseInt(s.slice(1 + k * 2, 3 + k * 2), 16);
-  const m = [0, 1, 2].map((k) => Math.round(ch(a, k) + (ch(b, k) - ch(a, k)) * f));
+  const m = stops[i].map((c, k) => Math.round(c + (stops[i + 1][k] - c) * f));
   return `rgb(${m[0]} ${m[1]} ${m[2]})`;
 }
+
+/** Court meters (28 x 15, x along the length from a baseline, y across) to SVG units. */
+export const courtToSvg = (xm: number, ym: number): [number, number] => [ym * 10, xm * 10];
+
+export type CourtPoint = { x: number; y: number; r?: number; t?: number };
+
+/** Dots at court positions in meters. `t` (0..1) colors them with the heat ramp. */
+export function CourtPoints({ points }: { points: CourtPoint[] }) {
+  return (
+    <g>
+      {points.map((p, i) => {
+        const [cx, cy] = courtToSvg(p.x, p.y);
+        return <circle key={i} cx={cx} cy={cy} r={(p.r ?? 0.3) * 10} style={{ fill: p.t === undefined ? "var(--text)" : heatColor(p.t) }} />;
+      })}
+    </g>
+  );
+}
+
+/** A track (e.g. a player's path) through court positions in meters. */
+export function CourtPath({ points, width = 0.18 }: { points: [number, number][]; width?: number }) {
+  const d = points.map(([x, y], i) => `${i ? "L" : "M"}${courtToSvg(x, y).join(" ")}`).join("");
+  return <path d={d} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth={width * 10} style={{ stroke: "var(--text)" }} />;
+}
+
+export type HeatGrid = {
+  /** Row-major values 0..1. Row 0 touches the baseline; column 0 is the left sideline. */
+  cells: number[];
+  cols?: number; // default 14
+  rows?: number; // default 8
+  /** Soft blend between cells (default true). */
+  smooth?: boolean;
+};
 
 const { width: W, basketX: BX, basketY: BY, threeRadius: R3, cornerInset: CI } = COURT;
 const ARC_DY = Math.sqrt(R3 * R3 - (BX - CI) ** 2); // where the corner line meets the arc
@@ -72,10 +123,33 @@ function HalfLines({ cls }: { cls?: string }) {
   );
 }
 
+function HeatCells({ cells, cols = 14, rows = 8, smooth = true }: HeatGrid) {
+  const uid = useId().replace(/:/g, "");
+  const cw = COURT.width / cols;
+  const ch = COURT.halfLength / rows;
+  return (
+    <g clipPath={`url(#${uid}-clip)`} data-testid="court-heat">
+      <defs>
+        <clipPath id={`${uid}-clip`}><rect x="0" y="0" width={COURT.width} height={COURT.halfLength} /></clipPath>
+        <filter id={`${uid}-soft`} x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation={Math.min(cw, ch) * 0.45} /></filter>
+      </defs>
+      <g filter={smooth ? `url(#${uid}-soft)` : undefined}>
+        {cells.slice(0, cols * rows).map((v, i) =>
+          v > 0.01 ? (
+            <rect key={i} x={(i % cols) * cw} y={Math.floor(i / cols) * ch} width={cw + 0.1} height={ch + 0.1} style={{ fill: heatColor(v) }} />
+          ) : null,
+        )}
+      </g>
+    </g>
+  );
+}
+
 export type CourtSvgProps = {
   variant?: "half" | "full";
   /** Per-zone heat (half court only). */
   zones?: ZoneHeat;
+  /** Heat cells over the half court (row 0 = baseline). */
+  heat?: HeatGrid;
   /** Glowing lines (use sparingly: hero moments). */
   glow?: boolean;
   /** Overlay drawn in court units, e.g. heat blobs or shot dots. */
@@ -85,7 +159,7 @@ export type CourtSvgProps = {
   title?: string;
 };
 
-export function CourtSvg({ variant = "half", zones, glow, children, className, title }: CourtSvgProps) {
+export function CourtSvg({ variant = "half", zones, heat, glow, children, className, title }: CourtSvgProps) {
   const uid = useId().replace(/:/g, "");
   const full = variant === "full";
   const H = full ? COURT.halfLength * 2 : COURT.halfLength;
@@ -94,9 +168,9 @@ export function CourtSvg({ variant = "half", zones, glow, children, className, t
   const zoneFills = (flip?: boolean) =>
     zones && (
       <g transform={flip ? `translate(${W} ${H}) rotate(180)` : undefined} data-testid="court-zones">
-        {zones.three !== undefined && <path d={THREE} fillRule="evenodd" fill={heatColor(zones.three)} />}
-        {zones.mid !== undefined && <path d={MID} fillRule="evenodd" fill={heatColor(zones.mid)} />}
-        {zones.paint !== undefined && <path d={PAINT} fill={heatColor(zones.paint)} />}
+        {zones.three !== undefined && <path d={THREE} fillRule="evenodd" style={{ fill: heatColor(zones.three) }} />}
+        {zones.mid !== undefined && <path d={MID} fillRule="evenodd" style={{ fill: heatColor(zones.mid) }} />}
+        {zones.paint !== undefined && <path d={PAINT} style={{ fill: heatColor(zones.paint) }} />}
       </g>
     );
 
@@ -118,6 +192,7 @@ export function CourtSvg({ variant = "half", zones, glow, children, className, t
       )}
       <rect x="0" y="0" width={W} height={H} rx="1" fill="var(--bg)" />
       {zoneFills()}
+      {heat && <HeatCells {...heat} />}
       {full && zones && zoneFills(true)}
       {glow && (
         <g filter={`url(#${uid}-glow)`} opacity=".85" strokeWidth={strokeW * 2.4}>
