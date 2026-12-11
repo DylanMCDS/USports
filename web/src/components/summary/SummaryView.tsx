@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AppShell, PageLayout } from "@/components/ui/AppShell";
 import { CourtSvg } from "@/components/ui/CourtSvg";
 import { StatTile } from "@/components/ui/StatTile";
+import { DiscoverCta } from "./public";
 import { AvatarHero } from "./AvatarHero";
 import { BadgeIcon } from "./badgeIcons";
 import { fmtDuration, publicUrl, type SummaryData } from "./data";
@@ -19,7 +20,7 @@ function Section({ title, hint, children, className, ...rest }: { title: string;
   );
 }
 
-export function SummaryView({ data, fixture, render3d }: { data: SummaryData; fixture?: boolean; render3d?: ReactNode }) {
+export function SummaryView({ data, fixture, render3d, isPublic = false }: { data: SummaryData; fixture?: boolean; render3d?: ReactNode; isPublic?: boolean }) {
   const { metrics: m, recap, highlights, player } = data;
   const time = fmtDuration(m.on_court_s);
   const reel = publicUrl("highlights", highlights.find((h) => h.reel_path)?.reel_path);
@@ -71,11 +72,13 @@ export function SummaryView({ data, fixture, render3d }: { data: SummaryData; fi
             </dl>
           </Section>
 
-          <Section title="Tu intensidad">
-            <div className="rounded-tile bg-surface p-4 md:p-6">
-              <IntensityChart series={m.intensity_series} highlights={highlights} />
-            </div>
-          </Section>
+          {!isPublic && (
+            <Section title="Tu intensidad">
+              <div className="rounded-tile bg-surface p-4 md:p-6">
+                <IntensityChart series={m.intensity_series} highlights={highlights} />
+              </div>
+            </Section>
+          )}
         </div>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
@@ -98,15 +101,18 @@ export function SummaryView({ data, fixture, render3d }: { data: SummaryData; fi
               </ul>
             </Section>
 
-            <Section title="Consejo del coach" data-testid="summary-coach-tip">
-              <p className="max-w-[44ch] text-lead">{recap.coach_tip}</p>
-            </Section>
+            {!isPublic && (
+              <Section title="Consejo del coach" data-testid="summary-coach-tip">
+                <p className="max-w-[44ch] text-lead">{recap.coach_tip}</p>
+              </Section>
+            )}
           </div>
         </div>
 
         <p className="mt-16 max-w-[60ch] text-caption text-text-2">
           Métricas estimadas por visión. La distancia y la velocidad pueden variar cerca de un 10 %.
         </p>
+        {isPublic && <DiscoverCta />}
       </PageLayout>
     </AppShell>
   );
