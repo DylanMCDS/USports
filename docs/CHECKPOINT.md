@@ -1,7 +1,7 @@
 # Checkpoint de orquestación · USports
 
 Lee esto primero si retomas el proyecto en una sesión nueva. Después lee `CLAUDE.md`, `docs/PLAN.md` y `docs/CLAUDE_API.md`.
-Fecha: 2026-12-10. Repo: https://github.com/DylanMCDS/USports (rama `main`).
+Fecha: 2026-12-11. Repo: https://github.com/DylanMCDS/USports (rama `main`).
 
 ## Cómo se trabaja (el harness)
 
@@ -19,24 +19,14 @@ Fecha: 2026-12-10. Repo: https://github.com/DylanMCDS/USports (rama `main`).
 
 | Ticket | Estado | Rama / SHA | Siguiente paso |
 |---|---|---|---|
-| CS-001 base | ✅ main | — | — |
-| CS-002 contratos + Supabase | ✅ main | — | — |
-| CS-004 foto → AvatarSpec | ✅ main | — | — |
-| CS-007 tracking | ✅ main | — | Nits del revisor para CS-019: cpu fps sin medir (~3 fps en 1 vCPU, usar stride 4), track_buffer por fps |
-| CS-012 recap Claude | ✅ main | — | Falta `stage(ctx)` cuando CS-011 esté en main |
-| CS-018 Vercel web | ✅ main | — | Subir env con `scripts/vercel-env.sh` (con OK del usuario) |
-| CS-003 design system | 🔁 ronda 3 | feat/cs-003 @9f70b08 (+ posibles commits sin terminar) | Arreglar StatTile (reduced motion muestra 0) y heatmap en bloques → re-revisar → merge |
-| CS-005 avatar 3D | 🔨 construyendo | feat/cs-005 (worktree agent-a0bda911…, quizá sin commits) | Revisar el estado del worktree; si está a medias, relanzar builder con el mismo prompt |
-| CS-009 métricas | 🔁 cambios pedidos | feat/cs-009 @42b0c85 | Ver "Correcciones CS-009" abajo → re-revisar → merge |
-| CS-011 pipeline worker | 🔁 corrigiendo | feat/cs-011 @ae0bd14 (puede tener más) | Mover state/tracks al bucket privado `worker` (migración 0002 ya en main), validar con contratos, nits → re-revisar |
+| CS-001 a 012, 014, 015, 018, 019 | ✅ main | — | — |
+| CS-020 contrato court_scene | ✅ main | merge eeffca6 | `rootY` en metros (-1..1); la fixture no trae sprints (máx 14 km/h) |
+| CS-006 check-in QR | ✅ main | merge 842cbaa | Sin `/api/checkin` (todo con RLS). Nits: toPng sin PNG sigue en silencio; el indicador de Next dev sale en las capturas |
 
-**Ola 3 pendiente de lanzar** (dependen de CS-003): CS-014 y CS-015.
-**Ola 4:** CS-006, 008, 010, 013 y 019.
-**Olas 4.1 a 4.4, la cancha virtual en la TV:** CS-020, luego CS-021, 022, 023 y 025, luego CS-024 y 027, y al final CS-026.
-**Ola 5:** CS-016, e2e en la producción de Vercel.
-**Ola 6:** CS-017, video demo.
+**Siguiente:** ola 4.2 (CS-021, 022, 023 y 025), luego CS-024 y 027, CS-026 y CS-013 (hay un `/demo` provisional en main).
+**Ola 5:** CS-016, e2e en la producción de Vercel. **Ola 6:** CS-017, video demo.
 
-Los `Paths`, `Tests` y `Verify` de cada ticket están en `docs/PLAN.md`.
+**Máquina Windows:** `uv` va instalado con pip de Python 3.13 en `%APPDATA%\Python\Python313\Scripts` (hay que agregarlo al PATH). Antes de `tsc` hay que correr `npx next typegen`. Los worktrees están en `.claude/worktrees/`.
 
 ## Al retomar
 
