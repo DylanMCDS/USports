@@ -11,7 +11,7 @@ CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 CS-013 | CLAIMED | dylan-1 | until 1797014437
-CS-022 | CLAIMED | dylan-2 | until 1797014383
+CS-022 | CLAIMED | dylan-2 | until 1797014437
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
