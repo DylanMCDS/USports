@@ -13,3 +13,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797023027 | deadline decision/CS-025-1797022116/1797023016 | BLOCKED_OTHER_TASK | Option: Ampliar Paths con web/src/app/kit/scoreboard/page.tsx (solo monta el fixture del marcador); Why: Playwright necesita una ruta; /court/[id]/tv es de CS-026 y no existe aún. Aprobado por YORCH12 en la sesión; no money, accounts, publishing or scope expansion.
 - 1797023072 | plan --amend | Jorge/yorch12-2 | amended: CS-025 Paths: web/src/components/scoreboard/, web/tests/scoreboard.spec.ts → web/src/components/scoreboard/, web/tests/scoreboard.spec.ts, web/src/app/kit/scoreboard/page.tsx; | Why: scope or criteria fixed before review
 - 1797023256 | CS-025 | ruta kit/scoreboard aprobada y enmendada por el humano | Why: Playwright necesita ruta host
+- 1797023563 | CS-027 | latencia va en payload junto al chunk (evento chunk) | Why: court_scene_chunk es additionalProperties:false
