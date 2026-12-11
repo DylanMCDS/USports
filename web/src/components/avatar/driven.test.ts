@@ -1,0 +1,244 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import * as THREE from "three";
+import { CourtSceneSchema, COURT_POSE_KEYS, type CourtPose, type CourtScene } from "@/lib/contracts/court_scene";
+import type { AvatarSpec } from "@/lib/contracts";
+import { sampleScene } from "./driven";
+import { buildCharacter } from "./buildCharacter";
+import { poseTarget, JOINT_KEYS, hipHeight } from "./poses";
+
+const fixturesDir = path.resolve(__dirname, "../../../../worker/tests/fixtures");
+const loadJson = (...p: string[]) => JSON.parse(fs.readFileSync(path.join(fixturesDir, ...p), "utf8"));
+const spec: AvatarSpec = loadJson("avatar_spec.json");
+
+const richPose = (over: Partial<CourtPose> = {}): CourtPose => ({
+  yaw: 0, spineFwd: 0.2, spineTwist: 0.1, headFwd: 0, headYaw: 0, headTilt: 0,
+  shLFwd: -0.7, shLAbd: 0.12, elL: 0.9, shRFwd: 1.0, shRAbd: 0.12, elR: 1.1,
+  hipLFwd: 0.55, hipLAbd: 0.05, kneeL: 0.7, hipRFwd: -0.55, hipRAbd: 0.05, kneeR: 0,
+  rootY: 0.02, ...over,
+});
+/** pose "pobre": el extractor no vio las piernas (todo en reposo) */
+const flatPose = (): CourtPose => ({
+  yaw: 0, spineFwd: 0, spineTwist: 0, headFwd: 0, headYaw: 0, headTilt: 0,
+  shLFwd: 0, shLAbd: 0.12, elL: 0, shRFwd: 0, shRAbd: 0.12, elR: 0,
+  hipLFwd: 0, hipLAbd: 0.05, kneeL: 0, hipRFwd: 0, hipRAbd: 0.05, kneeR: 0, rootY: 0,
+});
+
+function makeScene(frames: CourtScene["frames"]): CourtScene {
+  return {
+    court_id: "c", session_id: null, mode: "replay", fps: 10, duration_s: 1, half_court: false,
+    estimated: true, method_notes: "test",
+    players: [{ track_id: 1, player_code: null, display_name: null, is_registered: false, avatar_spec: spec, color_confidence: 1 }],
+    frames, totals: [],
+  };
+}
+const fr = (t: number, p: Partial<CourtScene["frames"][0]["players"][0]> & { pose: CourtPose }, holder: number | null = null) => ({
+  t,
+  players: [{ track_id: 1, x: 5, y: 5, heading_rad: 0, speed_kmh: 0, airborne_m: 0, ...p }],
+  ball: { x: 5, y: 5, z: 0.5, holder_track_id: holder },
+});
+
+describe("driven_interpolates_joints_between_frames", () => {
+  it("interpola lineal la posición y los joints a mitad de frame", () => {
+    const scene = makeScene([
+      fr(0, { x: 4, y: 6, pose: richPose({ spineFwd: 0.1, kneeL: 0.2 }) }),
+      fr(0.1, { x: 6, y: 8, pose: richPose({ spineFwd: 0.3, kneeL: 0.6 }) }),
+    ]);
+    const s = sampleScene(scene, 1, 0.05);
+    expect(s).not.toBeNull();
+    expect(s!.x).toBeCloseTo(5, 6);
+    expect(s!.y).toBeCloseTo(7, 6);
+    expect(s!.joints.spineFwd).toBeCloseTo(0.2, 6);
+    expect(s!.joints.kneeL).toBeCloseTo(0.4, 6);
+  });
+
+  it("hace slerp por el camino corto en heading y joints (cruce de ±π)", () => {
+    const scene = makeScene([
+      fr(0, { heading_rad: 3.0, pose: richPose({ spineTwist: 3.0 }) }),
+      fr(0.1, { heading_rad: -3.0, pose: richPose({ spineTwist: -3.0 }) }),
+    ]);
+    const s = sampleScene(scene, 1, 0.05)!;
+    expect(s).not.toBeNull();
+    // punto medio por el camino corto: ±π, no 0
+    expect(Math.abs(Math.cos(s.heading) + 1)).toBeLessThan(1e-6);
+    expect(Math.abs(Math.cos(s.joints.spineTwist) + 1)).toBeLessThan(1e-6);
+  });
+
+  it("devuelve null si el track no está, y sujeta t fuera de rango", () => {
+    const scene = makeScene([fr(0, { x: 1, pose: richPose() }), fr(0.1, { x: 2, pose: richPose() })]);
+    expect(sampleScene(scene, 99, 0.05)).toBeNull();
+    const s = sampleScene(scene, 1, 5);
+    expect(s).not.toBeNull();
+    expect(s!.x).toBeCloseTo(2, 6);
+  });
+
+  it("rootY de la escena es un desplazamiento en metros sobre la altura de cadera", () => {
+    const p = richPose({ rootY: 0.05 });
+    const s = sampleScene(makeScene([fr(0, { pose: p }), fr(0.1, { pose: p })]), 1, 0)!;
+    expect(s).not.toBeNull();
+    const hips = (hipHeight(p.hipLFwd, p.kneeL) + hipHeight(p.hipRFwd, p.kneeR)) / 2;
+    expect(s.joints.rootY).toBeCloseTo(hips + 0.05, 5);
+    expect(s.joints.hop).toBe(0);
+    expect(s.joints.breath).toBe(0);
+  });
+
+  it("lee el fixture court_scene_small.json y entrega joints completos y finitos", () => {
+    const scene = CourtSceneSchema.parse(loadJson("court_scene_small.json"));
+    const id = scene.players[0].track_id;
+    const s = sampleScene(scene, id, 0.55)!;
+    expect(s).not.toBeNull();
+    for (const k of JOINT_KEYS) expect(Number.isFinite(s.joints[k])).toBe(true);
+    for (const k of COURT_POSE_KEYS) expect(k in s.joints).toBe(true);
+  });
+});
+
+describe("low_confidence_pose_blends_to_gait_by_speed", () => {
+  const sample = (speed: number, t = 0.3, pose = flatPose()) => {
+    const s = sampleScene(makeScene([fr(0, { speed_kmh: speed, pose }), fr(1, { speed_kmh: speed, pose })]), 1, t);
+    expect(s).not.toBeNull();
+    return s!;
+  };
+  const legSwing = (s: ReturnType<typeof sample>) => Math.abs(s.joints.hipLFwd - s.joints.hipRFwd);
+  const peak = (speed: number, pose = flatPose()) => {
+    let m = 0;
+    for (let t = 0; t < 1; t += 0.05) m = Math.max(m, legSwing(sample(speed, t, pose)));
+    return m;
+  };
+
+  it("una pose plana corriendo se mezcla con la marcha; parado no", () => {
+    expect(sample(0).gaitWeight).toBeCloseTo(0, 6);
+    expect(sample(0).poseConfidence).toBeLessThan(0.2);
+    expect(sample(14).gaitWeight).toBeGreaterThan(0.9);
+    expect(peak(0)).toBeLessThan(0.05);
+    expect(peak(14)).toBeGreaterThan(0.5);
+  });
+
+  it("la amplitud de la marcha crece con la velocidad: caminar < trotar < correr", () => {
+    const walk = peak(4);
+    const jog = peak(9);
+    const run = peak(18);
+    expect(walk).toBeGreaterThan(0.1);
+    expect(walk).toBeLessThan(jog);
+    expect(jog).toBeLessThan(run);
+  });
+
+  it("una pose rica no se reemplaza por la marcha", () => {
+    const s = sample(14, 0.3, richPose());
+    expect(s.poseConfidence).toBeGreaterThan(0.9);
+    expect(s.gaitWeight).toBeLessThan(0.05);
+    expect(s.joints.hipLFwd).toBeCloseTo(0.55, 2);
+  });
+
+  it("la marcha es continua entre frames (sin saltos)", () => {
+    let prev = sample(10, 0).joints.hipLFwd;
+    for (let t = 0.02; t < 1; t += 0.02) {
+      const cur = sample(10, t).joints.hipLFwd;
+      expect(Math.abs(cur - prev)).toBeLessThan(0.2);
+      prev = cur;
+    }
+  });
+});
+
+describe("holder_overlays_dribble", () => {
+  const scene = (holder: number | null) =>
+    makeScene([fr(0, { pose: richPose() }, holder), fr(1, { pose: richPose() }, holder)]);
+
+  it("el poseedor lleva balón de dribble y el brazo derecho sigue la pose de dribble", () => {
+    const s = sampleScene(scene(1), 1, 0.37)!;
+    expect(s).not.toBeNull();
+    expect(s.holder).toBe(true);
+    expect(s.ball).not.toBeNull();
+    const d = poseTarget("dribble", 0.37);
+    expect(s.ball!.y).toBeCloseTo(d.ball!.y, 6);
+    // el brazo absoluto (hombro + columna) coincide con el del dribble
+    expect(s.joints.shRFwd + s.joints.spineFwd).toBeCloseTo(d.joints.shRFwd + d.joints.spineFwd, 6);
+    expect(s.joints.elR).toBeCloseTo(d.joints.elR, 6);
+    // las piernas siguen siendo las de la escena
+    expect(s.joints.hipLFwd).toBeCloseTo(0.55, 6);
+  });
+
+  it("quien no tiene el balón no lo muestra", () => {
+    const s = sampleScene(scene(null), 1, 0.37)!;
+    expect(s).not.toBeNull();
+    expect(s.holder).toBe(false);
+    expect(s.ball).toBeNull();
+    expect(s.joints.elR).toBeCloseTo(1.1, 6);
+  });
+});
+
+describe("existing_poses_unchanged", () => {
+  const GOLD: Record<string, (number | null)[]> = {
+    "idle@0": [0.9627710862978891, 0.05, -0.04, 0.16, 0.05, null],
+    "idle@0.37": [0.9627710862978891, 0.05758053207503901, -0.05263422012506502, 0.16, 0.05, null],
+    "idle@1.9": [0.9627710862978891, 0.04566510000575417, -0.03277516667625694, 0.16, 0.05, null],
+    "dribble@0": [0.8782043604130956, 0.3, -0.45834995058015554, 0.9, 0.5, 0.12],
+    "dribble@0.37": [0.8864853085508809, 0.2944250631650951, -0.6614091487265498, 0.9, 0.5, 0.8491276400367309],
+    "dribble@1.9": [0.8662179523428994, 0.2896488148277683, -0.4293773588143247, 0.9, 0.5, 0.4352984389348033],
+    "celebrate@0": [0.8773934500703556, -0.06999999999999999, 2.75, 0.9, 0.45, null],
+    "celebrate@0.37": [1.0814838413270653, -0.11594988857967106, 2.8804375634336683, 0.16480178272526286, 0.08240089136263143, null],
+    "celebrate@1.9": [1.035877414618457, -0.10306559326618256, 2.5714193537633943, 0.37095050774107907, 0.18547525387053954, null],
+  };
+  it("idle, dribble y celebrate dan exactamente los mismos números que en CS-005", () => {
+    for (const [key, want] of Object.entries(GOLD)) {
+      const [p, t] = key.split("@");
+      const r = poseTarget(p as "idle" | "dribble" | "celebrate", Number(t));
+      const got = [r.joints.rootY, r.joints.spineFwd, r.joints.shRFwd, r.joints.kneeL, r.joints.hipRFwd, r.ball ? r.ball.y : null];
+      want.forEach((w, i) => (w === null ? expect(got[i]).toBeNull() : expect(got[i]).toBeCloseTo(w, 12)));
+    }
+  });
+});
+
+describe("shared_materials_and_driven_mode", () => {
+  const countMats = (roots: THREE.Object3D[], groups: string[]) => {
+    const set = new Set<THREE.Material>();
+    for (const r of roots)
+      r.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+        if (m && groups.includes(m.userData?.group)) set.add(m);
+      });
+    return set.size;
+  };
+  const GROUPS = ["skin", "top", "bottom"];
+
+  it("construir N personajes no crea más de 1 + N materiales de piel/ropa", () => {
+    const N = 10;
+    const one = buildCharacter(spec);
+    const perChar = countMats([one.root], GROUPS);
+    const chars = Array.from({ length: N }, () => buildCharacter(spec));
+    const total = countMats(chars.map((c) => c.root), GROUPS);
+    expect(total).toBeLessThanOrEqual(1 + N);
+    expect(total).toBe(perChar);
+    chars.forEach((c) => c.dispose());
+    one.dispose();
+  });
+
+  it("comparte también las geometrías entre personajes del mismo spec", () => {
+    const a = buildCharacter(spec);
+    const b = buildCharacter(spec);
+    const geos = (c: ReturnType<typeof buildCharacter>) => {
+      const s = new Set<THREE.BufferGeometry>();
+      c.root.traverse((o) => (o as THREE.Mesh).geometry && s.add((o as THREE.Mesh).geometry));
+      return s;
+    };
+    const ga = geos(a);
+    expect([...geos(b)].every((g) => ga.has(g))).toBe(true);
+    a.dispose();
+    b.dispose();
+  });
+
+  it("modo driven: setJoints mezcla hacia los joints dados sin tirones", () => {
+    const c = buildCharacter(spec);
+    expect(typeof c.setJoints).toBe("function");
+    const j = { ...poseTarget("idle", 0).joints, kneeL: 1.0, hipLFwd: 0.8 };
+    c.setJoints(j, null);
+    c.update(0.016);
+    const knee = c.root.getObjectByName("kneeL")!;
+    const first = knee.rotation.x;
+    expect(first).toBeGreaterThan(0.16);
+    expect(first).toBeLessThan(1.0);
+    for (let i = 0; i < 120; i++) c.update(0.016);
+    expect(knee.rotation.x).toBeCloseTo(1.0, 2);
+    c.dispose();
+  });
+});

@@ -177,3 +177,67 @@ export function blendJoints(cur: Joints, target: Joints, dt: number, rate = 9) {
   const k = 1 - Math.exp(-rate * dt);
   for (const key of JOINT_KEYS) cur[key] += (target[key] - cur[key]) * k;
 }
+
+// ---------------------------------------------------------------------------
+// Marcha procedural (CS-023). Solo se usa en modo driven cuando la pose de la
+// escena es pobre; no cambia idle|dribble|celebrate.
+// ---------------------------------------------------------------------------
+
+/**
+ * Umbrales de velocidad (km/h) de la marcha. Entre `walkMax` y `jogMax` se trota y por encima se corre;
+ * las transiciones se mezclan en una banda de `GAIT.blend` km/h centrada en cada umbral.
+ */
+export const GAIT = { standMax: 1, walkMax: 6.5, jogMax: 13, blend: 2 };
+
+interface GaitSpec {
+  /** ciclos completos (paso izq + der) por segundo */
+  freq: number;
+  hip: number;
+  kneeBase: number;
+  kneeAmp: number;
+  arm: number;
+  elbow: number;
+  lean: number;
+  bob: number;
+}
+const GAITS: Record<"walk" | "jog" | "run", GaitSpec> = {
+  walk: { freq: 0.9, hip: 0.35, kneeBase: 0.05, kneeAmp: 0.55, arm: 0.3, elbow: 0.3, lean: 0.04, bob: 0.012 },
+  jog: { freq: 1.4, hip: 0.6, kneeBase: 0.25, kneeAmp: 0.95, arm: 0.55, elbow: 0.95, lean: 0.14, bob: 0.025 },
+  run: { freq: 1.8, hip: 0.85, kneeBase: 0.35, kneeAmp: 1.3, arm: 0.85, elbow: 1.25, lean: 0.28, bob: 0.04 },
+};
+
+function gaitJoints(g: GaitSpec, t: number): Joints {
+  const j = base();
+  const ph = t * g.freq * TAU;
+  const s = Math.sin(ph);
+  const c = Math.cos(ph);
+  j.hipLFwd = g.hip * s;
+  j.hipRFwd = -g.hip * s;
+  j.kneeL = g.kneeBase + g.kneeAmp * Math.max(0, c);
+  j.kneeR = g.kneeBase + g.kneeAmp * Math.max(0, -c);
+  j.shLFwd = -g.arm * s;
+  j.shRFwd = g.arm * s;
+  j.elL = 0.2 + g.elbow * (0.7 + 0.3 * s);
+  j.elR = 0.2 + g.elbow * (0.7 - 0.3 * s);
+  j.spineFwd = g.lean;
+  j.spineTwist = 0.12 * g.arm * s;
+  j.headFwd = -g.lean * 0.5;
+  j.hop = g.bob * Math.cos(2 * ph);
+  return finish(j);
+}
+
+/** Pose de marcha (caminar, trotar o correr) para una velocidad en km/h; pura en (speed, t). */
+export function gaitTarget(speedKmh: number, t: number): Joints {
+  const w = (edge: number) => smooth(edge - GAIT.blend / 2, edge + GAIT.blend / 2, speedKmh);
+  const toJog = w(GAIT.walkMax);
+  const toRun = w(GAIT.jogMax);
+  const walk = gaitJoints(GAITS.walk, t);
+  const jog = gaitJoints(GAITS.jog, t);
+  const run = gaitJoints(GAITS.run, t);
+  const out = base();
+  for (const k of JOINT_KEYS) {
+    const a = walk[k] + (jog[k] - walk[k]) * toJog;
+    out[k] = a + (run[k] - a) * toRun;
+  }
+  return out;
+}
