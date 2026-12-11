@@ -78,6 +78,6 @@ test("loading_and_lost_states", async ({ page }) => {
   await tv(page, "state=loading");
   await expect(page.getByTestId("scoreboard")).toContainText("Cargando la cancha");
   await tv(page, "state=lost&t=8.5");
-  await expect(page.getByRole("alert")).toContainText("Conexión perdida");
+  await expect(page.getByTestId("scoreboard").getByRole("alert")).toContainText("Conexión perdida");
   await expect(page.getByTestId("hero-speed")).toHaveText("27.4");
 });
