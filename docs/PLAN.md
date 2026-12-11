@@ -10,6 +10,16 @@ Strava con un highlight protagonizado por su avatar. Stack: `web/` Next.js 15 (A
 Storage, Realtime), Claude API `claude-opus-5-5` (visión + structured outputs, fallbacks `"default"`).
 Prioridad absoluta: experiencia de usuario y efecto wow (`web/DESIGN.md`). Textos de la UI en español.
 
+**Cancha virtual en la TV (CS-020 a CS-027).** Junto a la cancha hay una TV con una réplica 3D de la cancha. Cada
+jugador real aparece como un avatar que se mueve como él: misma posición en la cancha, misma dirección y una pose
+aproximada a partir de sus keypoints. El balón también aparece. Encima, un marcador tipo transmisión muestra datos en
+vivo: la velocidad de cada jugador, quién va más rápido, la distancia recorrida y quién tiene el balón. Los jugadores que
+hicieron check-in con el QR salen con su avatar y su player code. Los demás aparecen como «invitados», con un avatar
+generado a partir de los colores de su ropa. Hay dos modos. La **repetición** reproduce la última sesión procesada en
+bucle, funciona desde el primer día y sirve para la demo. El modo **casi en vivo** usa una cámara fija de la cancha y un
+worker local con latencia menor a 5 s; corre en la Mac o en una PC junto a la cancha, porque Vercel no sostiene
+procesos de streaming. Todo dato de la TV es una estimación por visión, y la pantalla lo dice.
+
 Reglas comunes a todas las tareas:
 - Claude: SDK oficial (`@anthropic-ai/sdk` en web, `anthropic` en worker), modelo `claude-opus-5-5`, sin `temperature`,
   sin `budget_tokens`, sin prefill; `output_config.format` con JSON Schema para salidas estructuradas; beta
@@ -28,7 +38,11 @@ Reglas comunes a todas las tareas:
 | 2 | CS-002 · CS-003 | contratos y UI kit |
 | 3 | CS-004 · CS-005 · CS-007 · CS-009 · CS-011 · CS-012 · CS-014 · CS-015 · CS-018 | núcleo + web en Vercel |
 | 4 | CS-006 · CS-008 · CS-010 · CS-013 · CS-019 | flujos completos + worker en Vercel |
-| 5 | CS-016 | demo real |
+| 4.1 | CS-020 | contrato de la escena de cancha (TV) |
+| 4.2 | CS-021 · CS-022 · CS-023 · CS-025 | escena en el worker, avatares invitados, avatar guiado por pose, marcador |
+| 4.3 | CS-024 · CS-027 | cancha virtual 3D + worker casi en vivo |
+| 4.4 | CS-026 | pantalla TV junto a la cancha |
+| 5 | CS-016 | demo real (incluye la TV en modo repetición) |
 | 6 | CS-017 | video |
 
 Cada ticket: tests primero (fallan por aserción) → implementación → `Verify` en verde → commit en su rama → revisión → merge a `main` por el orquestador. Nadie edita archivos fuera de sus `Paths`; los lockfiles solo los toca CS-001 (si un ticket necesita otra dependencia, lo dice en su reporte y el orquestador la agrega).
@@ -317,10 +331,10 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Priority:** P0
 - **Estimate:** 60 min
 - **Rubric / Spec:** C1, C2, C3, C4, C5
-- **Depends on:** CS-006, CS-008, CS-010, CS-011, CS-012, CS-013, CS-014, CS-015, CS-018, CS-019
+- **Depends on:** CS-006, CS-008, CS-010, CS-011, CS-012, CS-013, CS-014, CS-015, CS-018, CS-019, CS-026
 - **Paths:** web/tests/e2e.spec.ts, worker/tests/test_e2e.py, scripts/, web/public/demo/, docs/RUNBOOK.md
 - **Acceptance:**
-  - En producción (web en Vercel + worker desplegado), con Supabase y la API de Claude reales: foto de ejemplo + video de ejemplo → `/demo` → sesión `ready` con métricas no nulas, reel reproducible, tarjeta compartible.
+  - En producción (web en Vercel + worker desplegado), con Supabase y la API de Claude reales: foto de ejemplo + video de ejemplo → `/demo` → sesión `ready` con métricas no nulas, reel reproducible, tarjeta compartible, y `/court/demo-court/tv` reproduce esa sesión en la cancha virtual con todos los jugadores y el marcador.
   - `scripts/demo-check.sh` verifica variables, migración aplicada, buckets, worker vivo y el modelo YOLO descargado.
   - `docs/RUNBOOK.md`: cómo levantar todo y correr la demo en 3 comandos.
 - **Tests:** demo_end_to_end_reaches_ready_summary, pipeline_on_sample_video_finds_target
@@ -337,7 +351,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Paths:** docs/demo/, scripts/record-demo/
 - **Test-First:** no (es un video grabado del producto)
 - **Acceptance:**
-  - Playwright graba el recorrido real sobre la URL de producción de Vercel (QR → check-in → avatar → demo con video → proceso en vivo → resumen → compartir) a 1080p; ffmpeg lo edita con títulos en español, transiciones y el reel al final. 60-120 s, `docs/demo/usports-demo.mp4`.
+  - Playwright graba el recorrido real sobre la URL de producción de Vercel (QR → check-in → avatar → demo con video → proceso en vivo → cancha virtual en la TV → resumen → compartir) a 1080p; ffmpeg lo edita con títulos en español, transiciones y el reel al final. 60-120 s, `docs/demo/usports-demo.mp4`.
 - **Verify:** `bash -c "ffprobe -v error -show_entries format=duration -of csv=p=0 docs/demo/usports-demo.mp4"`
 - **Next step:** `scripts/record-demo/record.spec.ts`
 
@@ -378,3 +392,168 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Tests:** protected_routes_require_worker_token, health_is_public, budget_raises_stride_when_time_is_short, resumes_processing_from_saved_progress
 - **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_deploy.py"`
 - **Next step:** `worker/Dockerfile.vercel`
+
+## CS-020 · Contrato `court_scene`: la cancha virtual cuadro a cuadro
+
+- **Type:** contract
+- **Priority:** P0
+- **Estimate:** 45 min
+- **Rubric / Spec:** C2, C3
+- **Depends on:** CS-002
+- **Paths:** contracts/court_scene.schema.json, web/src/lib/contracts/court_scene.ts, web/src/lib/contracts/index.ts, worker/usports/contracts.py, worker/tests/fixtures/court_scene_small.json, worker/tests/test_contracts.py, web/src/lib/contracts.test.ts
+- **Acceptance:**
+  - Excepción explícita a la regla de contratos: este ticket solo **agrega** `court_scene` y no toca los esquemas existentes.
+  - Ejes unificados (cierra el nit de CS-009): `x` a lo largo de la cancha 0-28 m y `y` a lo ancho 0-15 m, con el origen en la esquina de la línea de fondo local. Queda escrito en el esquema y en `method_notes`. `half_court: bool`, para cuando la cámara solo ve media cancha.
+  - Raíz: `court_id`, `session_id | null`, `mode` (`replay|live`), `fps` (10), `duration_s`, `estimated: true`, `method_notes`.
+  - `players[]`: `track_id`, `player_code | null`, `display_name | null`, `is_registered`, `avatar_spec` (el mismo esquema de CS-002, por `$ref`) y `color_confidence` 0-1.
+  - `frames[]`: `t`, `players[]` {`track_id`, `x`, `y`, `heading_rad`, `speed_kmh`, `airborne_m`, `pose`} y `ball` {`x`, `y`, `z`, `holder_track_id | null`} o `null`.
+  - `pose`: ángulos en radianes con las mismas claves que `Joints` de `web/src/components/avatar/poses.ts`, menos `breath` y `hop`. Así el avatar de CS-005 se puede manejar sin traducir.
+  - `totals[]` por track: `distance_m`, `top_speed_kmh`, `avg_speed_kmh`, `sprints`, `touches`.
+  - Live por tramos: un `court_scene_chunk` con `seq`, `t0` y `frames[]` (sin `players[]`, salvo cuando entra un jugador nuevo) para publicar por Realtime.
+  - Fixture `court_scene_small.json`: 4 jugadores (1 registrado y 3 invitados), 10 s y un pase del balón entre dos de ellos. Zod y pydantic la validan.
+- **Tests:** court_scene_fixture_validates_against_schema, pose_keys_match_avatar_joints, zod_and_pydantic_parse_court_scene, chunk_schema_rejects_frames_without_seq
+- **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_contracts.py && cd ../web && npx vitest run src/lib/contracts.test.ts"`
+- **Next step:** `contracts/court_scene.schema.json` con `$ref` a `avatar_spec`
+
+## CS-021 · Worker: escena de cancha con todos los jugadores, pose 3D aproximada y balón
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C2, C3
+- **Depends on:** CS-020, CS-007, CS-009
+- **Paths:** worker/usports/scene.py, worker/usports/pose_lift.py, worker/usports/ball3d.py, worker/tests/test_scene.py
+- **Acceptance:**
+  - `build_scene(tracks, calibration, identities) -> CourtScene`. A diferencia de las métricas, que solo miden al target, aquí entran **todos** los tracks confirmados (≥ 2 s en cancha). La posición se proyecta con `court.py` (CS-009), se suaviza y descarta los saltos imposibles. `heading_rad` sale de la velocidad, o del torso si el jugador está quieto. Se remuestrea a 10 fps.
+  - `pose_lift.py`: de COCO-17 en 2D a los ángulos de `Joints`. Usa longitudes de hueso fijas (las de `DIM`/`ARM`) y estima la profundidad por el escorzo de cada hueso. Los ángulos se acotan a rangos anatómicos y se suavizan, y un keypoint con baja confianza conserva el ángulo anterior. `airborne_m` sale de la subida de la cadera, con el mismo criterio de saltos que CS-009.
+  - `ball3d.py`: posición del balón en la cancha. La altura `z` se estima con un ajuste parabólico entre detecciones y con el tamaño aparente. El poseedor es el jugador cuya mano está a menos de 0.6 m durante 0.3 s o más. Si no hay detecciones durante más de 1 s, el balón es `null`.
+  - `totals` con el mismo motor de CS-009 aplicado a cada track. La velocidad lleva la histéresis de las correcciones de CS-009, para que un jugador quieto marque 0 km/h.
+  - Expone `stage(ctx)` para que el orquestador lo registre en el pipeline de CS-011 después de `metrics`. Sube `scene.json` al bucket `worker` y su ruta queda en `sessions`.
+  - Tests con trayectorias sintéticas: 2 jugadores en líneas rectas con velocidad conocida (±5 %), un brazo levantado a 90° ±15° y un pase parabólico.
+- **Tests:** projects_all_tracks_to_court_meters, speeds_per_player_match_synthetic_paths, lifts_raised_arm_to_shoulder_angle, ball_holder_switches_on_pass, still_player_reports_zero_speed
+- **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_scene.py"`
+- **Next step:** `pose_lift.lift(keypoints) -> Joints`
+
+## CS-022 · Avatares para todos: registrados por QR e invitados por color de ropa
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 45 min
+- **Rubric / Spec:** C1, C2
+- **Depends on:** CS-020, CS-008
+- **Paths:** worker/usports/guest_avatar.py, worker/usports/roster.py, worker/tests/test_roster.py
+- **Acceptance:**
+  - `roster.build(tracks, checked_in_players, frames) -> players[]`. Todo jugador con sesión activa en esa cancha y `checked_in` se empareja con su track usando `identify.py` (CS-008). Así sale con su `avatar_spec`, su `player_code` y su nombre.
+  - El resto son invitados. `guest_avatar.py` muestrea N recortes por track y saca los colores dominantes de la playera, el short y los tenis con `appearance.py`. Con eso arma un `avatar_spec` válido: el pelo es `short` en un color neutro, la complexión es `athletic` y no hay número. La firma es «Invitado», y `color_confidence` sale de la consistencia entre recortes. Es determinista y no llama a Claude.
+  - Nunca se infieren rasgos sensibles ni identidad. A un invitado se le ve como «Jugador 3», nunca con un ID crudo.
+  - Si dos invitados tienen colores casi iguales (ΔE < 8), uno cambia de tono un poco para que en la TV se distingan.
+- **Tests:** registered_player_gets_their_avatar_spec, guest_spec_uses_dominant_shirt_color, guest_spec_validates_against_schema, similar_guests_get_distinguishable_colors
+- **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_roster.py"`
+- **Next step:** `guest_avatar.spec_from_crops(crops)`
+
+## CS-023 · Avatar guiado por datos: pose externa en lugar de animación fija
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 45 min
+- **Rubric / Spec:** C1, C4
+- **Depends on:** CS-005, CS-020
+- **Paths:** web/src/components/avatar/poses.ts, web/src/components/avatar/buildCharacter.ts, web/src/components/avatar/driven.ts, web/src/components/avatar/driven.test.ts, web/src/components/avatar/index.ts
+- **Acceptance:**
+  - Recipe: detail · Hero: sin pantalla propia (la usa CS-024)
+  - El personaje acepta un modo `driven`: `setJoints(joints, ball?)` cada frame y mezcla con `blendJoints` para que no haya tirones. Las poses `idle|dribble|celebrate` siguen igual; las capturas de CS-005 no cambian.
+  - `driven.ts`: `sampleScene(scene, trackId, t)` interpola entre frames de 10 fps (lineal en posición y slerp de ángulo en heading y joints). Cuando la pose de la escena es pobre (jugador lejos), mezcla con una marcha procedural según `speed_kmh`: caminar, trotar o correr. Si el jugador es el poseedor, superpone el dribble de `poses.ts`.
+  - Rendimiento: construir 10 personajes comparte geometrías y materiales por spec. Los tests miden que no se creen más de 1 + N materiales de piel/ropa.
+  - Tests unitarios puros, sin WebGL.
+- **Tests:** driven_interpolates_joints_between_frames, low_confidence_pose_blends_to_gait_by_speed, holder_overlays_dribble, existing_poses_unchanged
+- **Verify:** `bash -c "cd web && npx vitest run src/components/avatar/driven.test.ts src/components/avatar/avatar.test.ts"`
+- **Next step:** `driven.sampleScene(scene, trackId, t)`
+
+## CS-024 · `<VirtualCourt3D>`: la cancha virtual en R3F
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C1, C2, C4
+- **Depends on:** CS-023, CS-003
+- **Uses contract:** CS-020
+- **Paths:** web/src/components/court3d/, web/src/app/court-lab/, web/tests/court3d.spec.ts
+- **Acceptance:**
+  - Recipe: detail · Hero: la cancha 3D de noche con los avatares jugando
+  - Cancha FIBA 28 × 15 m (o media cancha según `half_court`) en estilo Night Court: asfalto oscuro, líneas que brillan con `--glow`, aros con tablero y un spotlight suave por jugador. Solo colores de los tokens.
+  - Un `Avatar3D` guiado (CS-023) por jugador, en su posición, con su heading y su pose. El balón se ve con su altura y una sombra en el piso.
+  - Sobre cada cabeza, una etiqueta billboard con el player code o «Jugador N» y la velocidad en km/h (display face, tabular). El más rápido del momento lleva un anillo `--accent` bajo los pies, y es el único elemento en ese color dentro de la escena.
+  - Cámara de transmisión: vista lateral elevada que sigue el centro de masa del juego. Puede alternar con vistas de detalle del poseedor cada 8-12 s (crossfade, sin cortes bruscos). Con reduced motion, la cámara queda fija.
+  - Props: `scene`, `t` (controlado por quien lo usa) o `playing`, `cameraMode`. Reutilizable en la TV y en el resumen.
+  - 60 fps con 10 avatares en una GPU integrada a 1080p (medido en `/court-lab` con un contador). Sin warnings en consola.
+  - `/court-lab` carga la fixture de CS-020 con controles de tiempo y cámara. Capturas a 1920×1080 en `docs/shots/CS-024/`.
+- **Tests:** court_lab_renders_all_players_from_fixture, fastest_player_gets_accent_ring, labels_never_show_raw_track_ids, reduced_motion_locks_camera
+- **Verify:** `bash -c "cd web && npx playwright test tests/court3d.spec.ts"`
+- **Next step:** `web/src/components/court3d/CourtMesh.tsx` (líneas FIBA en metros)
+
+## CS-025 · Marcador de datos tipo transmisión: velocidad, el más rápido y ranking
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 45 min
+- **Rubric / Spec:** C3, C4
+- **Depends on:** CS-020, CS-003
+- **Paths:** web/src/components/scoreboard/, web/tests/scoreboard.spec.ts
+- **Acceptance:**
+  - Recipe: map + panel · Hero: el «más rápido ahora» con su velocidad en grande
+  - `leaderboard.ts` (puro, testeado):
+    - `fastestNow(scene, t)` usa la velocidad suavizada en 1 s, con histéresis para no parpadear: el líder solo cambia si lo superan por más de 1 km/h durante 0.5 s o más.
+    - `rankAt(scene, t, metric)` ordena por velocidad máxima, distancia o sprints.
+    - `eventsAt(scene, t)` detecta sprints de 18 km/h o más, nuevo récord de velocidad de la sesión, saltos y robos (cambio de poseedor entre jugadores lejanos).
+  - `<Scoreboard>` estilo bug de transmisión (TNT/ESPN), sin card dentro de card:
+    - Arriba: «Más rápido ahora», con el mini avatar PNG, el nombre o code y los km/h contando.
+    - Lista de 3 a 5 filas con velocidad actual, vel. máx. y distancia, y el poseedor marcado con el icono del balón.
+    - Cintillo inferior con el último evento («¡Sprint de US-7F3K a 27.4 km/h!»), que dura 4 s.
+  - Legible a 3 m de una TV de 50": números de 67-96 px y 2 o 3 datos por fila como máximo. Lleva «estimado por visión» discreto. 1 decimal como máximo.
+  - Estados: sin jugadores (muestra el QR para entrar), escena cargando y conexión perdida.
+- **Tests:** fastest_now_has_hysteresis, rank_by_top_speed_matches_totals, sprint_event_emitted_once, scoreboard_renders_fixture_at_1080p, empty_state_shows_qr_prompt
+- **Verify:** `bash -c "cd web && npx vitest run src/components/scoreboard && npx playwright test tests/scoreboard.spec.ts"`
+- **Next step:** `web/src/components/scoreboard/leaderboard.ts`
+
+## CS-026 · Pantalla TV junto a la cancha: `/court/[courtId]/tv`
+
+- **Type:** feature
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C1, C2, C3, C4
+- **Depends on:** CS-024, CS-025, CS-021, CS-022
+- **Uses contract:** CS-011, CS-027
+- **Paths:** web/src/app/court/[courtId]/tv/, web/src/app/api/court/[courtId]/scene/, web/src/components/tv/, web/tests/tv.spec.ts
+- **Acceptance:**
+  - Recipe: poster · Hero: la cancha virtual a pantalla completa con el marcador encima
+  - Kiosco a 1920×1080: botón de pantalla completa (un solo toque al montarla), Wake Lock para que no se apague, cursor oculto y sin scroll.
+  - Composición: `<VirtualCourt3D>` ocupa el ~70 %, `<Scoreboard>` va en el panel lateral de 400 px y abajo hay un QR chico con «Escanea y entra a la cancha».
+  - Modos, con una máquina de estados testeada:
+    - **En espera**: sin escena. Es la pantalla QR de CS-006 con la cancha vacía girando lento.
+    - **Repetición**: carga el `scene.json` de la última sesión `ready` de esa cancha con `GET /api/court/[courtId]/scene` (URL firmada y timeout) y la reproduce en bucle con «Repetición» visible.
+    - **En vivo**: se suscribe al canal Realtime `court:{courtId}` (chunks de CS-027) con un buffer de 2 s para que la animación sea fluida. Muestra un indicador «En vivo · ~3 s» honesto con la latencia medida.
+  - Sin datos del vivo durante 10 s: vuelve a repetición sin pantallazo negro, reintenta con backoff y avisa discretamente.
+  - Si alguien hace check-in con el QR, su avatar entra a la escena con un mini revelado de 1.5 s y su nombre, en lugar del de invitado.
+  - Playwright con Realtime y Storage mockeados recorre espera → repetición → en vivo → caída → repetición. Capturas a 1920×1080 en `docs/shots/CS-026/`.
+- **Tests:** tv_idle_shows_qr_when_no_scene, tv_replays_last_ready_session, tv_switches_to_live_on_chunks, tv_falls_back_to_replay_when_live_stalls, checked_in_player_replaces_guest_avatar
+- **Verify:** `bash -c "cd web && npx playwright test tests/tv.spec.ts"`
+- **Next step:** `web/src/components/tv/tvMachine.ts`
+
+## CS-027 · Worker casi en vivo: cámara de la cancha → escena por Realtime
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 60 min
+- **Rubric / Spec:** C2, C5
+- **Depends on:** CS-021, CS-022
+- **Paths:** worker/usports/live.py, worker/usports/live_source.py, worker/scripts/court_live.py, worker/tests/test_live.py, docs/LIVE.md
+- **Acceptance:**
+  - `court_live.py --court demo-court --source rtsp://…|0|video.mp4`. Lee la cámara fija (RTSP, webcam o un archivo en bucle para probar) y procesa ventanas de 1 s con tracking persistente (ByteTrack sin reiniciar entre ventanas). Para cada ventana arma un `court_scene_chunk` con CS-021 y CS-022 y lo publica en Supabase Realtime broadcast `court:{courtId}`. `seq` es monotónico.
+  - Objetivo de latencia: de la cámara a la TV en menos de 5 s en la Mac con MPS. Si el procesamiento se atrasa, sube el stride en lugar de acumular cola. La latencia se mide y va en el chunk.
+  - Roster en vivo: escucha los check-ins de esa cancha. Cuando aparece un jugador nuevo, lo identifica y publica un chunk con `players[]` actualizado.
+  - Corre en la Mac o en una PC junto a la cancha, **no** en Vercel. `docs/LIVE.md` explica la cámara recomendada (fija, alta y con toda la cancha en cuadro), la calibración de las 4 esquinas y el arranque en un comando.
+  - Privacidad: no se guarda video en modo vivo; solo se publican las posiciones y poses. Lo dice `docs/LIVE.md` y lo dice la TV.
+  - Tests con una fuente falsa (frames sintéticos), un tracker falso y un publicador en memoria.
+- **Tests:** publishes_monotonic_chunks_per_window, keeps_track_ids_across_windows, raises_stride_when_falling_behind, new_checkin_updates_roster, never_writes_video_to_disk
+- **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_live.py"`
+- **Next step:** `live_source.frames(source)` con reconexión

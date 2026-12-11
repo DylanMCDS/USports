@@ -59,6 +59,14 @@ Disabled: primary becomes `--line` fill with `--text-2` text; never the accent a
 | Share card (PNG) | poster | avatar + 3 numbers + heatmap, 1080×1920 |
 | QR screen `/court/[id]/qr` | poster | the QR in a spotlight, one line: "Escanea y entra a la cancha" |
 | Landing `/` | `landing-story` | the reveal itself, playing |
+| Court TV `/court/[id]/tv` | poster | the 3D virtual court at night with every player as their avatar; broadcast scoreboard in a 400 px side panel |
+
+## Court TV (CS-024 to CS-026)
+- Viewed from 3 m on a 50" TV at 1920×1080: numbers 67-96 px, no body text under 21 px, at most 2-3 data points per row.
+- The virtual court reuses Night Court: dark asphalt, court lines glow with `--glow`, one soft spotlight per player. The fastest player now gets the only `--accent` element in the 3D scene: a ring under their feet.
+- Labels over heads: player code or "Jugador N" + km/h, display face, tabular. Never a raw track id.
+- Mode is always visible and honest: "En vivo · ~3 s" or "Repetición". "Estimado por visión" stays on screen.
+- Broadcast camera moves slowly and crossfades between views; reduced motion locks it in place.
 
 ## Copy
 - Spanish, second person, short and energetic: "Te encontramos: playera roja #23", "Corriste 2.4 km". No jargon ("tracklet", "bbox") on screen.

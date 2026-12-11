@@ -32,6 +32,7 @@ Fecha: 2026-12-10. Repo: https://github.com/DylanMCDS/USports (rama `main`).
 
 **Ola 3 pendiente de lanzar** (dependen de CS-003): CS-014 y CS-015.
 **Ola 4:** CS-006, 008, 010, 013 y 019.
+**Olas 4.1 a 4.4, la cancha virtual en la TV:** CS-020, luego CS-021, 022, 023 y 025, luego CS-024 y 027, y al final CS-026.
 **Ola 5:** CS-016, e2e en la producción de Vercel.
 **Ola 6:** CS-017, video demo.
 
