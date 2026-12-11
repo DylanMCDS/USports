@@ -4,7 +4,7 @@
  */
 import type { CourtScene, SceneFrame } from "@/lib/contracts/court_scene";
 import { COURT_POSE_KEYS } from "@/lib/contracts/court_scene";
-import { gaitTarget, GAIT, hipHeight, poseTarget, type Joints, type JointKey } from "./poses";
+import { gaitTarget, hipHeight, poseTarget, type Joints, type JointKey } from "./poses";
 
 type FramePlayer = SceneFrame["players"][number];
 
@@ -15,7 +15,8 @@ export interface SampledPlayer {
   /** dirección de desplazamiento (rad, ±π) */
   heading: number;
   speedKmh: number;
-  airborneM: number;
+  /** SOLO informativo: `joints.rootY` ya incluye el salto; no lo sumes de nuevo a la posición vertical */
+  airborneInfoM: number;
   /** joints completos (breath y hop en 0; `rootY` ya es la altura absoluta de la cadera) */
   joints: Joints;
   /** balón de dribble en el espacio del personaje; null si no es el poseedor */
@@ -33,12 +34,15 @@ const smooth = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** Interpola ángulos por el camino corto (resultado en [-π, π]). */
+/**
+ * Interpola ángulos por el camino corto. NO envuelve el resultado (a + d*f, puede pasar ligeramente de ±π) para que
+ * `blendJoints` (lineal) no dé una vuelta de 2π cerca de ±π.
+ */
 export function lerpAngle(a: number, b: number, f: number) {
   const d = ((((b - a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
-  const r = a + d * f;
-  return ((((r + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+  return a + d * f;
 }
+const wrapAngle = (r: number) => ((((r + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
 
 /**
  * Criterio de "pose pobre". El contrato no trae confianza por keypoint, y un jugador lejano llega con las
@@ -54,9 +58,13 @@ export function poseConfidence(p: { hipLFwd: number; hipRFwd: number; kneeL: num
   return smooth(POOR_MIN, POOR_MAX, spread);
 }
 
-/** Peso de la marcha: 0 parado (<= standMax km/h), 1 desde 3 km/h, y solo si la pose es pobre. */
+/**
+ * Peso de la marcha: 0 hasta 2.5 km/h (el ruido del tracking de un jugador parado no genera marcha), 1 desde
+ * 4.5 km/h, y solo si la pose es pobre.
+ */
+export const GAIT_ON = { from: 2.5, to: 4.5 };
 export function gaitWeight(confidence: number, speedKmh: number) {
-  return (1 - confidence) * smooth(GAIT.standMax, GAIT.standMax + 2, speedKmh);
+  return (1 - confidence) * smooth(GAIT_ON.from, GAIT_ON.to, speedKmh);
 }
 
 function frameIndex(frames: SceneFrame[], t: number) {
@@ -103,15 +111,21 @@ export function sampleScene(scene: CourtScene, trackId: number, t: number): Samp
   if (frames.length === 0) return null;
   const tt = Math.max(frames[0].t, Math.min(frames[frames.length - 1].t, t));
   const i = frameIndex(frames, tt);
-  const a = frames[i];
-  const b = frames[Math.min(i + 1, frames.length - 1)];
-  const pa = a.players.find((p) => p.track_id === trackId);
-  const pb = b.players.find((p) => p.track_id === trackId);
-  if (!pa && !pb) return null;
-  const A = pa ?? pb!;
-  const B = pb ?? pa!;
+  const has = (fr: SceneFrame) => fr.players.find((p) => p.track_id === trackId);
+  // vecino anterior (<= tt) y siguiente (> tt) donde el track está presente: un hueco se interpola de lado a lado
+  let ia = i;
+  while (ia >= 0 && !has(frames[ia])) ia--;
+  let ib = i + 1;
+  while (ib < frames.length && !has(frames[ib])) ib++;
+  if (ia < 0 && ib >= frames.length) return null;
+  if (ia < 0) ia = ib;
+  if (ib >= frames.length) ib = ia;
+  const a = frames[ia];
+  const b = frames[ib];
+  const A = has(a)!;
+  const B = has(b)!;
   const span = b.t - a.t;
-  const f = pa && pb && span > 1e-9 ? Math.max(0, Math.min(1, (tt - a.t) / span)) : 0;
+  const f = ia !== ib && span > 1e-9 ? Math.max(0, Math.min(1, (tt - a.t) / span)) : 0;
   const lerp = (u: number, v: number) => u + (v - u) * f;
 
   const ja = toJoints(A, A.airborne_m);
@@ -150,9 +164,9 @@ export function sampleScene(scene: CourtScene, trackId: number, t: number): Samp
   return {
     x: lerp(A.x, B.x),
     y: lerp(A.y, B.y),
-    heading: lerpAngle(A.heading_rad, B.heading_rad, f),
+    heading: wrapAngle(lerpAngle(A.heading_rad, B.heading_rad, f)),
     speedKmh,
-    airborneM,
+    airborneInfoM: airborneM,
     joints: out,
     ball,
     holder,

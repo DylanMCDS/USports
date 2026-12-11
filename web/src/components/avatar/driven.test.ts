@@ -4,8 +4,8 @@ import path from "node:path";
 import * as THREE from "three";
 import { CourtSceneSchema, COURT_POSE_KEYS, type CourtPose, type CourtScene } from "@/lib/contracts/court_scene";
 import type { AvatarSpec } from "@/lib/contracts";
-import { sampleScene } from "./driven";
-import { buildCharacter } from "./buildCharacter";
+import { sampleScene, lerpAngle, gaitWeight } from "./driven";
+import { buildCharacter, sharedTemplateCount } from "./buildCharacter";
 import { poseTarget, JOINT_KEYS, hipHeight } from "./poses";
 
 const fixturesDir = path.resolve(__dirname, "../../../../worker/tests/fixtures");
@@ -65,6 +65,31 @@ describe("driven_interpolates_joints_between_frames", () => {
     expect(Math.abs(Math.cos(s.joints.spineTwist) + 1)).toBeLessThan(1e-6);
   });
 
+  it("un hueco del track de uno o más frames se interpola de lado a lado (no devuelve null)", () => {
+    const scene = makeScene([
+      fr(0, { x: 0, pose: richPose() }),
+      { t: 0.1, players: [], ball: null },
+      { t: 0.2, players: [], ball: null },
+      fr(0.3, { x: 3, pose: richPose() }),
+    ]);
+    const s = sampleScene(scene, 1, 0.15);
+    expect(s).not.toBeNull();
+    expect(s!.x).toBeCloseTo(1.5, 6);
+    const edge = sampleScene(scene, 1, 0.3)!;
+    expect(edge.x).toBeCloseTo(3, 6);
+    // solo hay frame previo: se sujeta en el último valor
+    const tail = makeScene([fr(0, { x: 7, pose: richPose() }), { t: 0.1, players: [], ball: null }]);
+    expect(sampleScene(tail, 1, 0.1)!.x).toBeCloseTo(7, 6);
+  });
+
+  it("lerpAngle no envuelve: en el borde ±π sigue continuo y blendJoints no da vuelta", () => {
+    expect(lerpAngle(3.0, -3.0, 0.5)).toBeCloseTo(Math.PI, 6);
+    expect(lerpAngle(3.0, -3.0, 0.75)).toBeGreaterThan(3.0);
+    expect(lerpAngle(-3.0, 3.0, 0.5)).toBeCloseTo(-Math.PI, 6);
+    const near = lerpAngle(3.1, -3.1, 0.1);
+    expect(Math.abs(near - 3.1)).toBeLessThan(0.1);
+  });
+
   it("devuelve null si el track no está, y sujeta t fuera de rango", () => {
     const scene = makeScene([fr(0, { x: 1, pose: richPose() }), fr(0.1, { x: 2, pose: richPose() })]);
     expect(sampleScene(scene, 99, 0.05)).toBeNull();
@@ -121,6 +146,14 @@ describe("low_confidence_pose_blends_to_gait_by_speed", () => {
     expect(walk).toBeGreaterThan(0.1);
     expect(walk).toBeLessThan(jog);
     expect(jog).toBeLessThan(run);
+  });
+
+  it("un jugador parado con ruido de 2-3 km/h no mezcla marcha", () => {
+    expect(gaitWeight(0, 2)).toBe(0);
+    expect(gaitWeight(0, 2.5)).toBe(0);
+    expect(gaitWeight(0, 3)).toBeLessThan(0.2);
+    expect(peak(2)).toBeLessThan(0.05);
+    expect(sample(2, 0.3).gaitWeight).toBe(0);
   });
 
   it("una pose rica no se reemplaza por la marcha", () => {
@@ -203,9 +236,9 @@ describe("shared_materials_and_driven_mode", () => {
 
   it("construir N personajes no crea más de 1 + N materiales de piel/ropa", () => {
     const N = 10;
-    const one = buildCharacter(spec);
+    const one = buildCharacter(spec, { shared: true });
     const perChar = countMats([one.root], GROUPS);
-    const chars = Array.from({ length: N }, () => buildCharacter(spec));
+    const chars = Array.from({ length: N }, () => buildCharacter(spec, { shared: true }));
     const total = countMats(chars.map((c) => c.root), GROUPS);
     expect(total).toBeLessThanOrEqual(1 + N);
     expect(total).toBe(perChar);
@@ -214,8 +247,8 @@ describe("shared_materials_and_driven_mode", () => {
   });
 
   it("comparte también las geometrías entre personajes del mismo spec", () => {
-    const a = buildCharacter(spec);
-    const b = buildCharacter(spec);
+    const a = buildCharacter(spec, { shared: true });
+    const b = buildCharacter(spec, { shared: true });
     const geos = (c: ReturnType<typeof buildCharacter>) => {
       const s = new Set<THREE.BufferGeometry>();
       c.root.traverse((o) => (o as THREE.Mesh).geometry && s.add((o as THREE.Mesh).geometry));
@@ -225,6 +258,37 @@ describe("shared_materials_and_driven_mode", () => {
     expect([...geos(b)].every((g) => ga.has(g))).toBe(true);
     a.dispose();
     b.dispose();
+  });
+
+  it("por defecto NO se comparte: A.setReveal(0) no contamina a B (mismo spec, sin opciones)", () => {
+    const A = buildCharacter(spec);
+    A.setReveal({ k: { skin: 0, face: 0, hair: 0, top: 0, bottom: 0, shoes: 0, acc: 0 } });
+    const B = buildCharacter(spec);
+    const topB = [...new Set<THREE.Material>()];
+    B.root.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshToonMaterial | undefined;
+      if (m?.userData?.group === "top" && !m.userData.fade) topB.push(m);
+    });
+    expect(topB.length).toBeGreaterThan(0);
+    expect("#" + topB.find((m) => m.userData.final.getHexString() === spec.top.primary.slice(1).toLowerCase())!.color.getHexString()).toBe(spec.top.primary.toLowerCase());
+    expect(sharedTemplateCount()).toBe(0);
+    A.dispose();
+    B.dispose();
+  });
+
+  it("la caché vuelve a 0 tras dispose y un doble dispose no rompe", () => {
+    expect(sharedTemplateCount()).toBe(0);
+    const a = buildCharacter(spec, { shared: true });
+    const b = buildCharacter(spec, { shared: true });
+    expect(sharedTemplateCount()).toBe(1);
+    a.dispose();
+    expect(sharedTemplateCount()).toBe(1);
+    a.dispose(); // doble dispose: no debe liberar la referencia de b
+    expect(sharedTemplateCount()).toBe(1);
+    b.dispose();
+    expect(sharedTemplateCount()).toBe(0);
+    b.dispose();
+    expect(sharedTemplateCount()).toBe(0);
   });
 
   it("modo driven: setJoints mezcla hacia los joints dados sin tirones", () => {

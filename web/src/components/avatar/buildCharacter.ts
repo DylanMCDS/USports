@@ -156,8 +156,10 @@ function hipGeometry(d: AvatarDescriptor, long: boolean) {
 export interface BuildOptions {
   ballColor?: string;
   /**
-   * Comparte geometrías y materiales entre personajes del mismo spec (por defecto true). Al compartir, `setReveal`,
-   * `setRim` y `setBallColor` afectan a todos los personajes de ese spec; pasa `false` para un personaje aislado.
+   * Opt-in (por defecto false): comparte geometrías y materiales entre personajes del mismo spec (cancha con muchos
+   * jugadores). Decisión: en modo compartido `setReveal`, `setRim` y `setBallColor` afectan a TODO el grupo del spec
+   * (no se clona el material al primer uso, para no perder el ahorro). Quien use reveal/PNG/rim por personaje
+   * (Avatar3D, AvatarReveal, toPng) no pasa `shared` y recibe materiales propios, como en CS-005.
    */
   shared?: boolean;
 }
@@ -430,7 +432,7 @@ export function sharedTemplateCount() {
 }
 
 export function buildCharacter(spec: AvatarSpec, opts: BuildOptions = {}): Character {
-  const shared = opts.shared !== false;
+  const shared = opts.shared === true;
   const key = shared ? JSON.stringify([spec, opts.ballColor ?? null]) : "";
   let tpl: Template;
   if (shared) {
@@ -506,7 +508,6 @@ export function buildCharacter(spec: AvatarSpec, opts: BuildOptions = {}): Chara
       driven = false;
     },
     setJoints(joints, ballPos = null) {
-      if (!driven) for (const k of JOINT_KEYS) drivenJ[k] = cur[k];
       driven = true;
       for (const k of JOINT_KEYS) drivenJ[k] = joints[k];
       drivenBall = ballPos ? { ...ballPos } : null;
