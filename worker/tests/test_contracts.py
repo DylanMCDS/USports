@@ -358,4 +358,37 @@ def test_migration_locks_down_client_writes():
         assert "'highlights'" not in body and "'share'" not in body, op
         assert "'selfies'" in body and "'videos'" in body and "'avatars'" in body
     assert "usports_objects_select_public" not in low.replace("drop policy if exists usports_objects_select_public", "")
-    assert "storage.buckets" in low and "on conflict (id) do nothing" in low
+    assert "storage.buckets" in low and "on conflict (id) do update" in low
+
+
+def test_assert_owned_path_blocks_foreign_paths():
+    from usports.storage import Storage, assert_owned_path
+
+    owner = "3f8a1c52-9d4e-4b7a-8c21-6e5d0a9b7f14"
+    other = "aaaaaaaa-9d4e-4b7a-8c21-6e5d0a9b7f14"
+    assert_owned_path(f"{owner}/clip.mp4", owner)
+    for bad in (f"{other}/clip.mp4", "clip.mp4", f"{owner}x/a.mp4", f"/{owner}/a.mp4", f"{other}/../{owner}/a.mp4", ""):
+        with pytest.raises(ValueError):
+            assert_owned_path(bad, owner)
+
+    client = FakeClient()
+    store = Storage(client)
+    store.upload("videos", f"{owner}/v.mp4", b"vid")
+    assert store.download_owned("videos", f"{owner}/v.mp4", owner) == b"vid"
+    client.files[("videos", f"{other}/v.mp4")] = b"secret"
+    with pytest.raises(ValueError):
+        store.download_owned("videos", f"{other}/v.mp4", owner)
+
+
+def test_migration_binds_paths_to_owner_and_limits_buckets():
+    low = re.sub(r"--.*", "", (ROOT / "supabase" / "migrations" / "0001_init.sql").read_text(encoding="utf-8")).lower()
+    for col in ("video_path", "selfie_path", "avatar_png_path"):
+        assert f"{col} is null or split_part({col}, '/', 1) = auth.uid()::text" in low, col
+    for pol in ("sessions_insert_own", "sessions_update_own", "players_insert_own", "players_update_own"):
+        body = low.split(f"create policy {pol}")[1].split(";")[0]
+        assert "split_part(" in body, pol
+    assert "revoke execute on function public.generate_player_code() from anon, public" in low
+    assert "grant execute on function public.generate_player_code() to authenticated" in low
+    for mime in ("image/jpeg", "image/png", "video/mp4", "video/quicktime", "video/webm"):
+        assert mime in low
+    assert "file_size_limit" in low and "allowed_mime_types" in low

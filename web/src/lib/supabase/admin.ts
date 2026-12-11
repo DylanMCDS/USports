@@ -1,11 +1,6 @@
 import { createClient as createSupabaseClient, type SupabaseClient } from "@supabase/supabase-js";
 
-function assertServer(): void {
-  if (typeof window !== "undefined") {
-    throw new Error("Este módulo es solo de servidor y no puede usarse en el navegador.");
-  }
-}
-
+import { assertServer } from "./assert-server";
 
 /**
  * Cliente con service role: SALTA RLS. Solo en servidor (Route Handlers / Server Actions);

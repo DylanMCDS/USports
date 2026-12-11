@@ -2,12 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
-function assertServer(): void {
-  if (typeof window !== "undefined") {
-    throw new Error("Este módulo es solo de servidor y no puede usarse en el navegador.");
-  }
-}
-
+import { assertServer } from "./assert-server";
 
 /** Cliente de Supabase para Server Components y Route Handlers (anon key + cookies del usuario, sujeto a RLS). */
 export async function createClient(): Promise<SupabaseClient> {

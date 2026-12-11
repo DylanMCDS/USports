@@ -10,6 +10,17 @@ SESSION_STATUSES = ("checked_in", "recording", "processing", "ready", "failed")
 BUCKETS = ("selfies", "videos", "avatars", "highlights", "share")
 
 
+def assert_owned_path(path: str, owner_id: str) -> None:
+    """Falla si la primera carpeta de `path` no es `owner_id`.
+
+    El worker usa la service role (salta RLS): antes de descargar una ruta que vino de una fila
+    editable por el cliente (video_path, selfie_path...) hay que comprobar que pertenece al dueño.
+    """
+    parts = path.split("/") if path else []
+    if len(parts) < 2 or parts[0] != owner_id or not all(parts) or ".." in parts:
+        raise ValueError(f"La ruta {path!r} no pertenece al jugador {owner_id!r}")
+
+
 class SupabaseLike(Protocol):
     storage: Any
 
@@ -30,6 +41,11 @@ class Storage:
 
     def download(self, bucket: str, path: str) -> bytes:
         return self._client.storage.from_(bucket).download(path)
+
+    def download_owned(self, bucket: str, path: str, owner_id: str) -> bytes:
+        """Descarga validando que la ruta está bajo la carpeta del jugador dueño (anti confused deputy)."""
+        assert_owned_path(path, owner_id)
+        return self.download(bucket, path)
 
     def public_url(self, bucket: str, path: str) -> str:
         return self._client.storage.from_(bucket).get_public_url(path)

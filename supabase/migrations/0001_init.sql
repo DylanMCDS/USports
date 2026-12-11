@@ -56,6 +56,8 @@ begin
   return candidate;
 end $$;
 
+revoke execute on function public.generate_player_code() from anon, public;
+grant execute on function public.generate_player_code() to authenticated;
 alter table public.players alter column player_code set default public.generate_player_code();
 
 create table if not exists public.courts (
@@ -133,11 +135,20 @@ create policy players_select_own on public.players for select to authenticated
 
 drop policy if exists players_insert_own on public.players;
 create policy players_insert_own on public.players for insert to authenticated
-  with check (id = auth.uid());
+  with check (
+    id = auth.uid()
+    and (selfie_path is null or split_part(selfie_path, '/', 1) = auth.uid()::text)
+    and (avatar_png_path is null or split_part(avatar_png_path, '/', 1) = auth.uid()::text)
+  );
 
 drop policy if exists players_update_own on public.players;
 create policy players_update_own on public.players for update to authenticated
-  using (id = auth.uid()) with check (id = auth.uid());
+  using (id = auth.uid())
+  with check (
+    id = auth.uid()
+    and (selfie_path is null or split_part(selfie_path, '/', 1) = auth.uid()::text)
+    and (avatar_png_path is null or split_part(avatar_png_path, '/', 1) = auth.uid()::text)
+  );
 
 drop policy if exists players_delete_own on public.players;
 create policy players_delete_own on public.players for delete to authenticated
@@ -155,13 +166,19 @@ create policy sessions_select_own on public.sessions for select to authenticated
 
 drop policy if exists sessions_insert_own on public.sessions;
 create policy sessions_insert_own on public.sessions for insert to authenticated
-  with check (player_id = auth.uid() and status in ('checked_in', 'recording'));
+  with check (
+    player_id = auth.uid() and status in ('checked_in', 'recording')
+    and (video_path is null or split_part(video_path, '/', 1) = auth.uid()::text)
+  );
 
 -- El cliente nunca deja una sesión en ready/failed: eso lo hace el worker.
 drop policy if exists sessions_update_own on public.sessions;
 create policy sessions_update_own on public.sessions for update to authenticated
   using (player_id = auth.uid() and status in ('checked_in', 'recording', 'processing'))
-  with check (player_id = auth.uid() and status in ('checked_in', 'recording', 'processing'));
+  with check (
+    player_id = auth.uid() and status in ('checked_in', 'recording', 'processing')
+    and (video_path is null or split_part(video_path, '/', 1) = auth.uid()::text)
+  );
 
 drop policy if exists sessions_delete_own on public.sessions;
 create policy sessions_delete_own on public.sessions for delete to authenticated
@@ -238,13 +255,15 @@ alter table public.sessions replica identity full;
 -- escribe únicamente la service role. No hay select público sobre storage.objects: los buckets
 -- públicos se leen por su URL pública, sin poder listar.
 -- ---------------------------------------------------------------------------
-insert into storage.buckets (id, name, public) values
-  ('selfies',    'selfies',    false),
-  ('videos',     'videos',     false),
-  ('avatars',    'avatars',    true),
-  ('highlights', 'highlights', true),
-  ('share',      'share',      true)
-on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
+  ('selfies',    'selfies',    false,   10485760, array['image/jpeg', 'image/png', 'image/webp']),
+  ('videos',     'videos',     false,  524288000, array['video/mp4', 'video/quicktime', 'video/webm']),
+  ('avatars',    'avatars',    true,     5242880, array['image/png', 'image/webp']),
+  ('highlights', 'highlights', true,   104857600, array['video/mp4', 'image/jpeg', 'image/png']),
+  ('share',      'share',      true,   209715200, array['video/mp4', 'image/png', 'image/jpeg'])
+on conflict (id) do update
+  set file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
 
 -- Nombres de políticas de versiones previas
 drop policy if exists usports_objects_select_public on storage.objects;
