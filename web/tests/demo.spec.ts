@@ -112,6 +112,7 @@ async function mockBackend(page: Page): Promise<Backend> {
 }
 
 async function uploadPhoto(page: Page) {
+  await expect(page.getByTestId("photo-input")).toBeEnabled(); // habilitado cuando el jugador ya existe
   await page.getByTestId("photo-input").setInputFiles({ name: "yo.png", mimeType: "image/png", buffer: PIXEL });
   await expect(page.getByTestId("demo-reveal")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Continuar" }).click();
@@ -119,6 +120,7 @@ async function uploadPhoto(page: Page) {
 
 async function uploadVideo(page: Page) {
   // Chromium de pruebas no decodifica H.264: el contenido es webm con el nombre y tipo de un mp4.
+  await expect(page.getByTestId("video-input")).toBeEnabled();
   await page.getByTestId("video-input").setInputFiles({ name: "partido.mp4", mimeType: "video/mp4", buffer: VIDEO });
   await expect(page.getByTestId("upload-done")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Continuar" }).click();
@@ -127,6 +129,7 @@ async function uploadVideo(page: Page) {
 test("demo_uploads_photo_and_reveals_avatar", async ({ page }) => {
   const b = await mockBackend(page);
   await page.goto("/demo");
+  await expect(page.getByTestId("photo-input")).toBeEnabled();
   await page.getByTestId("photo-input").setInputFiles({ name: "yo.png", mimeType: "image/png", buffer: PIXEL });
   await expect(page.getByTestId("demo-reveal")).toBeVisible({ timeout: 30_000 });
   expect(b.uploads.some((u) => u.includes(`selfies/${UID}/`))).toBe(true);
