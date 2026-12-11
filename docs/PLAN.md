@@ -1,4 +1,4 @@
-# PLAN · Courtside ID · tickets por olas
+# PLAN · USports · tickets por olas
 
 Orquestador: Claude Opus 5.5 (planea, reparte olas, hace merge). Builders: Sonnet 5.5, uno por ticket en su propio worktree.
 Revisor: un agente separado que nunca es el autor; corre `Verify` sobre el commit exacto y aprueba o rechaza con notas `archivo:línea`.
@@ -39,13 +39,13 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Estimate:** 45 min
 - **Rubric / Spec:** C5
 - **Depends on:** None
-- **Paths:** web/package.json, web/package-lock.json, web/tsconfig.json, web/next.config.ts, web/postcss.config.mjs, web/eslint.config.mjs, web/vitest.config.ts, web/playwright.config.ts, web/.env.example, web/src/app/layout.tsx, web/src/app/page.tsx, web/src/app/globals.css, web/src/app/api/health/, web/tests/health.spec.ts, web/src/lib/env.ts, worker/pyproject.toml, worker/uv.lock, worker/.env.example, worker/courtside/__init__.py, worker/courtside/api.py, worker/courtside/settings.py, worker/tests/test_health.py, worker/tests/conftest.py, scripts/smoke.sh, Makefile, README.md
+- **Paths:** web/package.json, web/package-lock.json, web/tsconfig.json, web/next.config.ts, web/postcss.config.mjs, web/eslint.config.mjs, web/vitest.config.ts, web/playwright.config.ts, web/.env.example, web/src/app/layout.tsx, web/src/app/page.tsx, web/src/app/globals.css, web/src/app/api/health/, web/tests/health.spec.ts, web/src/lib/env.ts, worker/pyproject.toml, worker/uv.lock, worker/.env.example, worker/usports/__init__.py, worker/usports/api.py, worker/usports/settings.py, worker/tests/test_health.py, worker/tests/conftest.py, scripts/smoke.sh, Makefile, README.md
 - **Acceptance:**
   - Recipe: detail · Hero: placeholder de la landing (la reemplaza CS-003)
   - `web/`: Next.js 15 App Router + TypeScript estricto + Tailwind 4 + Vitest + Playwright. Dependencias ya instaladas para todo el plan (una sola vez, nadie más toca el lockfile): `@supabase/supabase-js`, `@supabase/ssr`, `@anthropic-ai/sdk`, `three`, `@react-three/fiber`, `@react-three/drei`, `framer-motion`, `qrcode`, `zod`, `satori`, `@resvg/resvg-js`, `clsx`.
   - `GET /api/health` responde `{"ok":true,"service":"web"}`.
-  - `worker/`: paquete `courtside` con uv; deps: `fastapi`, `uvicorn[standard]`, `pydantic>=2`, `pydantic-settings`, `anthropic`, `supabase`, `ultralytics`, `opencv-python-headless`, `numpy`, `scipy`, `httpx`; dev: `pytest`, `pytest-asyncio`. `GET /health` responde `{"ok":true,"service":"worker"}`.
-  - `web/src/lib/env.ts` y `worker/courtside/settings.py` leen las variables documentadas en los `.env.example` (SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, ANTHROPIC_API_KEY, WORKER_URL) y fallan con un mensaje claro si falta una requerida en el momento de usarla, no al importar.
+  - `worker/`: paquete `usports` con uv; deps: `fastapi`, `uvicorn[standard]`, `pydantic>=2`, `pydantic-settings`, `anthropic`, `supabase`, `ultralytics`, `opencv-python-headless`, `numpy`, `scipy`, `httpx`; dev: `pytest`, `pytest-asyncio`. `GET /health` responde `{"ok":true,"service":"worker"}`.
+  - `web/src/lib/env.ts` y `worker/usports/settings.py` leen las variables documentadas en los `.env.example` (SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, ANTHROPIC_API_KEY, WORKER_URL) y fallan con un mensaje claro si falta una requerida en el momento de usarla, no al importar.
   - `Makefile`: `make dev` (web :3000 + worker :8000), `make test`, `make setup`.
   - `scripts/smoke.sh` corre el health de ambos lados y sale 0.
 - **Tests:** health_route_returns_ok, worker_health_returns_ok
@@ -59,16 +59,16 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Estimate:** 60 min
 - **Rubric / Spec:** C2, C3, C4
 - **Depends on:** CS-001
-- **Paths:** contracts/, supabase/, web/src/lib/contracts/, web/src/lib/supabase/, worker/courtside/contracts.py, worker/courtside/storage.py, worker/tests/test_contracts.py, worker/tests/fixtures/, web/src/lib/contracts.test.ts
+- **Paths:** contracts/, supabase/, web/src/lib/contracts/, web/src/lib/supabase/, worker/usports/contracts.py, worker/usports/storage.py, worker/tests/test_contracts.py, worker/tests/fixtures/, web/src/lib/contracts.test.ts
 - **Acceptance:**
   - `contracts/avatar_spec.schema.json`: skin_tone (hex), hair {style: short|buzz|curly|long|braids|bald|ponytail, color hex}, top {type: jersey|tshirt|tank|hoodie|longsleeve, primary hex, secondary hex, number?, text?}, bottom {type: shorts|pants|joggers, color hex, stripe? hex}, shoes {primary hex, accent hex}, accessories[] (headband|wristband|arm_sleeve|knee_sleeve|cap|glasses|chain), build (slim|athletic|broad), signature (frase corta en español), confidence 0-1. `additionalProperties:false`, todos `required`.
   - `contracts/tracks.schema.json`: fps, width, height, frames[] {t, players[] {track_id, bbox [x,y,w,h] normalizado 0-1, conf, keypoints? [[x,y,c]...] COCO-17}}, ball[] {t, bbox}, target_track_ids[].
   - `contracts/session_metrics.schema.json`: duration_s, on_court_s, distance_m, top_speed_kmh, avg_speed_kmh, sprints, jumps, max_jump_cm, shots_estimated, intensity_series [{t, speed_kmh}] (1 Hz), heatmap {cols:14, rows:8, values[] 0-1}, zones {paint, midrange, three}, estimated: true, method_notes.
   - `contracts/highlight.schema.json` y `contracts/recap.schema.json` (title, headline, bullets[3], badges[{id,label,emoji_free_icon}], coach_tip).
-  - Tipos generados: `web/src/lib/contracts/*.ts` (zod) y `worker/courtside/contracts.py` (pydantic) con fixtures válidas en `worker/tests/fixtures/` (avatar_spec.json, tracks_small.json, session_metrics.json, recap.json) que ambos lados validan.
-  - `supabase/migrations/0001_init.sql`: players (id = auth.uid, player_code único tipo `CS-7F3K`, display_name, avatar_spec jsonb, selfie_path, avatar_png_path), courts (id text, name, calibration jsonb con 4 esquinas), sessions (id, player_id, court_id, status enum checked_in|recording|processing|ready|failed, stage, progress 0-100, video_path, tracks_path, metrics jsonb, recap jsonb, error, started_at, ended_at), highlights (id, session_id, kind sprint|jump|shot|hustle, start_s, end_s, clip_path, reel_path, caption, score). RLS: cada jugador lee/escribe lo suyo; lectura pública de una sesión `ready` por id (para compartir). Realtime habilitado en sessions. Buckets: selfies y videos privados; avatars, highlights y share públicos. Seed: cancha `demo-court`.
+  - Tipos generados: `web/src/lib/contracts/*.ts` (zod) y `worker/usports/contracts.py` (pydantic) con fixtures válidas en `worker/tests/fixtures/` (avatar_spec.json, tracks_small.json, session_metrics.json, recap.json) que ambos lados validan.
+  - `supabase/migrations/0001_init.sql`: players (id = auth.uid, player_code único tipo `US-7F3K`, display_name, avatar_spec jsonb, selfie_path, avatar_png_path), courts (id text, name, calibration jsonb con 4 esquinas), sessions (id, player_id, court_id, status enum checked_in|recording|processing|ready|failed, stage, progress 0-100, video_path, tracks_path, metrics jsonb, recap jsonb, error, started_at, ended_at), highlights (id, session_id, kind sprint|jump|shot|hustle, start_s, end_s, clip_path, reel_path, caption, score). RLS: cada jugador lee/escribe lo suyo; lectura pública de una sesión `ready` por id (para compartir). Realtime habilitado en sessions. Buckets: selfies y videos privados; avatars, highlights y share públicos. Seed: cancha `demo-court`.
   - `supabase/README.md` explica aplicar la migración con el SQL editor o `supabase db push`, y activar Anonymous sign-ins.
-  - `web/src/lib/supabase/{client,server,admin}.ts` y `worker/courtside/storage.py` (subir/bajar archivos, actualizar progreso de sesión) con una interfaz inyectable para tests.
+  - `web/src/lib/supabase/{client,server,admin}.ts` y `worker/usports/storage.py` (subir/bajar archivos, actualizar progreso de sesión) con una interfaz inyectable para tests.
 - **Tests:** fixtures_validate_against_json_schemas, pydantic_models_match_schemas, zod_parses_shared_fixtures, storage_progress_update_calls_sessions_table
 - **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_contracts.py && cd ../web && npx vitest run src/lib/contracts.test.ts"`
 - **Next step:** escribir `contracts/avatar_spec.schema.json`
@@ -156,7 +156,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Estimate:** 60 min
 - **Rubric / Spec:** C2
 - **Depends on:** CS-002
-- **Paths:** worker/courtside/tracking.py, worker/courtside/video_io.py, worker/tests/test_tracking.py, worker/tests/assets/, worker/scripts/track_video.py
+- **Paths:** worker/usports/tracking.py, worker/usports/video_io.py, worker/tests/test_tracking.py, worker/tests/assets/, worker/scripts/track_video.py
 - **Acceptance:**
   - `track_video(path, stride, on_progress) -> Tracks` con ultralytics: modelo pose (`yolo11n-pose.pt`, se descarga una vez a `worker/models/`, ignorado en git) + tracker ByteTrack (`persist=True`) para personas; detección de `sports ball` (COCO 32) con el modelo de detección; device `mps` si existe, si no `cpu`.
   - Normaliza bbox y keypoints a 0-1; procesa a 10-15 fps efectivos (stride) para que un video de 60 s tarde < 90 s en M4; reporta progreso.
@@ -165,7 +165,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
   - Tests con un clip sintético generado en el test (rectángulos de color moviéndose) y un modelo falso inyectado para la lógica; un test marcado `slow` corre el modelo real si existe `worker/tests/assets/sample.mp4`.
 - **Tests:** normalizes_boxes_to_unit_range, stitches_tracklets_across_short_gaps, reports_progress_monotonically, ball_detections_are_separate_from_players
 - **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_tracking.py -m 'not slow'"`
-- **Next step:** `worker/courtside/video_io.py` (lectura por frames con stride y metadatos)
+- **Next step:** `worker/usports/video_io.py` (lectura por frames con stride y metadatos)
 
 ## CS-008 · Identificar al jugador del QR entre todos los tracks
 
@@ -174,7 +174,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Estimate:** 60 min
 - **Rubric / Spec:** C2
 - **Depends on:** CS-007
-- **Paths:** worker/courtside/identify.py, worker/courtside/appearance.py, worker/tests/test_identify.py
+- **Paths:** worker/usports/identify.py, worker/usports/appearance.py, worker/tests/test_identify.py
 - **Acceptance:**
   - Firma de apariencia de la foto del check-in: con keypoints de pose, recorta torso y piernas, histogramas HSV + colores dominantes (k-means), y la compara con la firma por track (muestreando N frames por track) → ranking con score.
   - Fusión con el `avatar_spec` (colores de top/bottom/shoes en Lab, ΔE) como segunda señal.
@@ -192,7 +192,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Estimate:** 60 min
 - **Rubric / Spec:** C3
 - **Depends on:** CS-002
-- **Paths:** worker/courtside/metrics.py, worker/courtside/court.py, worker/tests/test_metrics.py
+- **Paths:** worker/usports/metrics.py, worker/usports/court.py, worker/tests/test_metrics.py
 - **Acceptance:**
   - `court.py`: homografía imagen → cancha (28 × 15 m FIBA) a partir de 4 esquinas calibradas (las de `courts.calibration` o las que marca el demo); sin calibración, estimación por perspectiva con `estimated` explícito.
   - Posición del jugador = punto medio de los tobillos (o base del bbox) proyectado; filtro de Kalman/Savitzky-Golay contra jitter; descarta saltos imposibles (> 10 m/s).
@@ -210,7 +210,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Estimate:** 60 min
 - **Rubric / Spec:** C4
 - **Depends on:** CS-009
-- **Paths:** worker/courtside/highlights.py, worker/courtside/reel.py, worker/courtside/assets/, worker/tests/test_highlights.py
+- **Paths:** worker/usports/highlights.py, worker/usports/reel.py, worker/usports/assets/, worker/tests/test_highlights.py
 - **Acceptance:**
   - Elige los 3 mejores momentos (sprint más rápido, salto más alto, tiro, o "hustle" por intensidad) sin solaparse, 4-7 s cada uno con margen previo.
   - `reel.py` con ffmpeg: recorte 9:16 que sigue al jugador (crop centrado en su bbox, suavizado), anillo/halo bajo sus pies, etiqueta con su player code, intro de 1.5 s con el PNG del avatar y nombre, tarjeta de stat por clip ("31.4 km/h"), outro con stats clave y marca. 1080×1920, H.264, < 15 MB, `+faststart`.
@@ -228,7 +228,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Rubric / Spec:** C2, C3, C5
 - **Depends on:** CS-002
 - **Uses contract:** CS-007, CS-008, CS-009, CS-010, CS-012
-- **Paths:** worker/courtside/pipeline.py, worker/courtside/jobs.py, worker/courtside/routes.py, worker/tests/test_pipeline.py
+- **Paths:** worker/usports/pipeline.py, worker/usports/jobs.py, worker/usports/routes.py, worker/tests/test_pipeline.py
 - **Acceptance:**
   - `POST /sessions/{id}/process` (token compartido `WORKER_TOKEN`) encola el job y responde 202; un job por sesión a la vez; `GET /sessions/{id}/status`.
   - Pipeline con registro de etapas explícito: download → track (CS-007) → identify (CS-008) → metrics (CS-009) → highlights (CS-010) → recap (CS-012) → upload → `ready`. Cada etapa actualiza `sessions.stage` y `progress` (Realtime) con pesos realistas; los artefactos (`tracks.json`, reel, clips) se suben a Storage.
@@ -245,7 +245,7 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Estimate:** 30 min
 - **Rubric / Spec:** C4
 - **Depends on:** CS-002
-- **Paths:** worker/courtside/recap.py, worker/tests/test_recap.py
+- **Paths:** worker/usports/recap.py, worker/tests/test_recap.py
 - **Acceptance:**
   - `make_recap(metrics, avatar_spec, highlights) -> Recap` con `claude-opus-5-5`, structured output (`contracts/recap.schema.json`), `effort: "low"`, fallbacks `"default"`, en español, tono de app deportiva (Strava/Nike Run), solo con números del contrato (nunca inventa).
   - Badges deterministas calculados en código (p. ej. "Turbo" > 25 km/h, "Resortes" salto > 50 cm) y Claude solo los redacta.
@@ -336,6 +336,6 @@ Cada ticket: tests primero (fallan por aserción) → implementación → `Verif
 - **Paths:** docs/demo/, scripts/record-demo/
 - **Test-First:** no (es un video grabado del producto)
 - **Acceptance:**
-  - Playwright graba el recorrido real (QR → check-in → avatar → demo con video → proceso en vivo → resumen → compartir) a 1080p; ffmpeg lo edita con títulos en español, transiciones y el reel al final. 60-120 s, `docs/demo/courtside-demo.mp4`.
-- **Verify:** `bash -c "ffprobe -v error -show_entries format=duration -of csv=p=0 docs/demo/courtside-demo.mp4"`
+  - Playwright graba el recorrido real (QR → check-in → avatar → demo con video → proceso en vivo → resumen → compartir) a 1080p; ffmpeg lo edita con títulos en español, transiciones y el reel al final. 60-120 s, `docs/demo/usports-demo.mp4`.
+- **Verify:** `bash -c "ffprobe -v error -show_entries format=duration -of csv=p=0 docs/demo/usports-demo.mp4"`
 - **Next step:** `scripts/record-demo/record.spec.ts`

@@ -1,4 +1,4 @@
-# Courtside ID
+# USports
 
 Escanea el QR, conviértete en avatar, juega y recibe tu resumen tipo Strava.
 

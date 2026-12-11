@@ -1,4 +1,4 @@
-# Courtside ID · reglas para agentes
+# USports · reglas para agentes
 
 - Plan y tickets: `docs/PLAN.md`. Diseño: `web/DESIGN.md` (obligatorio para toda UI). Textos de UI en español.
 - Un ticket = una rama `feat/cs-0NN` = un worktree. Edita solo los `Paths` de tu ticket.

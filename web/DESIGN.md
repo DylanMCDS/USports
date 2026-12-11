@@ -1,4 +1,4 @@
-# DESIGN · Courtside ID
+# DESIGN · USports
 
 > Locked by the orchestrator (Claude Opus 5.5) at plan time.
 > Priority of the whole product: user experience and the wow effect. Mobile first (390 px) for the player; 1440 px for
@@ -41,7 +41,7 @@ Disabled: primary becomes `--line` fill with `--text-2` text; never the accent a
 - `prefers-reduced-motion`: no count-ups, no scan, avatar static in its final pose, crossfades only.
 
 ## Shell (owned by CS-003)
-- `AppShell` · `NavBar` (brand mark "COURTSIDE" wordmark + player code chip; no menu for players) · `PageHeader` · `PageLayout`.
+- `AppShell` · `NavBar` (brand mark "USPORTS" wordmark + player code chip; no menu for players) · `PageHeader` · `PageLayout`.
 - At 390 wide: no nav bar; each flow screen has `StepHeader` (back, step dots) and one sticky primary button at the bottom.
 
 ## Screens: one recipe and one hero each
