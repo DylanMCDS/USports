@@ -1,0 +1,10 @@
+# revisor-1
+Agent: revisor-1
+Started: 1797027299
+Events: 1
+Events-Since-Checkpoint: 1
+Checkpoints: 0
+Sessions: 1
+Last-Checkpoint: 0
+Last-Session: stable
+Updated: 1797027299
