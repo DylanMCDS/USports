@@ -3,13 +3,19 @@
 # Uso: scripts/vercel-env.sh [--dry-run] [production|preview ...]
 # NEXT_PUBLIC_SITE_URL y WORKER_URL se omiten: en .env.local son valores locales.
 # Defínelos a mano con su valor de producción (ver docs/DEPLOY.md).
-set -euo pipefail
+# El proyecto se pasa explícito (--project/--scope); además el repo ya está enlazado
+# en .vercel/project.json (raíz) y web/.vercel si se hizo `vercel link` allí.
+set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="${ENV_FILE:-$ROOT/web/.env.local}"
+PROJECT="usports"
+SCOPE="martinezcastillodylan06-9713"
 VERCEL=(npx -y vercel@69.0.0)
 SKIP=(NEXT_PUBLIC_SITE_URL WORKER_URL)
 NAMES=(NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY ANTHROPIC_API_KEY WORKER_TOKEN)
+
+cd "$ROOT/web" || exit 1
 
 DRY=0
 TARGETS=()
@@ -24,15 +30,17 @@ done
 
 [ -f "$ENV_FILE" ] || { echo "No existe $ENV_FILE" >&2; exit 1; }
 
-# Lee el valor de una variable sin imprimirlo.
+# Lee el valor de una variable sin imprimirlo: admite `export `, comillas simples/dobles y CR final.
 get_value() {
   local line
-  line="$(grep -E "^$1=" "$ENV_FILE" | tail -n1 || true)"
+  line="$(tr -d '\r' < "$ENV_FILE" | sed -E 's/^[[:space:]]*export[[:space:]]+//' | grep -E "^$1=" | tail -n1 || true)"
   line="${line#*=}"
   line="${line%\"}"; line="${line#\"}"
+  line="${line%\'}"; line="${line#\'}"
   printf '%s' "$line"
 }
 
+FAILED=0
 for name in "${NAMES[@]}"; do
   value="$(get_value "$name")"
   if [ -z "$value" ]; then
@@ -42,10 +50,12 @@ for name in "${NAMES[@]}"; do
   for target in "${TARGETS[@]}"; do
     if [ "$DRY" -eq 1 ]; then
       echo "DRY-RUN $name -> $target"
-    else
-      # Preview sin rama indicada = todas las ramas (--yes evita preguntas).
-      printf '%s' "$value" | "${VERCEL[@]}" env add "$name" "$target" --yes >/dev/null
+    elif printf '%s' "$value" | "${VERCEL[@]}" env add "$name" --environment "$target" \
+        --project "$PROJECT" --scope "$SCOPE" --force --yes >/dev/null 2>&1; then
       echo "OK $name -> $target"
+    else
+      echo "FAILED $name -> $target"
+      FAILED=1
     fi
   done
 done
@@ -53,3 +63,5 @@ done
 for name in "${SKIP[@]}"; do
   echo "SKIP $name (valor local; configurar a mano con el valor de producción)"
 done
+
+exit "$FAILED"

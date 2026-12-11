@@ -3,6 +3,8 @@
 Proyecto `usports` (scope `martinezcastillodylan06-9713`, plan Hobby), Root Directory `web`, framework Next.js, conectado a `DylanMCDS/USports`.
 Producción: https://usports-martinezcastillodylan06-9713.vercel.app (pública). Los previews están protegidos por Vercel Authentication.
 Cada push a una rama genera un preview; `main` es producción. Región `iad1` (`web/vercel.json`).
+Aviso de región: `iad1` asume que el proyecto de Supabase está en us-east; si no, cambia `regions` en `web/vercel.json` para que coincida con la región de Supabase.
+El repo ya está enlazado al proyecto (`.vercel/project.json` en la raíz); `scripts/vercel-env.sh` pasa `--project usports --scope martinezcastillodylan06-9713` de forma explícita, así que funciona con o sin enlace.
 
 ## Pasos para el humano
 
@@ -12,13 +14,14 @@ Cada push a una rama genera un preview; `main` es producción. Región `iad1` (`
    - El script omite `NEXT_PUBLIC_SITE_URL` y `WORKER_URL` porque en `.env.local` valen los defaults locales. Ponlos a mano: `NEXT_PUBLIC_SITE_URL=https://usports-martinezcastillodylan06-9713.vercel.app` y `WORKER_URL=<URL pública del worker>` (CS-019).
 3. Supabase > Authentication > URL Configuration:
    - Site URL: la URL de producción.
-   - Redirect URLs: `https://usports-martinezcastillodylan06-9713.vercel.app/**` y `https://*-dylanmcds.vercel.app/**`.
+   - Redirect URLs: `https://usports-martinezcastillodylan06-9713.vercel.app/**`, `https://usports-*-martinezcastillodylan06-9713.vercel.app/**` y `http://localhost:3000/**`.
 4. Dominio propio (opcional): Vercel > Settings > Domains, y añádelo también a Redirect URLs.
 
 ## Pasos para el agente (CLI)
 
 ```bash
 cd web
+npx -y vercel@69.0.0 link --yes --project usports --scope martinezcastillodylan06-9713
 npx -y vercel@69.0.0 pull --yes --environment=preview      # o production
 npx -y vercel@69.0.0 build                                  # añade --prod para producción
 npx -y vercel@69.0.0 deploy --prebuilt                      # añade --prod para producción
