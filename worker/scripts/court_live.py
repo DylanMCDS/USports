@@ -1,0 +1,127 @@
+"""CLI (CS-027): court_live.py --court demo-court --source rtsp://…|0|video.mp4
+
+Lee la cámara fija de la cancha, trackea en ventanas de 1 s y publica `court_scene_chunk` en el canal
+Supabase Realtime `court:{courtId}` (evento `chunk`). No guarda video: solo publica posiciones y poses.
+Corre en la Mac (MPS) o en una PC junto a la cancha, no en Vercel. Ver docs/LIVE.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+from pathlib import Path
+import sys
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from usports.contracts import CourtCalibration  # noqa: E402
+from usports.live import LiveWorker, MemoryPublisher, RealtimePublisher, topic  # noqa: E402
+from usports.live_source import frames  # noqa: E402
+from usports.settings import get_settings  # noqa: E402
+
+log = logging.getLogger("court_live")
+LIVE_STATUSES = ["checked_in", "recording"]
+CHECKIN_TTL_S = 3.0
+
+
+def load_calibration(client, court_id: str) -> CourtCalibration | None:
+    try:
+        rows = client.table("courts").select("calibration").eq("id", court_id).limit(1).execute().data
+        if rows and rows[0].get("calibration"):
+            return CourtCalibration.model_validate(rows[0]["calibration"])
+    except Exception as e:  # noqa: BLE001 - sin calibración: estimación por perspectiva
+        log.warning("sin calibración de %s (%s); uso la estimación por perspectiva", court_id, e)
+    return None
+
+
+def checkin_reader(client, court_id: str, ttl: float = CHECKIN_TTL_S):
+    """-> callable con los check-ins activos de la cancha, en la forma que espera `roster.build`.
+    Consulta a lo más cada `ttl` s; si la red falla, `LiveWorker` sigue con los últimos conocidos."""
+    cache: dict = {"at": -1e9, "rows": []}
+
+    def read() -> list[dict]:
+        now = time.monotonic()
+        if now - cache["at"] < ttl:
+            return cache["rows"]
+        rows = (
+            client.table("sessions")
+            .select("status, players(player_code, display_name, avatar_spec)")
+            .eq("court_id", court_id)
+            .in_("status", LIVE_STATUSES)
+            .execute()
+            .data
+        )
+        out = []
+        for r in rows or []:
+            p = r.get("players") or {}
+            if p.get("player_code"):
+                out.append(
+                    {
+                        "player_code": p["player_code"],
+                        "display_name": p.get("display_name"),
+                        "avatar_spec": p.get("avatar_spec"),
+                        "checked_in": True,
+                        "session_active": True,
+                    }
+                )
+        cache.update(at=now, rows=out)
+        return out
+
+    return read
+
+
+class LoggingPublisher:
+    """Publica y deja una línea por chunk con su latencia (útil para calibrar la cámara)."""
+
+    def __init__(self, inner) -> None:
+        self.inner = inner
+
+    def publish(self, topic: str, event: str, payload: dict) -> None:
+        self.inner.publish(topic, event, payload)
+        c = payload["chunk"]
+        log.info(
+            "chunk seq=%s cuadros=%s jugadores=%s latencia=%s ms stride=%s",
+            c["seq"], len(c["frames"]), len(c["frames"][0]["players"]), payload["latency_ms"], payload["stride"],
+        )
+        if isinstance(self.inner, MemoryPublisher):
+            self.inner.messages.clear()  # en --dry-run no se acumula nada
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Worker casi en vivo: cámara de la cancha → escena por Realtime.")
+    ap.add_argument("--court", required=True, help="id de la cancha (courts.id), p. ej. demo-court")
+    ap.add_argument("--source", required=True, help="rtsp://…, índice de webcam (0) o un video en bucle")
+    ap.add_argument("--imgsz", type=int, default=640)
+    ap.add_argument("--dry-run", action="store_true", help="no publica: imprime un resumen de cada chunk")
+    args = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+    from usports.tracking import UltralyticsPose, pick_device
+
+    device = pick_device()
+    calibration, checkins = None, (lambda: [])
+    if args.dry_run:
+        publisher = MemoryPublisher()
+    else:
+        from supabase import create_client
+
+        s = get_settings()
+        url, key = s.require("supabase_url"), s.require("supabase_service_role_key")
+        client = create_client(url, key)
+        calibration = load_calibration(client, args.court)
+        checkins = checkin_reader(client, args.court)
+        publisher = RealtimePublisher(url, key)
+
+    publisher = LoggingPublisher(publisher)
+    tracker = UltralyticsPose(args.imgsz, device)  # una sola instancia: ByteTrack persiste entre ventanas
+    worker = LiveWorker(args.court, tracker, publisher, calibration=calibration, checkins=checkins)
+    log.info("en vivo: %s → %s (%s). Sin video a disco.", args.source, topic(args.court), device)
+
+    try:
+        worker.run(frames(args.source))
+    except KeyboardInterrupt:
+        log.info("detenido; %s chunks publicados", worker.seq)
+
+if __name__ == "__main__":
+    main()
