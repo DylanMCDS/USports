@@ -14,3 +14,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797023072 | plan --amend | Jorge/yorch12-2 | amended: CS-025 Paths: web/src/components/scoreboard/, web/tests/scoreboard.spec.ts → web/src/components/scoreboard/, web/tests/scoreboard.spec.ts, web/src/app/kit/scoreboard/page.tsx; | Why: scope or criteria fixed before review
 - 1797023256 | CS-025 | ruta kit/scoreboard aprobada y enmendada por el humano | Why: Playwright necesita ruta host
 - 1797023563 | CS-027 | latencia va en payload junto al chunk (evento chunk) | Why: court_scene_chunk es additionalProperties:false
+- 1797023796 | CS-027 | latency_ms en payload junto al chunk, evento chunk | Why: court_scene_chunk es estricto
