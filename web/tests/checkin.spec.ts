@@ -50,6 +50,7 @@ type Backend = {
   /** si es true, las lecturas REST de sessions fallan: solo Realtime puede avanzar la pantalla */
   failSessionReads: boolean;
   avatarRequests: { contentType: string; body: Row }[];
+  sessionQueries: string[];
 };
 
 /** Supabase + /api/avatar simulados: ninguna petición sale a la red real. */
@@ -65,6 +66,7 @@ async function mockBackend(page: Page, opts: { avatarFailures?: number } = {}): 
     pushSession: () => {},
     failSessionReads: false,
     avatarRequests: [],
+    sessionQueries: [],
   };
   const json = (route: Route, body: unknown, status = 200) =>
     route.fulfill({ status, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -117,6 +119,7 @@ async function mockBackend(page: Page, opts: { avatarFailures?: number } = {}): 
     }
     if (table === "sessions") {
       if (method === "GET") {
+        b.sessionQueries.push(url.search);
         if (b.failSessionReads) return json(route, { message: "lectura bloqueada por el test" }, 503);
         return json(route, b.session ? [b.session] : []);
       }
@@ -281,6 +284,22 @@ test("full_checkin_flow_reaches_on_court_screen", async ({ page }) => {
   // y cuando queda lista, lleva al resumen
   b.pushSession({ status: "ready", progress: 100 });
   await page.waitForURL(new RegExp(`/s/${SESSION_ID}$`), { timeout: 15_000 });
+});
+
+test("reload_while_processing_resumes_without_new_session", async ({ page }) => {
+  const b = await mockBackend(page);
+  b.player = { id: UID, player_code: CODE, display_name: "Jugador", avatar_spec: SPEC, selfie_path: `${UID}/selfie.jpg`, avatar_png_path: `${UID}/avatar.png` };
+  b.session = { id: SESSION_ID, player_id: UID, status: "processing", stage: "Siguiendo a los jugadores", progress: 40, error: null, started_at: new Date().toISOString() };
+  await page.goto("/c/demo-court");
+  await expect(page.getByTestId("step-oncourt")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("oncourt-status")).toContainText("Procesando");
+  expect(b.sessionInserts).toHaveLength(0);
+  // la búsqueda cubre las tres etapas activas y solo las últimas 3 h
+  const q = decodeURIComponent(b.sessionQueries[0]);
+  expect(q).toContain("status=in.(checked_in,recording,processing)");
+  const since = Date.parse(q.match(/started_at=gte\.([^&]+)/)![1]);
+  expect(Date.now() - since).toBeGreaterThan(3 * 3600_000 - 60_000);
+  expect(Date.now() - since).toBeLessThan(3 * 3600_000 + 60_000);
 });
 
 test("qr_screen_points_to_checkin", async ({ page }) => {
