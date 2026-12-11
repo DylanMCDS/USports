@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+__pycache__/
+.venv/
+*.pt
+worker/models/
+data/
+.DS_Store
+.pytest_cache/
+test-results/
+playwright-report/
