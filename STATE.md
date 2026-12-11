@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797024937
+Updated: 1797024950
 AVAILABLE: (29; last 12) ... CS-046 CS-047 CS-048 CS-049 CS-050 CS-051 CS-052 CS-053 CS-054 CS-055 CS-056 CS-040 
 CLAIMED: CS-044 
 BLOCKED: -
@@ -14,16 +14,16 @@ CS-024 | REVIEW | yorch12-1 | until 1797039286
 CS-025 | REVIEW | yorch12-2 | until 1797038465
 CS-027 | REVIEW | yorch12-1 | until 1797039265
 CS-039 | REVIEW | yorch12-3 | until 1797038449
-CS-043 | REVIEW | yorch12-4 | until 1797039337
+CS-043 | REVIEW | yorch12-4 | until 1797039350
 CS-044 | CLAIMED | yorch12-5 | until 1797027341
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797023953 | deadline decision/CS-025-1797022804/1797023704 | BLOCKED_OTHER_TASK | Option: Ampliar Paths con web/src/app/kit/scoreboard/page.tsx; Why: Playwright necesita una rut
 - 1797024049 | CS-039 | radialGradient por celda; mayor resto | Why: spec
 - 1797024109 | CS-027 | latency_ms en payload junto al chunk | Why: court_scene_chunk es estricto
 - 1797024303 | CS-040 | liberada por decisión del humano | Why: selecting_marker_seeks_reel necesita reel reproducible en /s/fixture: src llega null (sin NEXT_PUBLIC_SUPABASE_URL)
 - 1797024746 | CS-043 | 422 se reconoce por el mensaje del servidor (cuerpo entero): StepError no trae status y api.ts está fuera de Paths | Why: spec pide copy propio para foto d
+- 1797024950 | CS-043 | 422 por mensaje del servidor | Why: StepError sin status; api.ts fuera de Paths
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
