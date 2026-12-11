@@ -219,8 +219,6 @@ def make_recap(
 
 def stage(ctx) -> None:
     """Etapa de pipeline (CS-011): lee metrics/highlights de ctx.artifacts y el avatar del jugador."""
-    from usports.contracts import AvatarSpec
-
     metrics = SessionMetrics.model_validate(ctx.artifacts["metrics"])
     if not ctx.player.get("avatar_spec"):
         raise ValueError("El jugador no tiene avatar_spec para el recap")
