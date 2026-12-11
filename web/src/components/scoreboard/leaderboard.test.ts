@@ -22,6 +22,7 @@ describe("fastestNow", () => {
           if (t >= 5 && t < 5.25) return 25; // ráfaga: 3 cuadros
           if (t >= 5.25 && t < 5.65) return 0; // y se frena
           if (t >= 9) return 18;
+          if (t < 2) return 10; // arranca detrás de A
           return 15.5;
         },
       },
@@ -124,7 +125,8 @@ describe("eventsAt", () => {
   it("sprint_event_emitted_once", () => {
     const sprintsOf = (t: number) => eventsAt(scene, t).filter((e) => e.kind === "sprint" && e.trackId === 7);
     // El ruido alrededor del umbral no repite el aviso.
-    for (const t of times(2, 7.9)) expect(sprintsOf(t), `t=${t}`).toHaveLength(1);
+    expect(sprintsOf(2)).toHaveLength(0);
+    for (const t of times(2.1, 7.9)) expect(sprintsOf(t), `t=${t}`).toHaveLength(1);
     // El primer aviso nace en el flanco de subida y no se mueve.
     expect(sprintsOf(7.9)[0].t).toBe(2.1);
     // Tras bajar de verdad, un segundo sprint sí cuenta.
