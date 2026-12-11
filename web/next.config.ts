@@ -14,7 +14,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return process.env.VERCEL ? [] : vercelConfig.headers;
   },
-  /* config options here */
+  // resvg trae un addon nativo: se carga en runtime, no se empaqueta.
+  serverExternalPackages: ["@resvg/resvg-js"],
+  // Incluye las fuentes en la función que genera la tarjeta para compartir.
+  outputFileTracingIncludes: { "/api/share/[id]": ["./public/fonts/**"] },
   turbopack: {
     rules: {
       "*.css": {

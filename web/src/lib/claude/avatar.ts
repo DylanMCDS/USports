@@ -1,5 +1,5 @@
 import { AvatarSpecSchema, claudeSchema, type AvatarSpec } from "@/lib/contracts";
-import avatarJsonSchema from "../../../../contracts/avatar_spec.schema.json";
+import avatarJsonSchema from "@/lib/contracts/avatar_spec.schema.json";
 import { CLAUDE_BETA, CLAUDE_MODEL, type ClaudeClient } from "./client";
 
 export const AVATAR_SYSTEM_PROMPT = `Eres un asistente de estilo deportivo para un videojuego de basquetbol. Recibes una foto de una persona de cuerpo entero y devuelves una descripción paramétrica de su atuendo para dibujar un avatar 3D caricaturesco.
