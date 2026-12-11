@@ -20,7 +20,6 @@ export type Player = { id: string; player_code: string; avatar_spec: unknown; se
 export type SessionRow = { id: string; status: SessionStatus; stage: string | null; progress: number; error: string | null };
 export type SessionStatus = "checked_in" | "recording" | "processing" | "ready" | "failed";
 
-const ACTIVE = ["checked_in", "recording", "processing"] as const;
 const SESSION_COLS = "id, status, stage, progress, error";
 const PLAYER_COLS = "id, player_code, avatar_spec, selfie_path, avatar_png_path";
 
@@ -88,9 +87,13 @@ export async function getOrCreatePlayer(sb: SupabaseClient, uid: string): Promis
   return made.data[0] as Player;
 }
 
+/** Solo se reanuda un check-in reciente que sigue en `checked_in` (3 h). */
+const RESUME_WINDOW_MS = 3 * 60 * 60 * 1000;
+
 export async function findActiveSession(sb: SupabaseClient, uid: string, courtId: string): Promise<SessionRow | null> {
+  const since = new Date(Date.now() - RESUME_WINDOW_MS).toISOString();
   const { data, error } = await withTimeout(
-    sb.from("sessions").select(SESSION_COLS).eq("player_id", uid).eq("court_id", courtId).in("status", [...ACTIVE]).order("started_at", { ascending: false }).limit(1),
+    sb.from("sessions").select(SESSION_COLS).eq("player_id", uid).eq("court_id", courtId).eq("status", "checked_in").gte("started_at", since).order("started_at", { ascending: false }).limit(1),
     "Buscar tu sesión",
   );
   if (error) fail("No pudimos leer tu sesión", error);

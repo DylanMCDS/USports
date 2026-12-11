@@ -23,15 +23,27 @@ export default function OnCourt({ sb, session, spec, playerCode }: { sb: Supabas
 
   useEffect(() => {
     let stop = false;
+    let finished = false; // failed o ready: ya no hay nada que sondear
     const apply = (next: Partial<SessionRow> | null | undefined) => {
       if (stop || !next?.status) return;
+      if (next.status === "failed" || next.status === "ready") finished = true;
       setRow((prev) => ({ ...prev, ...next }));
     };
     const channel = sb
       .channel(`checkin-session-${session.id}`)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "sessions", filter: `id=eq.${session.id}` }, (p) => apply(p.new as SessionRow))
       .subscribe();
-    const poll = setInterval(() => void fetchSession(sb, session.id).then(apply), POLL_MS);
+    let inflight = false;
+    const poll = setInterval(() => {
+      if (finished) return clearInterval(poll);
+      if (inflight) return;
+      inflight = true;
+      void fetchSession(sb, session.id)
+        .then(apply)
+        .finally(() => {
+          inflight = false;
+        });
+    }, POLL_MS);
     return () => {
       stop = true;
       clearInterval(poll);

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { StepHeader } from "@/components/ui/StepHeader";
 import {
   StepError,
+  withTimeout,
   courtExists,
   createSession,
   findActiveSession,
@@ -118,9 +119,11 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
     setStep("camera");
   }, []);
 
+  const analyzing = useRef(false);
   const analyze = useCallback(
     async (blob: Blob) => {
-      if (!sb || !player) return;
+      if (!sb || !player || analyzing.current) return; // doble toque
+      analyzing.current = true;
       setStep("analyzing");
       setFailure(null);
       try {
@@ -135,6 +138,8 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
         setStep("reveal");
       } catch (e) {
         toError(e, "analyze");
+      } finally {
+        analyzing.current = false;
       }
     },
     [sb, player, toError],
@@ -149,9 +154,10 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
       if (done.current.pngPath === undefined) {
         try {
           const { toPng } = await import("@/components/avatar/toPng");
-          done.current.pngPath = await uploadAvatarPng(sb, player.id, await toPng(spec, { size: 768, pose: "celebrate" }));
+          const png = await withTimeout(toPng(spec, { size: 768, pose: "celebrate" }), "Generar la imagen de tu avatar", 10_000);
+          done.current.pngPath = await uploadAvatarPng(sb, player.id, png);
         } catch (e) {
-          console.error("[checkin] PNG del avatar", e);
+          console.warn("[checkin] se sigue sin PNG del avatar", e);
           done.current.pngPath = null; // la imagen es para compartir: no bloquea el check-in
         }
       }

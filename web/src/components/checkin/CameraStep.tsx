@@ -189,7 +189,7 @@ export default function CameraStep({ onPhoto }: { onPhoto: (photo: Blob) => void
             <span key={count} data-testid="countdown" className="num rise text-[160px] font-extrabold text-glow">{count}</span>
           </div>
         )}
-        {flash && <div className="absolute inset-0 bg-white" data-testid="flash" />}
+        {flash && <div className="absolute inset-0 bg-text" data-testid="flash" />}
       </div>
       {fileError && <p role="alert" className="px-4 pt-2 text-center text-body text-bad">{fileError}</p>}
       <BottomBar>

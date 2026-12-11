@@ -47,6 +47,9 @@ type Backend = {
   avatarFailuresLeft: number;
   /** cambia el estado de la sesión y lo empuja por Realtime (websocket falso) */
   pushSession(patch: Row): void;
+  /** si es true, las lecturas REST de sessions fallan: solo Realtime puede avanzar la pantalla */
+  failSessionReads: boolean;
+  avatarRequests: { contentType: string; body: Row }[];
 };
 
 /** Supabase + /api/avatar simulados: ninguna petición sale a la red real. */
@@ -60,6 +63,8 @@ async function mockBackend(page: Page, opts: { avatarFailures?: number } = {}): 
     avatarCalls: 0,
     avatarFailuresLeft: opts.avatarFailures ?? 0,
     pushSession: () => {},
+    failSessionReads: false,
+    avatarRequests: [],
   };
   const json = (route: Route, body: unknown, status = 200) =>
     route.fulfill({ status, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -111,7 +116,10 @@ async function mockBackend(page: Page, opts: { avatarFailures?: number } = {}): 
       }
     }
     if (table === "sessions") {
-      if (method === "GET") return json(route, b.session ? [b.session] : []);
+      if (method === "GET") {
+        if (b.failSessionReads) return json(route, { message: "lectura bloqueada por el test" }, 503);
+        return json(route, b.session ? [b.session] : []);
+      }
       if (method === "POST") {
         const row = parse();
         b.sessionInserts.push(row);
@@ -156,6 +164,8 @@ async function mockBackend(page: Page, opts: { avatarFailures?: number } = {}): 
 
   await page.route("**/api/avatar", async (route) => {
     b.avatarCalls += 1;
+    const req = route.request();
+    b.avatarRequests.push({ contentType: req.headers()["content-type"] ?? "", body: req.postDataJSON() as Row });
     if (b.avatarFailuresLeft > 0) {
       b.avatarFailuresLeft -= 1;
       return json(route, { error: "El servicio de avatares falló. Intenta de nuevo.", retryable: true }, 502);
@@ -245,6 +255,10 @@ test("full_checkin_flow_reaches_on_court_screen", async ({ page }) => {
   await page.waitForTimeout(3500); // termina el revelado antes de la captura
   await shot(page, "06-revelado");
   expect(b.uploads.some((u) => u.startsWith(`selfies/${UID}/`))).toBe(true);
+  // /api/avatar recibe JSON con la ruta de la foto, nunca la foto en multipart
+  expect(b.avatarRequests).toHaveLength(1);
+  expect(b.avatarRequests[0].contentType).toContain("application/json");
+  expect(b.avatarRequests[0].body).toEqual({ selfie_path: expect.stringMatching(new RegExp(`^${UID}/selfie\\.`)) });
 
   await page.getByRole("button", { name: "Entrar a la cancha" }).click();
   await expect(page.getByTestId("step-oncourt")).toBeVisible({ timeout: 30_000 });
@@ -256,7 +270,9 @@ test("full_checkin_flow_reaches_on_court_screen", async ({ page }) => {
   await page.waitForTimeout(1500);
   await shot(page, "07-en-cancha");
 
-  // Realtime: la sesión pasa a processing y la pantalla lo refleja
+  // Realtime: sin lecturas REST de sessions, solo el websocket puede avanzar la pantalla
+  b.failSessionReads = true;
+  await page.waitForTimeout(3500); // un ciclo de sondeo completo fallando
   b.pushSession({ status: "processing", stage: "Siguiendo a los jugadores", progress: 40 });
   await expect(page.getByTestId("oncourt-status")).toContainText("Procesando", { timeout: 15_000 });
   await page.waitForTimeout(1000);
