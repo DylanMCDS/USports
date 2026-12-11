@@ -506,7 +506,7 @@ export default function VirtualCourt3D({
             <span data-track-name style={{ fontSize: 21, fontWeight: 700, letterSpacing: "0.02em" }}>
               {names.get(p.track_id)}
             </span>
-            <span style={{ fontSize: 28, fontWeight: 800 }}>
+            <span style={{ fontSize: 38, fontWeight: 800 }}>
               <span
                 ref={(el) => {
                   labelSlot(p.track_id).speed = el;
@@ -514,7 +514,7 @@ export default function VirtualCourt3D({
               >
                 0.0
               </span>
-              <span style={{ fontFamily: "var(--font-body)", fontSize: 14, fontWeight: 500, marginLeft: 3 }}>km/h</span>
+              <span style={{ fontFamily: "var(--font-body)", fontSize: 21, fontWeight: 500, marginLeft: 4 }}>km/h</span>
             </span>
           </div>
         ))}
