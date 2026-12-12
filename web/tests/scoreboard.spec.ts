@@ -13,7 +13,7 @@ test("scoreboard_renders_fixture_at_1080p", async ({ page }) => {
   await expect(panel).toBeVisible();
 
   const hero = page.getByTestId("scoreboard-hero");
-  await expect(hero).toContainText("Más rápido ahora");
+  await expect(hero).toContainText("Líder de velocidad");
   await expect(hero).toContainText("US-7F3K");
   const speed = page.getByTestId("hero-speed");
   await expect(speed).toHaveText("27.4");

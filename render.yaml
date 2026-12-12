@@ -1,0 +1,30 @@
+# Blueprint de Render (plan gratis) para la web Next.js. El worker sigue en Vercel.
+# Las variables con sync: false NO llevan valor aqui: se pegan en el panel de Render.
+services:
+  - type: web
+    name: courtside-web
+    runtime: node
+    plan: free
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    branch: main
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: WORKER_URL
+        sync: false
+      - key: WORKER_TOKEN
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
