@@ -240,3 +240,51 @@ test("example_demo_reaches_summary", async ({ page }) => {
   }).toPass({ timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Resumen simulado" })).toBeVisible();
 });
+
+/** Pantalla de la cancha (tablet): la RPC court_events y las imágenes públicas están simuladas. */
+async function openTablet(browser: Browser) {
+  const context = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+  const page = await context.newPage();
+  const events: Row[] = [];
+  const tablet = { polls: 0, push: (e: Row) => void events.push(e) };
+  await page.route(/\/storage\/v1\/object\/public\/avatars\//, (route) => route.fulfill({ status: 200, headers: CORS, contentType: "image/png", body: PIXEL }));
+  await page.route(/\/rest\/v1\/rpc\/court_events/, async (route) => {
+    const req = route.request();
+    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+    tablet.polls += 1;
+    const { after_seq } = req.postDataJSON() as { after_seq: number };
+    await route.fulfill({
+      status: 200,
+      headers: CORS,
+      contentType: "application/json",
+      body: JSON.stringify(events.filter((e) => (e.seq as number) > after_seq)),
+    });
+  });
+  await page.goto("/court/demo-court/qr");
+  await expect(page.getByTestId("qr-code").first()).toBeVisible();
+  // la pantalla ya tomó su línea base: lo anterior a ella no se anuncia
+  await expect.poll(() => tablet.polls, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
+  return { context, page, tablet };
+}
+
+test("tablet_shows_avatar_preview_after_reveal", async ({ page, browser }) => {
+  const { context, page: court, tablet } = await openTablet(browser);
+  try {
+    await mockBackend(page);
+    await page.goto("/c/demo-court");
+    await checkIn(page);
+
+    // al entrar a la cancha, el worker/BD publica el evento avatar_ready con los datos públicos del jugador
+    tablet.push({ seq: 1, kind: "avatar_ready", court_id: "demo-court", player_code: CODE, alias: "Sofi", at: new Date().toISOString(), avatar_spec: SPEC, avatar_png_path: `${CODE}/avatar.png` });
+
+    const preview = court.getByTestId("arrival-preview");
+    await expect(preview).toBeVisible({ timeout: 10_000 });
+    await expect(preview.getByTestId("arrival-code")).toHaveText(CODE);
+    await expect(preview.getByTestId("arrival-qr")).toBeInViewport();
+    // y después regresa al QR para el siguiente jugador
+    await expect(preview).toHaveCount(0, { timeout: 15_000 });
+    await expect(court.getByTestId("qr-code")).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
