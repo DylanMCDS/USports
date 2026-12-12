@@ -1,12 +1,12 @@
 # STATE
 
 Phase: execution
-Updated: 1797042319
+Updated: 1797042870
 AVAILABLE: (25; last 12) ... CS-041 CS-046 CS-047 CS-048 CS-049 CS-050 CS-051 CS-052 CS-053 CS-054 CS-055 CS-056 
 CLAIMED: -
 BLOCKED: -
-REVIEW: CS-024 CS-027 CS-032 CS-039 CS-040 CS-042 CS-043 CS-044 CS-045 
-INTEGRATED: CS-013 CS-022 CS-025 
+REVIEW: CS-024 CS-027 CS-032 CS-039 CS-040 CS-042 CS-043 CS-044 
+INTEGRATED: CS-013 CS-022 CS-025 CS-045 
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
@@ -18,7 +18,6 @@ CS-040 | REVIEW | jaavrj-3 | until 1797043861
 CS-042 | REVIEW | jaavrj-2 | until 1797043311
 CS-043 | REVIEW | yorch12-4 | until 1797039350
 CS-044 | REVIEW | yorch12-5 | until 1797039641
-CS-045 | REVIEW | jaavrj-1 | until 1797042073
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
