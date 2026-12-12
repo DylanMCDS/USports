@@ -60,4 +60,5 @@ Subagent-Burst-Per-Minute: 6
 Max-Worktree-Agents: 6
 Blackbox: on
 Additive-Paths: docs/shots/, .uak-shots/
+Merge-Engine-Checks: gates
 ```

@@ -534,3 +534,28 @@ def test_root_y_is_meters_and_chunk_optionals_reject_null():
         with pytest.raises(ValidationError):
             c.CourtSceneChunk.model_validate({**chunk, key: None})
     assert "players" not in c.CourtSceneChunk.model_validate(chunk).to_json()
+
+
+def test_null_fixture_validates_in_zod_and_pydantic():
+    """CS-036: solo jumps, max_jump_cm, shots_estimated y top_speed_kmh aceptan null («no medido»)."""
+    from pydantic import ValidationError
+
+    from usports import contracts as c
+
+    nullable = ("jumps", "max_jump_cm", "shots_estimated", "top_speed_kmh")
+    raw = load(FIXTURES / "session_metrics_unmeasured.json")
+    assert all(raw[k] is None for k in nullable)
+    schema = load(SCHEMAS / "session_metrics.schema.json")
+    assert validate(raw, schema) == []
+    m = c.SessionMetrics.model_validate(raw)
+    assert all(getattr(m, k) is None for k in nullable)
+    # el null se conserva al serializar (no se omite): sigue siendo «no medido»
+    assert m.to_json() == raw
+    # nada más acepta null
+    for k in schema["required"]:
+        if k in nullable:
+            continue
+        bad = {**raw, k: None}
+        assert validate(bad, schema) != [], k
+        with pytest.raises(ValidationError):
+            c.SessionMetrics.model_validate(bad)
