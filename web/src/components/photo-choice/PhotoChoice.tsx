@@ -139,8 +139,13 @@ export default function PhotoChoice({ courtId, playerCode, onPhone, onTabletPhot
   if (phase === "waiting" || phase === "requesting") {
     return (
       <main className={shell}>
+        {phase === "waiting" && (
+          <p aria-hidden className="font-display text-[96px] font-extrabold leading-none text-accent tabular-nums">
+            {ahead > 0 ? ahead : "1"}
+          </p>
+        )}
         <div role="status" aria-live="polite" className="flex flex-col gap-2">
-          <h1 className="font-display text-[38px] font-extrabold leading-tight">
+          <h1 className="font-display text-h2 font-extrabold leading-tight">
             {phase === "requesting" ? "Pidiendo tu turno…" : ahead > 0 ? before(ahead) : "Ponte frente a la tablet · eres el siguiente"}
           </h1>
           <p className="text-text-2">
@@ -158,7 +163,7 @@ export default function PhotoChoice({ courtId, playerCode, onPhone, onTabletPhot
     return (
       <main className={shell}>
         <div role="status" aria-live="polite" className="flex flex-col gap-2">
-          <h1 className="font-display text-[38px] font-extrabold leading-tight">Se acabó tu turno</h1>
+          <h1 className="font-display text-h2 font-extrabold leading-tight">Se acabó tu turno</h1>
           <p className="text-text-2">Pide otro turno en la tablet o tómate la foto con tu celular.</p>
         </div>
         <div className="flex flex-col gap-3">
@@ -173,10 +178,10 @@ export default function PhotoChoice({ courtId, playerCode, onPhone, onTabletPhot
     );
   }
 
-  const option = "flex min-h-24 w-full flex-col items-start justify-center gap-1 rounded-tile px-6 py-4 text-left";
+  const option = "flex min-h-[18dvh] w-full flex-col items-start justify-center gap-2 rounded-tile px-6 py-5 text-left";
   return (
     <main className={shell}>
-      <h1 className="font-display text-[38px] font-extrabold leading-tight">¿Dónde te tomas la foto?</h1>
+      <h1 className="font-display text-h2 font-extrabold leading-tight">¿Dónde te tomas la foto?</h1>
       {error && (
         <p role="alert" className="text-bad">
           {error}
@@ -186,7 +191,7 @@ export default function PhotoChoice({ courtId, playerCode, onPhone, onTabletPhot
         <button
           type="button"
           onClick={() => void requestTurn()}
-          className={`${option} bg-accent text-accent-ink shadow-[0_8px_28px_-8px_color-mix(in_srgb,var(--accent)_70%,transparent)] transition-transform duration-[160ms] active:scale-[0.97]`}
+          className={`${option} bg-accent text-accent-ink transition-transform duration-[160ms] active:scale-[0.97]`}
         >
           <span className="text-lead font-bold">En la tablet de la cancha</span>
           <span className="text-body">Ponte frente a ella, sin sacar tu celular</span>
