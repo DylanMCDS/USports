@@ -193,8 +193,8 @@ function Session({
         )}
         <Silhouette className="pointer-events-none absolute inset-0 m-auto h-[88%] opacity-80" />
         {count !== null && (
-          <div className="absolute inset-0 grid place-items-center bg-bg/40" aria-live="assertive">
-            <span key={count} data-testid="countdown" className="num rise text-[160px] font-extrabold text-glow">{count}</span>
+          <div className="absolute inset-x-0 bottom-6 grid place-items-center" aria-live="assertive">
+            <span key={count} data-testid="countdown" className="num rise rounded-full bg-bg/85 px-8 text-[96px] font-extrabold leading-tight text-text">{count}</span>
           </div>
         )}
         {flash && <div className="absolute inset-0 bg-text" data-testid="flash" />}
@@ -202,7 +202,8 @@ function Session({
           <div className="absolute inset-0 bg-bg">
             {/* eslint-disable-next-line @next/next/no-img-element -- foto en memoria (blob:), se libera al borrarla */}
             <img data-testid="kiosk-photo-preview" src={photo.url} alt="Tu foto" className="h-full w-full object-cover" />
-            <div className="absolute inset-x-0 bottom-0 p-4">
+            <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-bg/90 p-4">
+              <p role="status" className="text-center text-body text-text-2">Foto lista · se borra en 2 s</p>
               <Button
                 full
                 variant="ghost"

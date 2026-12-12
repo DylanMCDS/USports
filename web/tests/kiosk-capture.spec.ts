@@ -4,7 +4,7 @@ import { test, expect, type Page } from "@playwright/test";
 // CS-053: la tablet de la cancha toma la foto de cuerpo entero. Cámara falsa de Chromium; la RPC
 // `court_events` y la subida de la foto están simuladas: ninguna petición sale a la red real.
 test.use({
-  viewport: { width: 1280, height: 800 },
+  viewport: { width: 1280, height: 720 },
   permissions: ["camera"],
   launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] },
 });
@@ -58,6 +58,9 @@ test("starts_capture_when_player_turn_arrives", async ({ page }) => {
   await expect(session.locator("svg").first()).toBeVisible(); // silueta guía
   await expect(session.getByTestId("countdown")).toBeVisible({ timeout: 15_000 });
   await page.screenshot({ path: path.join(SHOTS, "tablet-countdown.png") });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(session.getByTestId("countdown")).toBeVisible();
+  await page.screenshot({ path: path.join(SHOTS, "tablet-390.png") });
 });
 
 test("uploads_with_tablet_token", async ({ page }) => {
