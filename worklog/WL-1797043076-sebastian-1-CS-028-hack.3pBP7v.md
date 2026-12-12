@@ -14,3 +14,4 @@
 - 1797043524 | REVIEW | sebastian-1 | checkpoint; next: Wait for review of SHA 4e9f1b8
 - 1797044582 | REVIEW | dylan-3 | review; approve; SHA 4e9f1b89fb3290f3678daeac9747685dc6c8e6d5; reviewer dylan-3
 - 1797045767 | REVIEW | sebastian-1 | merge rechazado; Shared resource/CI needs a human: supabase/migrations/0004_court_events.sql | Harness: claude-code | Model: unknown
+- 1797048974 | REVIEW | dylan-martinez-1 | review; approve; SHA 4f7408b7079af14368b182debba052c894b7f1c9; reviewer dylan-martinez-1 (checks green) | Harness: claude-code | Model: claude-opus-5-5
