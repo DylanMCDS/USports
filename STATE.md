@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797048021
+Updated: 1797048032
 AVAILABLE: (21; last 12) ... CS-041 CS-046 CS-047 CS-048 CS-049 CS-050 CS-051 CS-052 CS-053 CS-054 CS-055 CS-056 
 CLAIMED: CS-027 CS-033 CS-042 
 BLOCKED: -
@@ -20,11 +20,11 @@ CS-044 | REVIEW | yorch12-5 | until 1797039641
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797037444 | deadline queue-lock/hack.94ZlZU-dylan-1-CS-032/1797037444 | HUMAN | Lock lease expired; revalidate before merging
 - 1797039271 | deadline queue-lock/hack.028sZ1-dylan-2-CS-045/1797039270 | HUMAN | Lock lease expired; revalidate before merging
 - 1797041173 | deadline queue-lock/hack.4YhhIK-dylan-3-CS-044/1797041168 | HUMAN | Lock lease expired; revalidate before merging
 - 1797043524 | CS-028 | RPC devuelve un solo jsonb como get_shared_session | Why: formato ya probado con supabase-js en data.ts
 - 1797048014 | CS-033 | Gate en route.ts (handler fuera de Paths); recording embebida con test contra el bundle | Why: Paths limitados
+- 1797048032 | extend CS-042 | dylan-martinez-1 | +web/src/app/s/[id]/page.tsx | Why: La vista pública necesita montarse en la ruta para su test (ticket: «CS-038 decide si es el 
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
