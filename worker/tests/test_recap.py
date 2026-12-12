@@ -148,3 +148,62 @@ def test_template_passes_when_three_zone_largest(metrics, highlights):
     out = recap_mod.template_recap(m, highlights)
     assert "línea de tres" in out.bullets[2]
     assert recap_mod.numbers_ok(out, m, highlights)
+
+
+# --- CS-037: insignias con umbrales exactos ------------------------------------
+_QUIET = {"top_speed_kmh": 10.0, "max_jump_cm": 10.0, "distance_m": 100.0, "shots_estimated": 0,
+          "on_court_s": 60, "sprints": 0, "jumps": 0}
+
+# (id, métrica, valor que NO da la insignia, valor que SÍ la da, regla)
+_EDGES = [
+    ("turbo", "top_speed_kmh", 25.0, 25.1, "Más de 25 km/h"),
+    ("resortes", "max_jump_cm", 50.0, 50.1, "Salto de más de 50 cm"),
+    ("motor", "distance_m", 3000.0, 3000.1, "Más de 3 km"),
+    ("gatillo", "shots_estimated", 9, 10, "10 tiros o más"),
+    ("incansable", "on_court_s", 1800, 1801, "Más de 30 min en cancha"),
+    ("rayo", "sprints", 14, 15, "15 sprints o más"),
+    ("volador", "jumps", 29, 30, "30 saltos o más"),
+]
+
+
+def _quiet(metrics, **changes):
+    return metrics.model_copy(update={**_QUIET, **changes})
+
+
+def _ids(m):
+    return [b.id for b in recap_mod.compute_badges(m)]
+
+
+@pytest.mark.parametrize("badge_id,field,below,at,rule", _EDGES)
+def test_awards_each_badge_at_its_threshold(metrics, badge_id, field, below, at, rule):
+    assert _ids(_quiet(metrics)) == []
+    assert _ids(_quiet(metrics, **{field: at})) == [badge_id]
+    rules = {r.id: r for r in recap_mod.BADGE_RULES}
+    assert rules[badge_id].rule == rule
+
+
+@pytest.mark.parametrize("badge_id,field,below,at,rule", _EDGES)
+def test_does_not_award_just_below_threshold(metrics, badge_id, field, below, at, rule):
+    assert badge_id not in _ids(_quiet(metrics, **{field: below}))
+
+
+def test_null_metric_awards_nothing(metrics):
+    nulls = {"top_speed_kmh": None, "max_jump_cm": None, "shots_estimated": None, "jumps": None}
+    assert _ids(_quiet(metrics, **nulls)) == []
+    # una métrica no medida no impide premiar las medidas
+    assert _ids(_quiet(metrics, **nulls, sprints=15)) == ["rayo"]
+
+
+def test_full_recap_with_unmeasured_metrics(avatar, highlights):
+    m = SessionMetrics.model_validate(_load("session_metrics_unmeasured.json"))
+    r = recap_mod.template_recap(m, highlights)
+    text = " ".join([r.title, r.headline, *r.bullets, r.coach_tip])
+    assert "None" not in text and "nan" not in text
+    assert "0 km/h" not in text and "0 cm" not in text and "0 saltos" not in text and "0 veces" not in text
+    assert "no se pudo medir" in text
+    assert recap_mod.numbers_ok(r, m, highlights)
+    # el camino con Claude (pide los hechos con null) tampoco debe romper
+    client = FakeClient(error=RuntimeError("sin red"))
+    assert recap_mod.make_recap(m, avatar, highlights, client=client).bullets == r.bullets
+    facts = recap_mod._facts(m, avatar, highlights, [])
+    assert facts["metrics"]["top_speed_kmh"] is None

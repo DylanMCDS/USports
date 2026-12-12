@@ -73,7 +73,7 @@ export function IntensityChart({ series, highlights }: { series: { t: number; sp
               onClick={() => select(h, i)}
               className="num absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-caption font-extrabold"
               style={{ left: `${(h.start_s / tMax) * 100}%`, top: `${(yAt(h.start_s) / H) * 100}%`, background: "var(--bg)", borderColor: "var(--glow)", color: "var(--glow)" }}
-              aria-label={`${KIND[h.kind]} en ${mmss(h.start_s)}: ${h.caption}`}
+              aria-label={`${i + 1}. ${KIND[h.kind]} en ${mmss(h.start_s)}: ${h.caption}`}
               title={`${KIND[h.kind]} · ${mmss(h.start_s)}`}
             >
               {i + 1}

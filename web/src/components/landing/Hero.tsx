@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { HeroStage } from "./HeroStage";
+import { shareStats } from "@/components/summary/SummaryView";
 import type { LandingExample } from "./fixtures";
 import { EXAMPLE_HREF } from "./links";
 
@@ -35,8 +36,8 @@ export function Hero({ example }: { example: LandingExample }) {
               <span className="font-body text-lead font-medium text-text-2">km</span>
             </p>
             <p className="text-body text-text-2">
-              <span className="num font-extrabold text-text">{m.top_speed_kmh.toFixed(1)}</span> km/h máx. ·{" "}
-              <span className="num font-extrabold text-text">{m.jumps}</span> saltos
+              <span className="num font-extrabold text-text">{shareStats(m).topSpeed}</span> km/h máx. ·{" "}
+              <span className="num font-extrabold text-text">{shareStats(m).jumps}</span> saltos
             </p>
             <p className="w-full text-caption text-text-2">Ejemplo con datos de muestra · estimado por visión</p>
           </div>
