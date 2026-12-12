@@ -66,7 +66,6 @@ const HALF_BODY_COPY = "Aléjate un poco, queremos verte de cuerpo entero";
 
 const STEP_NUMBER: Record<Step, number> = { boot: 1, camera: 1, review: 2, analyzing: 2, style: 3, reveal: 3, oncourt: 4, error: 2 };
 
-
 export default function CheckinFlow({ courtId }: { courtId: string }) {
   const sb = useMemo(() => {
     try {
