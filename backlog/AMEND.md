@@ -75,3 +75,17 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Freeze-Allowed:** no
 - **Acceptance:** Con top_speed_kmh, jumps o max_jump_cm en null (contrato de CS-036), el resumen muestra «—» sin unidad y la tarjeta para compartir «—», sin errores de tipos, El código compila igual antes y después de integrar CS-036, para que CS-036 entre sin romper el build
 - **Verify:** `bash -c "cd web && npx vitest run src/components/summary/unmeasured.test.ts && npx next typegen && npx tsc --noEmit && npx playwright test tests/summary-public.spec.ts"`
+## CS-031 · README, licencias y entrega con comprobante
+
+- **Type:** docs
+- **Priority:** P1
+- **Estimate:** 45 min
+- **Rubric / Spec:** C5 · UTSports US-065
+- **Depends on:** CS-016
+- **Paths:** README.md, docs/LICENSES.md, docs/ENTREGA.md
+- **Freeze-Allowed:** yes
+- **Test-First:** no (docs)
+- **Acceptance:** `README.md` en inglés, con capturas reales. Incluye:, setup (`make setup`, `uv sync`, `npm ci`);, las variables de los `.env.example`, sin valores;, cómo correr la demo, con un enlace a `docs/RUNBOOK.md` y al modo ejemplo de CS-033;, qué métricas son estimadas., `docs/LICENSES.md` cubre:, el modelo de visión y sus pesos (verificar la licencia en los metadatos del paquete `ultralytics` y anotarla);, las fuentes;, el modelo 3D (primitivas propias);, el video y la foto de ejemplo, con su permiso (CS-032)., `docs/ENTREGA.md`: las reglas del evento revisadas contra la fuente oficial y la entrega hecha en cada plataforma, con su comprobante (enlace o captura).
+- **Verify:** `bash -c "test -s README.md && test -s docs/LICENSES.md && test -s docs/ENTREGA.md"`
+- **Next step:** juntar las licencias de `worker/pyproject.toml` y `web/package.json`
+

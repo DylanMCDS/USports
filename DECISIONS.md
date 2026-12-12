@@ -65,3 +65,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797096075 | CS-062 | follow-up of CS-038 by jaavrj-2: Montar summary/badges en SummaryView: BadgeList, CoachTip y SecondaryMetrics reemplazan insignias y tip; conserva bullets y la vista publica sin tip | Why: same Paths, no scope change
 - 1797097096 | CS-048 | latido y miniatura en hilo propio; URL de cámara redactada en logs de live_source | Why: courts es de lectura pública y live_source registra la URL
 - 1797097813 | CS-017 | no tocar prod ni la foto; video recomprimido a 30MB solo para probar | Why: prod falla en 2 puntos fuera de mis Paths
+- 1797098745 | plan --amend | Jorge/Jorge | amended: CS-031 | Why: scope or criteria fixed before review
