@@ -13,6 +13,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797045404	status	-	0	-	18835	-	claude-code
 1797045433	status	CS-040	0	-	22446	-	claude-code
 1797045813	hook-digest	-	0	-	20750	-	claude-code
@@ -163,3 +164,19 @@
 1797093371	claim	CS-041	0	-	51911	cs027-fix-1	claude-code
 1797093403	status	CS-037	0	-	113846	-	claude-code
 1797093406	inbox	-	0	-	33771	cs027-fix-1	claude-code
+1797093413	map	-	0	-	1091	cs027-fix-1	claude-code
+1797093440	hook-digest	-	0	-	30075	-	claude-code
+1797093475	next	-	0	-	51481	-	claude-code
+1797093508	status	-	0	-	31863	-	claude-code
+1797093515	handover	CS-041	3	conflict	27831	cs027-fix-1	claude-code
+1797093517	wait	CS-037	4	-	570926	jaavrj-1	claude-code
+1797093547	handover	CS-041	3	conflict	26582	cs027-fix-1	claude-code
+1797093551	status	CS-037	0	-	34121	-	claude-code
+1797093590	release	CS-041	0	-	37653	cs027-fix-1	claude-code
+1797093600	claim	CS-041	2	error	1836	jaavrj-2	claude-code
+1797093681	claim	CS-041	0	-	77007	jaavrj-2	claude-code
+1797093691	review	CS-037	3	review-locked	123200	jabi_reviewer1	claude-code
+1797093717	wait	CS-037	0	-	167196	jaavrj-1	claude-code
+1797093720	status	CS-041	0	-	37632	jaavrj-2	claude-code
+1797093731	status	CS-037	0	-	34281	-	claude-code
+1797093882	red	CS-041	0	-	5848	jaavrj-2	claude-code
