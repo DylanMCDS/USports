@@ -1,18 +1,18 @@
 # STATE
 
 Phase: execution
-Updated: 1797092489
+Updated: 1797092412
 AVAILABLE: CS-030 CS-031 CS-041 CS-048 CS-049 CS-050 CS-051 CS-052 CS-053 CS-054 CS-055 
-CLAIMED: CS-037 CS-058 
+CLAIMED: CS-058 
 BLOCKED: CS-017 CS-046 
-REVIEW: CS-034 CS-047 
+REVIEW: CS-034 CS-037 CS-047 
 INTEGRATED: (25; last 12) ... CS-038 CS-039 CS-040 CS-042 CS-043 CS-044 CS-045 CS-056 CS-057 CS-059 CS-060 CS-061 
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 CS-017 | BLOCKED | dylan-1 | until 1797095155
 CS-034 | REVIEW | dylan-2 | until 1797106858
-CS-037 | CLAIMED | jaavrj-1 | until 1797094663
+CS-037 | REVIEW | jaavrj-1 | until 1797106812
 CS-046 | BLOCKED | sebastian-2 | until 1797056859 (EXPIRED: release --expired --read-summary TOKEN)
 CS-047 | REVIEW | dylan-2 | until 1797106862
 CS-058 | CLAIMED | sebastian-5 | until 1797053048 (EXPIRED: release --expired --read-summary TOKEN)
