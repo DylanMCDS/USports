@@ -36,3 +36,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797048014 | CS-033 | Gate en route.ts (handler fuera de Paths); recording embebida con test contra el bundle | Why: Paths limitados
 - 1797048032 | extend CS-042 | dylan-martinez-1 | +web/src/app/s/[id]/page.tsx | Why: La vista pública necesita montarse en la ruta para su test (ticket: «CS-038 decide si es el dueño y lo monta»): solo un ?public=1 provisional; CS-038 está libre y lo reemplaza por la decisión real de dueño
 - 1797048129 | extend CS-042 | dylan-martinez-1 | +web/src/components/summary/SummaryView.tsx | Why: La vista pública necesita montarse en la ruta para su test (ticket: «CS-038 decide si es el dueño y lo monta»): solo un ?public=1 provisional; CS-038 está libre y lo reemplaza por la decisión real de dueño
+- 1797049828 | CS-026 | Fuentes inyectables en window (Realtime, check-ins, Wake Lock) para pruebas | Why: Los tests no llaman a la red y CS-028 se conecta sin tocar la pantalla
