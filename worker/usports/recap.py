@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import logging
+import operator
 import re
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .settings import get_settings
 from .contracts import AvatarSpec, Badge, Highlight, Recap, SessionMetrics
@@ -57,20 +59,37 @@ def claude_schema(schema: Any) -> Any:
 
 
 # --- Badges -------------------------------------------------------------------
-# (id, icono, etiqueta por defecto, regla). El orden es la prioridad; máximo 4.
-_BADGE_RULES = [
-    ("turbo", "bolt", "Turbo", lambda m: m.top_speed_kmh > 25),
-    ("resortes", "arrow-up", "Resortes", lambda m: m.max_jump_cm > 50),
-    ("motor", "route", "Motor", lambda m: m.distance_m > 3000),
-    ("gatillo", "target", "Gatillo", lambda m: m.shots_estimated >= 10),
-    ("incansable", "timer", "Incansable", lambda m: m.on_court_s > 30 * 60),
-    ("rayo", "bolt", "Rayo", lambda m: m.sprints >= 15),
-    ("volador", "wind", "Volador", lambda m: m.jumps >= 30),
-]
+@dataclass(frozen=True)
+class BadgeRule:
+    """Regla declarativa: `metric op threshold`. `rule` es el texto que muestra la UI (CS-041)."""
+
+    id: str
+    icon: str
+    label: str
+    metric: str
+    op: Callable[[float, float], bool]
+    threshold: float
+    rule: str
+
+    def applies(self, metrics: SessionMetrics) -> bool:
+        value = getattr(metrics, self.metric)
+        return value is not None and self.op(value, self.threshold)  # None = no medido: sin insignia
+
+
+# El orden es la prioridad; máximo 4 insignias.
+BADGE_RULES: tuple[BadgeRule, ...] = (
+    BadgeRule("turbo", "bolt", "Turbo", "top_speed_kmh", operator.gt, 25, "Más de 25 km/h"),
+    BadgeRule("resortes", "arrow-up", "Resortes", "max_jump_cm", operator.gt, 50, "Salto de más de 50 cm"),
+    BadgeRule("motor", "route", "Motor", "distance_m", operator.gt, 3000, "Más de 3 km"),
+    BadgeRule("gatillo", "target", "Gatillo", "shots_estimated", operator.ge, 10, "10 tiros o más"),
+    BadgeRule("incansable", "timer", "Incansable", "on_court_s", operator.gt, 30 * 60, "Más de 30 min en cancha"),
+    BadgeRule("rayo", "bolt", "Rayo", "sprints", operator.ge, 15, "15 sprints o más"),
+    BadgeRule("volador", "wind", "Volador", "jumps", operator.ge, 30, "30 saltos o más"),
+)
 
 
 def compute_badges(metrics: SessionMetrics) -> list[Badge]:
-    out = [Badge(id=i, label=label, emoji_free_icon=icon) for i, icon, label, rule in _BADGE_RULES if rule(metrics)]
+    out = [Badge(id=r.id, label=r.label, emoji_free_icon=r.icon) for r in BADGE_RULES if r.applies(metrics)]
     return out[:4]
 
 
