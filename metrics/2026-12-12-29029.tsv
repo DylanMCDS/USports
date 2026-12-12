@@ -1,6 +1,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797045664	status	-	0	-	11000	-	claude-code
 1797045684	merge	CS-039	0	-	248000	dylan-1	claude-code
 1797045957	merge	CS-043	0	-	87000	dylan-1	claude-code
@@ -158,3 +159,9 @@
 1797050788	review	CS-026	0	-	674000	dylan-3	claude-code
 1797050820	status	CS-026	0	-	13000	dylan-3	claude-code
 1797050822	status	CS-057	0	-	14000	dylan-2	claude-code
+1797050823	status	CS-027	0	-	49000	-	claude-code
+1797050842	status	CS-026	0	-	42000	dylan-3	claude-code
+1797050884	review	CS-027	0	-	10000	dylan-martinez-1	claude-code
+1797050894	review	CS-027	0	-	70000	dylan-martinez-1	claude-code
+1797050964	merge	CS-027	3	-	11000	dylan-martinez-1	claude-code
+1797050954	review	CS-026	3	head-moved	24000	dylan-3	claude-code
