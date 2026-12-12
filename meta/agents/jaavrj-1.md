@@ -1,11 +1,11 @@
 # jaavrj-1
 Agent: jaavrj-1
 Started: 1797027456
-Events: 6
-Events-Since-Checkpoint: 6
-Checkpoints: 0
+Events: 7
+Events-Since-Checkpoint: 0
+Checkpoints: 1
 Sessions: 3
-Last-Checkpoint: 0
+Last-Checkpoint: 1797092912
 Human: JaavRJ
 Last-Session: jaavrj-1-1797091960
-Updated: 1797092412
+Updated: 1797092912

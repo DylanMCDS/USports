@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797092711
+Updated: 1797092912
 AVAILABLE: CS-030 CS-031 CS-041 CS-048 CS-049 CS-050 CS-051 CS-052 CS-053 CS-054 CS-055 
 CLAIMED: CS-058 
 BLOCKED: CS-017 CS-046 
@@ -12,18 +12,18 @@ CANCELLED: -
 Claims (first 24; status --task ID shows detail):
 CS-017 | BLOCKED | dylan-1 | until 1797095155
 CS-034 | REVIEW | dylan-2 | until 1797106858
-CS-037 | REVIEW | jaavrj-1 | until 1797106812
+CS-037 | REVIEW | jaavrj-1 | until 1797107312
 CS-046 | BLOCKED | sebastian-2 | until 1797056859 (EXPIRED: release --expired --read-summary TOKEN)
 CS-047 | REVIEW | dylan-2 | until 1797106862
 CS-058 | CLAIMED | sebastian-5 | until 1797053048 (EXPIRED: release --expired --read-summary TOKEN)
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797054311 | CS-061 | prefijo 'N. ' en el aria-label | Why: WCAG 2.5.3 label-in-name
 - 1797056331 | CS-017 | foto con permiso via PLAYER_PHOTO | Why: /api/avatar rechaza figuras sinteticas (422)
 - 1797056905 | deadline lease/CS-046/1797056859 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797066658 | CS-038 | loadSummaryState + fixtures 1/unmeasured/unconfirmed; Source tooltip wrapper | Why: no tocar StatTile ni RPC
 - 1797069547 | deadline lease/CS-038/1797069358 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1797092912 | CS-037 | tomada de sebastian-4 con lease vencido, a pedido de dylan-1 (#247) | Why: desbloquea CS-034 y CS-062
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
