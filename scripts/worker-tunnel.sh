@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Plan B de la demo: worker en la Mac (MPS) expuesto con un túnel de Cloudflare. CS-019.
-# Uso: scripts/worker-tunnel.sh   (Ctrl-C detiene ambos). Luego: cambiar WORKER_URL en Vercel por la URL impresa.
+# Uso: scripts/worker-tunnel.sh   (Ctrl-C detiene ambos). Luego: cambiar WORKER_URL en Render por la URL impresa.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PORT="${PORT:-8000}"
@@ -37,6 +37,6 @@ done
 
 echo
 echo "Worker público: $URL"
-echo "En Vercel (proyecto web): WORKER_URL=$URL  (y el mismo WORKER_TOKEN que usa el worker)"
+echo "En Render (courtside-web > Environment): WORKER_URL=$URL  y Manual Deploy (mismo WORKER_TOKEN que el worker)"
 echo "Comprobar: curl $URL/health"
 wait "$WORKER_PID"

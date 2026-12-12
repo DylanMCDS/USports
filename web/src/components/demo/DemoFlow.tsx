@@ -87,7 +87,7 @@ export default function DemoFlow() {
       setPhotoError(null);
       try {
         const selfiePath = await uploadSelfie(sb, player.id, file);
-        const next = await requestAvatar(selfiePath);
+        const next = await requestAvatar(sb, selfiePath);
         await saveProfile(sb, player.id, { avatar_spec: next, selfie_path: selfiePath, avatar_png_path: null }); // el worker identifica por la ropa: debe quedar guardado
         setSpec(next);
       } catch (e) {
@@ -229,7 +229,7 @@ export default function DemoFlow() {
         {step === "video" && (
           <section data-testid="demo-step-video" className="mx-auto flex w-full max-w-[640px] flex-col gap-4">
             <h1 className="num text-h1 font-extrabold uppercase">Sube el video del partido</h1>
-            <p className="text-body text-text-2">MP4 o MOV, de hasta 500 MB. Mientras más fija esté la cámara, mejor sale el análisis.</p>
+            <p className="text-body text-text-2">MP4 o MOV, de hasta 50 MB. Mientras más fija esté la cámara, mejor sale el análisis.</p>
             <label className={FIELD}>
               <span>{video ? `Cambiar video (${video.name})` : "Elegir video"}</span>
               <input

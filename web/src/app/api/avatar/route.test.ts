@@ -74,6 +74,15 @@ describe("POST /api/avatar", () => {
     expect((await POST(photoRequest())).status).toBe(401);
   });
 
+  it("uses_the_bearer_session_when_safari_sent_no_cookie", async () => {
+    reply({ person_visible: true, full_body: true, spec });
+    const form = new FormData();
+    form.set("photo", new File([JPEG], "me.jpg", { type: "image/jpeg" }));
+    const res = await POST(new Request("http://x/api/avatar", { method: "POST", headers: { authorization: "Bearer jwt-123" }, body: form }));
+    expect(res.status).toBe(200);
+    expect(getUser).toHaveBeenCalledWith("jwt-123");
+  });
+
   it("rejects_photo_without_person_with_422", async () => {
     reply({ person_visible: false, full_body: false, spec });
     const res = await POST(photoRequest());

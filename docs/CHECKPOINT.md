@@ -1,5 +1,7 @@
 # Checkpoint de orquestación · USports
 
+> **Despliegue actual (2026-12-12):** web en Render (https://usports-m0gs.onrender.com), worker en la Mac con túnel. Las menciones a Vercel de este archivo son históricas.
+
 Lee esto primero si retomas el proyecto en una sesión nueva. Después lee `CLAUDE.md`, `docs/PLAN.md` y `docs/CLAUDE_API.md`.
 Fecha: 2026-12-11. Repo: https://github.com/DylanMCDS/USports (rama `main`).
 

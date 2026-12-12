@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { AvatarSpecSchema, type AvatarSpec } from "@/lib/contracts";
 import { AppShell } from "@/components/ui/AppShell";
 import { Button } from "@/components/ui/Button";
@@ -16,6 +17,7 @@ import {
   getOrCreatePlayer,
   AVATAR_TIMEOUT_MS,
   saveProfile,
+  sessionHeaders,
   signIn,
   uploadAvatarPng,
   uploadSelfie,
@@ -29,13 +31,13 @@ import { StyleRead } from "@/components/style-read/StyleRead";
 import { StyleReadSkeleton } from "@/components/style-read/StyleReadSkeleton";
 
 /** Pide el avatar a /api/avatar y dice si es la respuesta grabada del modo ejemplo (`demo_data: true`). */
-async function requestAvatarResult(selfiePath: string): Promise<{ spec: AvatarSpec; demoData: boolean }> {
+async function requestAvatarResult(sb: SupabaseClient, selfiePath: string): Promise<{ spec: AvatarSpec; demoData: boolean }> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), AVATAR_TIMEOUT_MS);
   try {
     const res = await fetch("/api/avatar", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...(await sessionHeaders(sb)) },
       body: JSON.stringify({ selfie_path: selfiePath }),
       signal: ctl.signal,
     });
@@ -167,7 +169,7 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
           done.current.selfiePath = await uploadSelfie(sb, player.id, blob);
         }
         setPhase("analyze");
-        const next = await requestAvatarResult(done.current.selfiePath);
+        const next = await requestAvatarResult(sb, done.current.selfiePath);
         setSpec(next.spec);
         setDemoData(next.demoData);
         setEnterError(null);
