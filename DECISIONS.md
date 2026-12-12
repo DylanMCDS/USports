@@ -52,3 +52,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797052792 | deadline lease/CS-037/1797052784 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797052818 | plan --amend | Dylan-Martinez/Dylan-Martinez | amended: CS-060 Paths: web/src/components/summary/SummaryView.tsx, web/src/app/api/share/[id]/route.ts → web/src/components/summary/SummaryView.tsx, web/src/app/api/share/[id]/route.ts, web/src/components/summary/unmeasured.test.ts; Verify changed; | Why: scope or criteria fixed before review
 - 1797052895 | extend CS-060 | dylan-martinez-1 | +web/src/components/landing/Hero.tsx | Why: la landing también lee top_speed_kmh/jumps, que con CS-036 pueden ser null
+- 1797052911 | extend CS-060 | dylan-martinez-1 | +web/src/components/landing/WowSummary.tsx | Why: la landing también lee top_speed_kmh/jumps, que con CS-036 pueden ser null
