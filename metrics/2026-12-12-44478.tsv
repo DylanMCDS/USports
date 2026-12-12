@@ -3,6 +3,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797046402	bb	-	0	-	3000	sebastian-1	claude-code
 1797045817	merge	CS-039	0	-	65000	sebastian-1	claude-code
 1797046028	merge	CS-043	0	-	274000	sebastian-1	claude-code
@@ -63,3 +64,36 @@
 1797050354	inbox	-	0	-	2000	sebastian-5	claude-code
 1797050419	done	CS-058	3	tests-weakened	15000	sebastian-5	claude-code
 1797050437	msg	-	0	-	5000	sebastian-5	claude-code
+1797050758	status	-	0	-	3000	sebastian-1	claude-code
+1797050761	inbox	-	0	-	3000	sebastian-2	claude-code
+1797050764	inbox	-	0	-	2000	sebastian-3	claude-code
+1797050766	inbox	-	0	-	2000	sebastian-4	claude-code
+1797050769	inbox	-	0	-	2000	sebastian-5	claude-code
+1797050778	inbox	-	0	-	2000	sebastian-1	claude-code
+1797050787	status	CS-038	0	-	3000	sebastian-2	claude-code
+1797051615
+1797050790	status	CS-041	1	-	0	sebastian-2	claude-code
+1797050887	inbox	-	0	-	2000	sebastian-3	claude-code
+1797050891	inbox	-	0	-	2000	sebastian-3	claude-code
+1797050895	inbox	-	0	-	3000	sebastian-3	claude-code
+1797050900	inbox	-	0	-	2000	sebastian-3	claude-code
+1797050910	msg	-	0	-	8000	sebastian-3	claude-code
+1797050915	inbox	-	0	-	6000	sebastian-3	claude-code
+1797050941	done	CS-026	0	-	25000	sebastian-3	claude-code
+1797050964	review	CS-033	3	review-locked	4000	sebastian-3	claude-code
+1797050968	status	CS-033	0	-	2000	sebastian-3	claude-code
+1797050969	review	CS-057	0	-	4000	sebastian-3	claude-code
+1797050973	status	CS-057	0	-	3000	sebastian-3	claude-code
+1797050984	status	CS-058	0	-	0	sebastian-5	claude-code
+1797051615
+1797050984	next	-	1	-	1000	sebastian-6	claude-code
+1797050994	next	-	0	-	3000	sebastian-6	claude-code
+1797050997	status	-	0	-	1000	sebastian-6	claude-code
+1797051006	status	CS-016	0	-	3000	sebastian-6	claude-code
+1797051010	claim	CS-016	0	-	6000	sebastian-6	claude-code
+1797051017	inbox	-	0	-	2000	sebastian-6	claude-code
+1797051615	red	CS-016	0	-	30000	sebastian-6	claude-code
+1797051517	inbox	-	0	-	2000	sebastian-6	claude-code
+1797051574	done	CS-016	3	dependency-pending	13000	sebastian-6	claude-code
+1797051615	checkpoint	CS-016	2	invalid-option	1000	sebastian-6	claude-code
+1797051591	checkpoint	CS-016	0	-	4000	sebastian-6	claude-code
