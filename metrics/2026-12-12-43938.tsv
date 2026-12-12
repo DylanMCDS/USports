@@ -18,6 +18,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797045404	status	-	0	-	18835	-	claude-code
 1797045433	status	CS-040	0	-	22446	-	claude-code
 1797045813	hook-digest	-	0	-	20750	-	claude-code
@@ -212,3 +213,26 @@
 1797097034	learn	-	0	-	33710	jaavrj-1	claude-code
 1797097135	checkpoint	CS-048	0	-	99129	jaavrj-1	claude-code
 1797097466	done	CS-062	0	-	342792	jaavrj-2	claude-code
+1797097551	done	CS-048	0	-	414094	jaavrj-1	claude-code
+1797097692	hook-digest	-	0	-	20775	-	claude-code
+1797097727	next	-	0	-	48705	-	claude-code
+1797097759	status	-	0	-	31889	-	claude-code
+1797097796	status	CS-048	0	-	31160	-	claude-code
+1797097843	status	CS-062	0	-	45893	-	claude-code
+1797097880	status	CS-058	0	-	36940	-	claude-code
+1797097886	clock	-	2	-	74	-	claude-code
+1797097899	graph	-	0	-	6392	-	claude-code
+1797097925	status	CS-046	0	-	44195	-	claude-code
+1797097937	status	CS-048	0	-	37112	-	claude-code
+1797097946	timeline	CS-048	0	-	7301	-	claude-code
+1797097958	status	CS-017	0	-	31975	-	claude-code
+1797097982	status	CS-062	0	-	31997	-	claude-code
+1797097989	timeline	CS-062	0	-	6441	-	claude-code
+1797098038	wait	CS-062	4	-	566314	jaavrj-2	claude-code
+1797098052	wait	CS-048	0	-	492640	jaavrj-1	claude-code
+1797098065	graph	-	0	-	25608	-	claude-code
+1797098092	status	-	0	-	26812	-	claude-code
+1797098099	board	-	0	-	5930	-	claude-code
+1797098129	status	CS-049	0	-	29821	-	claude-code
+1797098210	merge	CS-048	0	-	144039	jaavrj-1	claude-code
+1797098250	wait	CS-062	0	-	201591	jaavrj-2	claude-code
