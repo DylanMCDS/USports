@@ -1,9 +1,11 @@
 # Desplegar el worker (CS-019)
 
+> **Hoy el worker corre en la Mac** con `scripts/worker-tunnel.sh` (sección 2) y la web en **Render**. El contenedor de Vercel de la sección 1 es histórico: ya no se usa.
+
 El worker corre como contenedor en un proyecto de Vercel separado (`usports-worker`, Root Directory `worker`).
 Plan B de la demo: el worker en la Mac (MPS) detrás de un túnel de Cloudflare.
 
-## 1. Vercel (contenedor)
+## 1. Vercel (contenedor, histórico: ya no se usa)
 
 Ejecutar desde la raíz del repo, en este orden:
 
@@ -37,14 +39,14 @@ Para no cambiar dependencias del desarrollo local, el Dockerfile exporta el lock
 de desarrollo, así que la imagen no se construyó localmente: el primer build real es el de Vercel (revisar el log).
 Estimación del tamaño: ~1.5 GB (torch CPU ~200 MB + opencv/scipy/ultralytics + base slim + ffmpeg).
 
-## 2. Plan B: worker en la Mac con túnel
+## 2. Worker en la Mac con túnel (lo que se usa hoy)
 
 ```bash
 brew install cloudflared      # una vez
 scripts/worker-tunnel.sh      # levanta uvicorn :8000 + cloudflared y imprime https://xxxx.trycloudflare.com
 ```
 
-Después, en el proyecto web de Vercel cambiar `WORKER_URL` por la URL impresa (y redeploy o `env` + redeploy). El
+Después, en Render (`courtside-web` > Environment) cambiar `WORKER_URL` por la URL impresa y hacer Manual Deploy. El
 `WORKER_TOKEN` de `worker/.env` debe coincidir con el de la web. Con MPS el video no necesita tramos.
 
 ## 3. Presupuesto de tiempo y tramos

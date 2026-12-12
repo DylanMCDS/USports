@@ -23,8 +23,8 @@ En `/demo`: sube `worker/example/photo.jpg`, revela el avatar, sube `worker/exam
 cuatro esquinas de la cancha (ya vienen estimadas; `worker/example/corners.json` tiene las de referencia) y pulsa
 **Analizar**. Al terminar te lleva al resumen (`/s/<id>`). La TV: `http://localhost:3000/court/demo-court/tv`.
 
-Con el worker en la Mac y la web en Vercel (plan B de `docs/DEPLOY-WORKER.md`), el comando 1 es
-`scripts/worker-tunnel.sh` y `WORKER_URL` de la web apunta a la URL del túnel.
+En producción la web está en Render (https://usports-m0gs.onrender.com) y el worker en la Mac: el comando 1 es
+`scripts/worker-tunnel.sh` y `WORKER_URL` de Render apunta a la URL del túnel (ver `docs/DEPLOY.md`).
 
 ## `scripts/demo-check.sh`
 
@@ -45,7 +45,7 @@ El script lee solo el entorno: carga tus secretos con tu gestor antes de correrl
 
 ## Verificación en producción
 
-Esto lo corre una persona con los servicios reales (web en Vercel, worker desplegado, Supabase y Claude reales).
+Esto lo corre una persona con los servicios reales (web en Render, worker en la Mac con túnel, Supabase y Claude reales).
 Los tests locales no la sustituyen.
 
 1. Chequeo del entorno (variables en el entorno del proceso; el worker es remoto, así que se omite YOLO local):

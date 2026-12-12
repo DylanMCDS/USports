@@ -1,4 +1,4 @@
-"""CLI (CS-027): court_live.py --court demo-court --source rtsp://…|0|video.mp4
+"""CLI (CS-027): court_live.py --court demo-court --source rtsp://…|0|video.mp4|station:<courtId>
 
 Lee la cámara fija de la cancha, trackea en ventanas de 1 s y publica `court_scene_chunk` en el canal
 Supabase Realtime `court:{courtId}` (evento `chunk`). No guarda video: solo publica posiciones y poses.
@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from usports.contracts import CourtCalibration  # noqa: E402
 from usports.live import LiveWorker, MemoryPublisher, RealtimePublisher, topic  # noqa: E402
-from usports.live_source import frames  # noqa: E402
+from usports import live_source, station_source  # noqa: E402
 from usports.settings import get_settings  # noqa: E402
 
 log = logging.getLogger("court_live")
@@ -88,10 +88,22 @@ class LoggingPublisher:
             self.inner.messages.clear()  # en --dry-run no se acumula nada
 
 
+def open_frames(source: str, bucket_factory):
+    """Fuente de cuadros según `--source`. `station:<courtId>` lee los tramos que sube el celular
+    (`/court/[courtId]/camera`, CS-055) del bucket `videos`; lo demás va a `live_source` (RTSP, webcam, archivo).
+    `bucket_factory()` da el bucket `videos` y solo se llama para la estación."""
+    if str(source).startswith(station_source.PREFIX):
+        court_id = station_source.parse_station(source)
+        if court_id is None:
+            raise SystemExit(f"--source inválido: {source!r} (usa station:<courtId>)")
+        return station_source.frames(court_id, bucket_factory())
+    return live_source.frames(source)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Worker casi en vivo: cámara de la cancha → escena por Realtime.")
     ap.add_argument("--court", required=True, help="id de la cancha (courts.id), p. ej. demo-court")
-    ap.add_argument("--source", required=True, help="rtsp://…, índice de webcam (0) o un video en bucle")
+    ap.add_argument("--source", required=True, help="rtsp://…, índice de webcam (0), un video en bucle o station:<courtId> (celular en /court/<id>/camera)")
     ap.add_argument("--imgsz", type=int, default=640)
     ap.add_argument("--dry-run", action="store_true", help="no publica: imprime un resumen de cada chunk")
     args = ap.parse_args()
@@ -101,6 +113,7 @@ def main() -> None:
 
     device = pick_device()
     calibration, checkins = None, (lambda: [])
+    client = None
     if args.dry_run:
         publisher = MemoryPublisher()
     else:
@@ -119,9 +132,19 @@ def main() -> None:
     log.info("en vivo: %s → %s (%s). Sin video a disco.", args.source, topic(args.court), device)
 
     try:
-        worker.run(frames(args.source))
+        worker.run(open_frames(args.source, lambda: _videos_bucket(client)))
     except KeyboardInterrupt:
         log.info("detenido; %s chunks publicados", worker.seq)
+
+def _videos_bucket(client):
+    """Bucket `videos` con service role (la estación lee aunque sea --dry-run)."""
+    if client is None:
+        from supabase import create_client
+
+        s = get_settings()
+        client = create_client(s.require("supabase_url"), s.require("supabase_service_role_key"))
+    return client.storage.from_("videos")
+
 
 if __name__ == "__main__":
     main()

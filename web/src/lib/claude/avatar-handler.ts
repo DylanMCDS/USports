@@ -2,6 +2,7 @@ import sharp from "sharp";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { bearerToken } from "@/lib/supabase/bearer";
 import { analyzeAvatar, type ImageMediaType } from "./avatar";
 import { Anthropic, createClaudeClient } from "./client";
 
@@ -21,7 +22,8 @@ function sniff(bytes: Uint8Array): ImageMediaType | null {
 /** POST /api/avatar. Redimensiona en el servidor a <= 1568 px (JPEG q85, respeta EXIF) antes de enviar a Claude. */
 export async function handleAvatarPost(req: Request): Promise<Response> {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
+  const token = bearerToken(req); // Safari sin cookies: la sesión llega en el encabezado
+  const { data } = token ? await supabase.auth.getUser(token) : await supabase.auth.getUser();
   const uid = data?.user?.id;
   if (!uid) return json({ error: "Inicia sesión para crear tu avatar." }, 401);
 

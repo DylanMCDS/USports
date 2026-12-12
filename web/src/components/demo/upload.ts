@@ -1,14 +1,15 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { StepError } from "@/components/checkin/api";
 
-export const MAX_VIDEO_BYTES = 500 * 1024 * 1024;
+// Límite global de Storage en el plan Free de Supabase (gana sobre el del bucket, que es 500 MB).
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const OK_EXT = /\.(mp4|mov)$/i;
 const OK_TYPE = new Set(["video/mp4", "video/quicktime"]);
 
-/** Valida tipo (mp4/mov) y tamaño (≤ 500 MB) antes de subir; devuelve el mensaje de error o null. */
+/** Valida tipo (mp4/mov) y tamaño (≤ 50 MB) antes de subir; devuelve el mensaje de error o null. */
 export function videoProblem(file: { name: string; type: string; size: number }): string | null {
   if (!OK_EXT.test(file.name) && !OK_TYPE.has(file.type)) return "Sube un video en formato MP4 o MOV.";
-  if (file.size > MAX_VIDEO_BYTES) return "El video pesa más de 500 MB. Recórtalo o elige otro.";
+  if (file.size > MAX_VIDEO_BYTES) return "El video pesa más de 50 MB. Recórtalo o comprímelo.";
   if (file.size === 0) return "El archivo está vacío. Elige otro video.";
   return null;
 }
@@ -66,6 +67,7 @@ export async function uploadVideo(sb: SupabaseClient, uid: string, file: File, o
     },
     null,
   );
+  if (created.status === 413) throw new StepError("El video pesa demasiado para subirlo. Recórtalo o comprímelo por debajo de 50 MB.", false);
   const location = created.headers("location");
   if (created.status !== 201 || !location) throw new StepError("No pudimos preparar la subida del video. Intenta de nuevo.", created.status >= 500);
   const target = new URL(location, `${url}/`).toString();
@@ -82,6 +84,7 @@ export async function uploadVideo(sb: SupabaseClient, uid: string, file: File, o
         file.slice(offset, end),
         (loaded) => onProgress(Math.min(99, Math.round(((offset + loaded) / file.size) * 100))),
       );
+      if (res.status === 413) throw new StepError("El video pesa demasiado para subirlo. Recórtalo o comprímelo por debajo de 50 MB.", false);
       if (res.status < 200 || res.status >= 300) throw new StepError("No pudimos subir tu video. Intenta de nuevo.", res.status >= 500);
       const next = Number(res.headers("upload-offset"));
       offset = Number.isFinite(next) && next > offset ? next : end;
