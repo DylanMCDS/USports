@@ -13,6 +13,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797045664	status	-	0	-	11000	-	claude-code
 1797045684	merge	CS-039	0	-	248000	dylan-1	claude-code
 1797045957	merge	CS-043	0	-	87000	dylan-1	claude-code
@@ -437,3 +438,23 @@
 1797095770	status	-	0	-	7000	dylan-martinez-1	claude-code
 1797095777	status	-	0	-	1000	dylan-martinez-1	claude-code
 1797095943	lint	-	0	-	7000	-	claude-code
+1797096673	next	-	0	-	19000	dylan-martinez-1	other
+1797097781	up	-	3	-	19000	-	other
+1797096727	next	-	0	-	8000	dylan-martinez-1	other
+1797097781	up	-	3	-	8000	-	other
+1797096798	next	-	0	-	9000	dylan-martinez-1	claude-code
+1797096809	status	-	0	-	0	dylan-martinez-1	claude-code
+1797096842	status	CS-017	0	-	14000	-	claude-code
+1797096858	status	CS-017	0	-	1000	-	claude-code
+1797096862	status	CS-017	0	-	7000	-	claude-code
+1797096871	status	CS-017	0	-	1000	-	claude-code
+1797097005	next	-	0	-	7000	dylan-1	claude-code
+1797097041	claim	CS-017	0	-	11000	dylan-1	claude-code
+1797097052	inbox	-	0	-	7000	dylan-1	claude-code
+1797097059	status	CS-017	0	-	0	dylan-1	claude-code
+1797097068	log	CS-017	0	-	11000	dylan-1	claude-code
+1797097122	status	-	0	-	8000	-	claude-code
+1797097130	pace	-	0	-	0	-	claude-code
+1797097133	next	-	0	-	1000	dylan-martinez-1	claude-code
+1797097133	next	-	0	-	1000	dylan-martinez-2	claude-code
+1797097134	next	-	0	-	1000	dylan-martinez-3	claude-code
