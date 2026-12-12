@@ -87,7 +87,11 @@ describe("court events", () => {
     await tick(10_000); // backoff y reintento
     stop();
     expect(calls[0]).toBe(3);
-    expect(calls.slice(1).every((s) => s === 5)).toBe(true);
+    // La consulta que falla y la de la reconexión retoman desde el último seq visto (5);
+    // después de recibir el 6, las siguientes piden desde 6.
+    expect(calls[1]).toBe(5);
+    expect(calls[2]).toBe(5);
+    expect(calls.slice(3).every((s) => s === 6)).toBe(true);
     expect(got).toEqual([4, 5, 6]);
   });
 
