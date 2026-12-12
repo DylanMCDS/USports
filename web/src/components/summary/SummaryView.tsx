@@ -59,7 +59,7 @@ export function UnconfirmedView({ data }: { data: UnconfirmedData }) {
   return (
     <AppShell playerCode={data.player.playerCode ?? undefined} alwaysNav>
       <PageLayout className="pb-16">
-        <section data-testid="summary-unconfirmed" className="grid items-center gap-8 pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <section data-testid="summary-unconfirmed" className="grid items-center gap-8 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <AvatarHero name={data.player.displayName} />
           <div className="flex flex-col gap-5">
             <h1 className="num text-h1 font-extrabold uppercase md:text-hero">No pudimos confirmar que eras tú</h1>
@@ -93,7 +93,7 @@ export function SummaryView({ data, fixture, render3d, isPublic = false }: { dat
       <PageLayout className="pb-16">
         <ReelSeekProvider>
         {/* Hero: avatar celebrating + title + the one number that matters */}
-        <section className="grid items-center gap-6 pt-6 md:gap-12 md:pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <section className="grid items-center gap-6 pt-6 md:gap-12 md:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <AvatarHero avatarUrl={publicUrl("avatars", player.avatarPngPath)} name={player.displayName} render3d={render3d} />
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3">
@@ -123,7 +123,7 @@ export function SummaryView({ data, fixture, render3d, isPublic = false }: { dat
             <StatTile className="h-full" label="Sprints" value={m.sprints} />
           </Source>
           <Source id="on-court" source="tiempo con el jugador dentro de la cancha">
-            <StatTile className="h-full" label="En cancha" value={time.value} unit={time.unit} />
+            <StatTile className="h-full" label="En cancha" value={time.value} unit={time.unit} note={`de ${fmtDuration(m.duration_s).value} ${fmtDuration(m.duration_s).unit} grabados`} />
           </Source>
         </section>
 

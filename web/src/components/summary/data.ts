@@ -36,6 +36,17 @@ export function publicUrl(bucket: "avatars" | "highlights" | "share", p: string 
   return `${base}/storage/v1/object/public/${bucket}/${p.split("/").map(encodeURIComponent).join("/")}`;
 }
 
+/** Fixture «sin medir»: el relato no cita velocidad ni saltos que la sesión no midió. */
+function neutralRecap(r: Recap): Recap {
+  return {
+    ...r,
+    headline: "Tu sesión quedó registrada; estas son las cifras que sí pudimos medir.",
+    bullets: r.bullets.filter((b) => !/km\/h|salt|cm|sprint/i.test(b)),
+    badges: r.badges.filter((b) => !/salt|rebote|vel|sprint|rapid/i.test(`${b.id} ${b.label} ${b.emoji_free_icon}`)),
+    coach_tip: "Graba con la cancha completa a la vista para que podamos medir también tu velocidad y tus saltos.",
+  };
+}
+
 const FIXTURE_REASON = "Te encontramos por la playera azul #23";
 
 async function fixture(id: string, kind: string): Promise<SummaryState | null> {
@@ -48,6 +59,7 @@ async function fixture(id: string, kind: string): Promise<SummaryState | null> {
       avatarSpec: AvatarSpecSchema.parse(await read("avatar_spec.json")),
       avatarPngPath: null,
     };
+    const unmeasured = kind === "unmeasured";
     if (kind === "unconfirmed") {
       const match = { confirmed: false, confidence: 0.31, reason: "No pudimos confirmar que eras tú" };
       return { kind: "unconfirmed", data: { id, match, player } };
@@ -58,8 +70,8 @@ async function fixture(id: string, kind: string): Promise<SummaryState | null> {
         id,
         match: { confirmed: true, confidence: 0.82, reason: FIXTURE_REASON },
         metrics: SessionMetricsSchema.parse(await read(kind === "unmeasured" ? "session_metrics_unmeasured.json" : "session_metrics.json")),
-        recap: RecapSchema.parse(await read("recap.json")),
-        highlights: HighlightSchema.array().parse(await read("highlights.json")),
+        recap: unmeasured ? neutralRecap(RecapSchema.parse(await read("recap.json"))) : RecapSchema.parse(await read("recap.json")),
+        highlights: HighlightSchema.array().parse(await read("highlights.json")).filter((h) => !unmeasured || (h.kind !== "sprint" && h.kind !== "jump")),
         player,
       },
     };
