@@ -78,3 +78,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797103101 | CS-017 | dejar BLOCKED | Why: NEXT_PUBLIC_SUPABASE_URL de Render lleva sufijo /rest/v1
 - 1797103500 | CS-058 | No se toca la aserción; se pide allow humano | Why: done rechaza cambiar pruebas existentes
 - 1797103600 | deadline decision/CS-017-1797102577/1797103477 | REVERSIBLE_AND_LOG | Option: Grabar contra Render (https://usports-m0gs.onrender.com) en vez de Vercel; worker por túnel de la Mac; video match-30mb.mp4; Why: Vercel Hobby agotó 100 deploys/día y no se puede redeployar antes del freeze; producción pasa a Render (CS-063); no money, accounts, publishing or scope expansion.
+- 1797103724 | CS-017 | dejar BLOCKED | Why: falla servidor al guardar calibracion
