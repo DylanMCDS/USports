@@ -70,3 +70,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797098905 | plan | dylan/dylan | tasks added: CS-063 | Why: backlog without PR (Plan-Channel: claims)
 - 1797099146 | CS-031 | variables de env sacadas del código, no de .env.example | Why: lectura bloqueada por regla
 - 1797099209 | CS-031 | brechas declaradas en ENTREGA.md | Why: dependen de una persona
+- 1797099556 | CS-063 | PR #41 en REVIEW | Why: criterios C1 cumplidos
