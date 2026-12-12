@@ -30,6 +30,26 @@ npx -y vercel@69.0.0 deploy --prebuilt                      # añade --prod para
 Comprobación: `GET /api/health` devuelve `{ ok, service, commit, env, checks }`; `checks` son booleanos por variable requerida (nunca valores).
 Test de humo: `DEPLOY_URL=<url> npx playwright test tests/deploy.spec.ts` (los previews requieren sesión de Vercel; usar producción o un bypass token).
 
+## Render (plan gratis)
+
+La web puede desplegarse en Render con el Blueprint `render.yaml` de la raíz (servicio web Node, plan free, rama `main`). El worker sigue en Vercel (`usports-worker`) y Vercel queda como respaldo.
+
+Pasos del humano:
+
+1. Crea la cuenta en render.com y conecta GitHub (dar acceso a este repo).
+2. New > Blueprint, elige este repo y la rama `main`; Render lee `render.yaml`.
+3. Pega las 7 variables en el panel (no hay valores en el repo):
+   - `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+   - `SUPABASE_SERVICE_ROLE_KEY`: la clave secreta de Supabase, no la anon.
+   - `ANTHROPIC_API_KEY`.
+   - `WORKER_URL`: URL pública del worker; `WORKER_TOKEN`: el mismo token del worker.
+   - `NEXT_PUBLIC_SITE_URL`: pon provisionalmente cualquier URL y corrígela en el paso 4.
+4. Cuando exista la URL `https://<servicio>.onrender.com`, ponla en `NEXT_PUBLIC_SITE_URL` y haz Manual Deploy > Deploy latest commit (es una variable `NEXT_PUBLIC_`, se incrusta en el build).
+5. Supabase > Authentication > URL Configuration: añade esa URL como Site URL y `https://<servicio>.onrender.com/**` en Redirect URLs.
+6. Comprueba `https://<servicio>.onrender.com/api/health` (`ok: true` y `checks` en true).
+
+Aviso: el plan free se duerme tras 15 min sin tráfico y el primer arranque tarda cerca de un minuto. Abre la URL unos minutos antes del pitch.
+
 ## Promover
 
 - Producción = merge a `main` (despliegue automático).
