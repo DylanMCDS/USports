@@ -48,7 +48,7 @@ function withPlayers(scene: CourtScene, n: number): CourtScene {
 }
 
 const btn = (on = false): React.CSSProperties => ({
-  padding: "10px 14px",
+  padding: "8px 10px",
   minHeight: 44,
   borderRadius: 10,
   border: "1px solid var(--line-strong)",
@@ -103,7 +103,7 @@ function Lab() {
 
   const shown = time ?? now;
   return (
-    <main style={{ height: "100vh", display: "flex", flexDirection: "column", background: "var(--bg)", color: "var(--text)" }}>
+    <main style={{ height: "100dvh", display: "flex", flexDirection: "column", background: "var(--bg)", color: "var(--text)" }}>
       <div style={{ flex: 1, minHeight: 0, position: "relative" }}>
         <VirtualCourt3D scene={scene} t={time} playing={playing} cameraMode={cam} onTime={setNow} />
         <div
@@ -116,12 +116,14 @@ function Lab() {
             textShadow: "0 2px 10px rgba(0,0,0,.85)",
           }}
         >
-          <span ref={fpsRef} data-testid="fps" style={{ fontSize: 38, fontWeight: 800 }}>
+          <span className="motion-reduce:hidden">
+            <span ref={fpsRef} data-testid="fps" style={{ fontSize: 38, fontWeight: 800 }}>
             0
           </span>
-          <span style={{ fontFamily: "var(--font-body)", fontSize: 16, marginLeft: 4 }}>fps</span>
+            <span style={{ fontFamily: "var(--font-body)", fontSize: 16, marginLeft: 4 }}>fps</span>
+          </span>
           <div style={{ fontFamily: "var(--font-body)", fontSize: 12, color: "var(--text-2)" }}>
-            {scene.mode === "replay" ? "Repetición" : "En vivo"} · Estimado por visión
+            {scene.mode === "replay" ? "Repetición" : "En vivo"} · Datos de muestra
           </div>
         </div>
       </div>
@@ -129,9 +131,10 @@ function Lab() {
         style={{
           display: "flex",
           flexWrap: "wrap",
-          gap: 12,
+          gap: 8,
           alignItems: "center",
-          padding: 16,
+          padding: "12px 16px 16px",
+          paddingInlineStart: 48,
           background: "var(--surface)",
           borderTop: "1px solid var(--line)",
         }}
@@ -145,7 +148,7 @@ function Lab() {
         >
           {playing && time === undefined ? "Pausa" : "Reproducir"}
         </button>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 240 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: "min(100%, 214px)" }}>
           <span style={{ color: "var(--text-2)" }}>Tiempo</span>
           <input
             type="range"
@@ -157,7 +160,7 @@ function Lab() {
               setPlaying(false);
               setTime(Number(e.target.value));
             }}
-            style={{ flex: 1 }}
+            style={{ flex: 1, minWidth: 0 }}
             aria-label="Tiempo de la escena"
           />
           <span style={{ fontFamily: "var(--font-display)", fontVariantNumeric: "tabular-nums", fontSize: 21, minWidth: 56 }}>

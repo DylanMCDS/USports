@@ -42,6 +42,15 @@ export function drawTorsoPrint(top: TopDescriptor): HTMLCanvasElement | null {
   const bx = PRINT_W * 0.75;
   const FONT = '"Big Shoulders Display", Impact, "Arial Narrow", sans-serif';
 
+  // Perforaciones del tejido y doble costura de la camiseta.
+  if (top.texture.trim) {
+    g.fillStyle = "rgba(0,0,0,.24)";
+    for (let y = 15; y < PRINT_H; y += 10) {
+      for (let x = y % 20; x < PRINT_W; x += 12) g.fillRect(x, y, 4, 3);
+    }
+    g.fillStyle = top.secondary;
+    g.fillRect(0, PRINT_H - 42, PRINT_W, 5);
+  }
   // franjas laterales + dobladillo + cuello
   if (top.texture.trim) {
     g.fillStyle = top.secondary;
@@ -77,7 +86,7 @@ export function drawTorsoPrint(top: TopDescriptor): HTMLCanvasElement | null {
     text(label.toUpperCase(), bx, py(0.5), size);
   }
   if (number) {
-    text(number, fx, py(0.335), number.length > 1 ? 230 : 250);
+    text(number, fx, py(0.30), number.length > 1 ? 202 : 218);
     text(number, bx, py(0.31), number.length > 1 ? 270 : 290);
   }
 
@@ -98,6 +107,9 @@ export function drawTorsoPrint(top: TopDescriptor): HTMLCanvasElement | null {
       g.stroke();
     }
   }
+  // La parte inferior queda metida en el pantalón. Evita que la tinta
+  // atraviese los shorts al girar el torso.
+  g.clearRect(0, py(0.105), PRINT_W, PRINT_H);
   return cv;
 }
 
