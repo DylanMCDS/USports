@@ -22,9 +22,9 @@ const btn = (on = false): React.CSSProperties => ({
   padding: "8px 12px",
   minHeight: 44,
   borderRadius: 10,
-  border: "1px solid #262B33",
-  background: on ? "#F4F1EA" : "#15181D",
-  color: on ? "#0B0D10" : "#F4F1EA",
+  border: "1px solid var(--line-strong)",
+  background: on ? "var(--text)" : "var(--surface)",
+  color: on ? "var(--bg)" : "var(--text)",
   cursor: "pointer",
 });
 
@@ -68,7 +68,7 @@ export default function AvatarLab() {
   };
 
   return (
-    <main style={{ minHeight: "100vh", background: "#0B0D10", color: "#F4F1EA", padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+    <main style={{ minHeight: "100vh", background: "var(--bg)", color: "var(--text)", padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
       {!bare && <h1 style={{ fontSize: 21, margin: 0 }}>Avatar de muestra</h1>}
       <div style={{ display: bare ? "none" : "flex", flexWrap: "wrap", gap: 8 }}>
         {FIXTURES.map((f, i) => (
@@ -111,7 +111,7 @@ export default function AvatarLab() {
             PNG: <span data-testid="png-bytes">{png.bytes}</span> bytes
           </p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img data-testid="png-out" src={png.url} alt="Avatar exportado" style={{ maxWidth: 256, background: "#15181D" }} />
+          <img data-testid="png-out" src={png.url} alt="Avatar exportado" style={{ maxWidth: 256, background: "var(--surface)" }} />
         </div>
       )}
     </main>

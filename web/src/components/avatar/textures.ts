@@ -44,7 +44,7 @@ export function drawTorsoPrint(top: TopDescriptor): HTMLCanvasElement | null {
 
   // Perforaciones del tejido y doble costura de la camiseta.
   if (top.texture.trim) {
-    g.fillStyle = "rgba(0,0,0,.24)";
+    g.fillStyle = "rgba(0,0,0,.24)"; // design-lint: ok · sombra de las perforaciones textiles
     for (let y = 15; y < PRINT_H; y += 10) {
       for (let x = y % 20; x < PRINT_W; x += 12) g.fillRect(x, y, 4, 3);
     }

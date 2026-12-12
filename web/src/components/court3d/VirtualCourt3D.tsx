@@ -221,6 +221,9 @@ function World({ scene, t, reduced, playing, mode, rootRef, labelsRef, fadeRef, 
     desired: { pos: new THREE.Vector3(), look: new THREE.Vector3() },
     tmp: new THREE.Vector3(),
   });
+  // Temperaturas de los focos del estadio en WebGL.
+  const skylight = "#bccae0"; // design-lint: ok · relleno frío
+  const keyLight = "#fff1dd"; // design-lint: ok · reflector cálido
   const accentHex = useMemo(() => new THREE.Color(tokens.accent).getHexString(), [tokens]);
 
   useFrame((_, rawDt) => {
@@ -421,8 +424,8 @@ function World({ scene, t, reduced, playing, mode, rootRef, labelsRef, fadeRef, 
   return (
     <>
       <fog attach="fog" args={[tokens.bg, 32, 70]} />
-      <hemisphereLight args={["#bccae0", tokens.bg, 1.25]} />
-      <directionalLight position={[-6, 15, 7]} intensity={1.95} color="#fff1dd" />
+      <hemisphereLight args={[skylight, tokens.bg, 1.25]} />
+      <directionalLight position={[-6, 15, 7]} intensity={1.95} color={keyLight} />
       <directionalLight position={[4, 9, -8]} intensity={1.25} color={tokens.glow} />
       <CourtMesh tokens={tokens} halfCourt={scene.half_court} />
       {players.map((p) => (

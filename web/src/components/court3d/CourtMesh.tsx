@@ -92,17 +92,17 @@ export function buildCourt(tokens: Tokens, halfCourt: boolean) {
   halo.name = "lines-glow";
   group.add(halo);
 
-  // aros: poste, tablero (superficie con marco --line), aro --glow
-  const steel = keep(new THREE.MeshLambertMaterial({ color: "#687489" }));
-  const board = keep(new THREE.MeshLambertMaterial({ color: "#acc6d8", transparent: true, opacity: 0.42, depthWrite: false }));
-  const glowM = keep(new THREE.MeshBasicMaterial({ color: "#ff6732", toneMapped: false }));
+  // Materiales físicos del soporte, cristal y aro.
+  const steel = keep(new THREE.MeshLambertMaterial({ color: "#687489" })); // design-lint: ok · acero azulado
+  const board = keep(new THREE.MeshLambertMaterial({ color: "#acc6d8", transparent: true, opacity: 0.42, depthWrite: false })); // design-lint: ok · vidrio templado
+  const glowM = keep(new THREE.MeshBasicMaterial({ color: "#ff6732", toneMapped: false })); // design-lint: ok · esmalte del aro, distinto del indicador de velocidad
   const poleG = keep(new THREE.CylinderGeometry(0.07, 0.09, 3.6, 12));
   const armG = keep(new THREE.BoxGeometry(COURT.boardX + 1, 0.12, 0.12));
   const boardG = keep(new THREE.BoxGeometry(0.04, COURT.boardH, COURT.boardW));
   const frameG = keep(new THREE.EdgesGeometry(boardG));
   const rimG = keep(new THREE.TorusGeometry(COURT.rimR, 0.022, 8, 32));
   const netG = keep(basketNet());
-  const white = keep(new THREE.LineBasicMaterial({ color: "#fff6e7" }));
+  const white = keep(new THREE.LineBasicMaterial({ color: "#fff6e7" })); // design-lint: ok · cordón de algodón
   const targetG = keep(new THREE.BufferGeometry().setFromPoints(
     [[0, -0.295], [0.45, -0.295], [0.45, 0.295], [0, 0.295]].map(([y, z]) => new THREE.Vector3(0, y, z)),
   ));

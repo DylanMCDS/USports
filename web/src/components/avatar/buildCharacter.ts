@@ -363,7 +363,7 @@ function buildTemplate(spec: AvatarSpec, opts: BuildOptions): Template {
     hip.rotation.order = "ZXY";
     hip.position.set(side * 0.098 * (0.9 + 0.1 * L), -0.0, 0);
     pelvis.add(hip);
-    add(hip, mesh(sphere(0.082 * L), skin));
+    add(hip, mesh(sphere(0.082 * L), botM));
     add(hip, mesh(tube(0.083 * L, 0.06 * L, DIM.thigh), skin, "thigh"));
     const knee = grp(side === 1 ? "kneeL" : "kneeR");
     knee.position.y = -DIM.thigh;
