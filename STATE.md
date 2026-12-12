@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797112967
+Updated: 1797113024
 AVAILABLE: CS-054 CS-064 CS-065 
 CLAIMED: CS-052 
 BLOCKED: CS-053 
@@ -11,16 +11,16 @@ CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 CS-051 | REVIEW | dylan-martinez-1 | until 1797125259
-CS-052 | CLAIMED | dylan-1 | until 1797115583
+CS-052 | CLAIMED | dylan-1 | until 1797115724
 CS-053 | BLOCKED | dylan-2 | until 1797114666
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797110681 | CS-051 | tokens y códigos solo como hash; cola de turnos en TS con CAS | Why: service role únicamente; tablet sin lectura
 - 1797110760 | CS-051 | tokens y códigos solo como hash; cola de turnos en TS con CAS | Why: service role únicamente; tablet sin lectura
 - 1797112642 | deadline decision/CS-053-1797111718/1797112618 | BLOCKED_OTHER_TASK | Option: Montar KioskCapture en una ruta de prueba web/src/app/court/[courtId]/kiosk-capture-lab
 - 1797112845 | CS-064 | follow-up of CS-030 by jorge: Montaje: WORKER_URL en Render y duración del video | Why: same Paths, no scope change
 - 1797112858 | CS-065 | follow-up of CS-031 by jorge: ENTREGA: producción en Render y estado del health | Why: same Paths, no scope change
+- 1797113024 | CS-052 | No puedo hacer done hasta que CS-051 se integre | Why: done exige que CS-051 (b0dfa1e, REVIEW) esté INTEGRATED
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
