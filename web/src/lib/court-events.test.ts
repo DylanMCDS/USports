@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { CourtEventSchema, subscribeCourtEvents, type CourtEvent, type FetchCourtEvents } from "@/lib/court-events";
+import {
+  CourtEventSchema,
+  avatarPublicUrl,
+  subscribeCourtEvents,
+  type CourtEvent,
+  type FetchCourtEvents,
+} from "@/lib/court-events";
 
 const avatarSpec = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, "../../../worker/tests/fixtures/avatar_spec.json"), "utf8"),
@@ -133,5 +139,13 @@ describe("court events", () => {
     for (const k of ["selfie_path", "video_path", "tracks_path", "auth.uid", "'player_id'"]) {
       expect(functionBody, k).not.toContain(k);
     }
+  });
+});
+
+describe("avatarPublicUrl", () => {
+  it("builds the public avatars bucket url", () => {
+    expect(avatarPublicUrl("u1/avatar.png", "https://x.supabase.co/")).toBe(
+      "https://x.supabase.co/storage/v1/object/public/avatars/u1/avatar.png",
+    );
   });
 });
