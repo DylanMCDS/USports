@@ -8,26 +8,26 @@ export const EXAMPLE_PHOTO_SHA256 = "6a87f6ba99cde983f9551bbe597a78685980d818054
 
 /** Copia de worker/example/avatar_spec.json (un test comprueba que sean idénticos). */
 export const RECORDED_AVATAR_SPEC: AvatarSpec = {
-  "skin_tone": "#8d5a3b",
+  "skin_tone": "#8d5a3b", // design-lint: ok · dato grabado del avatar, no estilo de UI
   "hair": {
     "style": "short",
-    "color": "#1a1412"
+    "color": "#1a1412" // design-lint: ok · dato grabado del avatar, no estilo de UI
   },
   "top": {
     "type": "jersey",
-    "primary": "#1f3a8a",
-    "secondary": "#f5c518",
+    "primary": "#1f3a8a", // design-lint: ok · dato grabado del avatar, no estilo de UI
+    "secondary": "#f5c518", // design-lint: ok · dato grabado del avatar, no estilo de UI
     "number": "23",
     "text": "SOL"
   },
   "bottom": {
     "type": "shorts",
-    "color": "#111827",
-    "stripe": "#f5c518"
+    "color": "#111827", // design-lint: ok · dato grabado del avatar, no estilo de UI
+    "stripe": "#f5c518" // design-lint: ok · dato grabado del avatar, no estilo de UI
   },
   "shoes": {
-    "primary": "#f9fafb",
-    "accent": "#ef4444"
+    "primary": "#f9fafb", // design-lint: ok · dato grabado del avatar, no estilo de UI
+    "accent": "#ef4444" // design-lint: ok · dato grabado del avatar, no estilo de UI
   },
   "accessories": [
     "wristband",
