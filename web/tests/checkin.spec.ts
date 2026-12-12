@@ -18,7 +18,8 @@ test.use({
   },
 });
 
-const SHOTS = path.resolve(__dirname, "../../docs/shots/CS-006");
+// Fuera de git: si cae en docs/shots, cada corrida cambia los PNG versionados y el merge del kit lo rechaza.
+const SHOTS = path.resolve(__dirname, "../test-results/CS-006");
 const UID = "11111111-2222-4333-8444-555555555555";
 const SESSION_ID = "99999999-aaaa-4bbb-8ccc-dddddddddddd";
 const CODE = "US-K7M2";
