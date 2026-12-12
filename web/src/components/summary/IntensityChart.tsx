@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import type { Highlight } from "@/lib/contracts";
+import { reelOffset, useReelSeek } from "./ReelPlayer";
 
 const KIND: Record<Highlight["kind"], string> = { sprint: "Sprint", jump: "Salto", shot: "Tiro", hustle: "Esfuerzo" };
 
@@ -10,6 +14,14 @@ function mmss(s: number) {
 /** Speed vs time. Line + soft area in SVG (stretched, non-scaling strokes); markers and labels are HTML so text stays crisp. */
 export function IntensityChart({ series, highlights }: { series: { t: number; speed_kmh: number }[]; highlights: Highlight[] }) {
   const W = 600, H = 200;
+  const reel = useReelSeek();
+  const [readout, setReadout] = useState<string | null>(null);
+  const select = (h: Highlight, i: number) => {
+    const peak = Math.max(0, ...series.filter((p) => p.t >= h.start_s && p.t <= h.end_s).map((p) => p.speed_kmh));
+    setReadout(`${KIND[h.kind]} · ${mmss(h.start_s)} · ${peak.toFixed(1)} km/h`);
+    const at = reelOffset(highlights, i);
+    if (at !== null) reel?.seek(at);
+  };
   const tMax = Math.max(1, series.at(-1)?.t ?? 1);
   const vMax = Math.max(10, Math.ceil(Math.max(...series.map((p) => p.speed_kmh), 0) / 5) * 5);
   // Mean per bucket keeps the line readable (1260 points -> ~90).
@@ -54,14 +66,18 @@ export function IntensityChart({ series, highlights }: { series: { t: number; sp
             </span>
           ))}
           {marked.map((h, i) => (
-            <span
+            <button
+              type="button"
               key={i}
+              data-testid="intensity-mark"
+              onClick={() => select(h, i)}
               className="num absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-caption font-extrabold"
               style={{ left: `${(h.start_s / tMax) * 100}%`, top: `${(yAt(h.start_s) / H) * 100}%`, background: "var(--bg)", borderColor: "var(--glow)", color: "var(--glow)" }}
+              aria-label={`${KIND[h.kind]} en ${mmss(h.start_s)}: ${h.caption}`}
               title={`${KIND[h.kind]} · ${mmss(h.start_s)}`}
             >
               {i + 1}
-            </span>
+            </button>
           ))}
         </div>
         <div className="num relative mt-2 h-4 text-caption text-text-2">
@@ -73,6 +89,9 @@ export function IntensityChart({ series, highlights }: { series: { t: number; sp
         </div>
       </div>
       <p className="mt-1 pl-9 text-caption text-text-2">km/h por minuto de sesión</p>
+      <p data-testid="intensity-readout" aria-live="polite" className="num mt-3 min-h-6 text-body font-bold text-glow">
+        {readout ?? "Toca una jugada para verla en tu reel."}
+      </p>
       {marked.length > 0 && (
         <ol className="mt-4 flex flex-col divide-y divide-line" aria-label="Momentos destacados">
           {marked.map((h, i) => (

@@ -6,7 +6,7 @@ import { AvatarHero } from "./AvatarHero";
 import { BadgeIcon } from "./badgeIcons";
 import { fmtDuration, publicUrl, type SummaryData } from "./data";
 import { IntensityChart } from "./IntensityChart";
-import { ReelPlayer } from "./ReelPlayer";
+import { ReelPlayer, ReelSeekProvider } from "./ReelPlayer";
 import { ShareActions } from "./ShareActions";
 
 function Section({ title, hint, children, className, ...rest }: { title: string; hint?: string; children: ReactNode; className?: string; "data-testid"?: string }) {
@@ -22,7 +22,9 @@ function Section({ title, hint, children, className, ...rest }: { title: string;
 export function SummaryView({ data, fixture, render3d }: { data: SummaryData; fixture?: boolean; render3d?: ReactNode }) {
   const { metrics: m, recap, highlights, player } = data;
   const time = fmtDuration(m.on_court_s);
-  const reel = publicUrl("highlights", highlights.find((h) => h.reel_path)?.reel_path);
+  const reelPath = highlights.find((h) => h.reel_path)?.reel_path;
+  // con la fixture no hay Storage: se usa el clip de ejemplo para que el reel sea reproducible
+  const reel = fixture && reelPath ? "/demo/fixture-court.webm" : publicUrl("highlights", reelPath);
   const zones = [
     ["Pintura", m.zones.paint],
     ["Media distancia", m.zones.midrange],
@@ -32,6 +34,7 @@ export function SummaryView({ data, fixture, render3d }: { data: SummaryData; fi
   return (
     <AppShell playerCode={player.playerCode ?? undefined} alwaysNav>
       <PageLayout className="pb-16">
+        <ReelSeekProvider>
         {/* Hero: avatar celebrating + title + the one number that matters */}
         <section className="grid items-center gap-6 pt-6 md:gap-12 md:pt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <AvatarHero avatarUrl={publicUrl("avatars", player.avatarPngPath)} name={player.displayName} render3d={render3d} />
@@ -107,6 +110,7 @@ export function SummaryView({ data, fixture, render3d }: { data: SummaryData; fi
         <p className="mt-16 max-w-[60ch] text-caption text-text-2">
           Métricas estimadas por visión. La distancia y la velocidad pueden variar cerca de un 10 %.
         </p>
+        </ReelSeekProvider>
       </PageLayout>
     </AppShell>
   );
