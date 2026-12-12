@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797112494
+Updated: 1797112642
 AVAILABLE: CS-054 
 CLAIMED: CS-052 
 BLOCKED: CS-053 
@@ -16,11 +16,11 @@ CS-053 | BLOCKED | dylan-2 | until 1797114666
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797106467 | CS-017 | build.sh con titulos por PNG (Pillow) si ffmpeg no trae drawtext | Why: ffmpeg local sin drawtext
 - 1797106731 | CS-058 | Cambio de prueba autorizado por JaavRJ en el chat | Why: El ticket cambia el texto
 - 1797107054 | CS-030 | ensayo queda pendiente: requiere celular real tras el freeze | Why: no inventar tiempos
 - 1797110681 | CS-051 | tokens y códigos solo como hash; cola de turnos en TS con CAS | Why: service role únicamente; tablet sin lectura
 - 1797110760 | CS-051 | tokens y códigos solo como hash; cola de turnos en TS con CAS | Why: service role únicamente; tablet sin lectura
+- 1797112642 | deadline decision/CS-053-1797111718/1797112618 | BLOCKED_OTHER_TASK | Option: Montar KioskCapture en una ruta de prueba web/src/app/court/[courtId]/kiosk-capture-lab
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
