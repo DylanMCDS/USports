@@ -240,7 +240,8 @@ Stack real: Next.js en `web/`, worker FastAPI en `worker/` (uv), Supabase, Verce
 ## CS-031 · README, licencias y entrega con comprobante
 
 - **Type:** docs
-- **Priority:** P1 (sube a P0 si Utopia exige una entrega en plataforma; ver la decisión 7)
+- **Priority:** P1
+- **Note:** sube a P0 si Utopia exige una entrega en plataforma; ver la decisión 7
 - **Estimate:** 45 min
 - **Rubric / Spec:** C5 · UTSports US-065
 - **Depends on:** CS-016
