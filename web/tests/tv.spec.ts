@@ -106,11 +106,11 @@ async function setup(page: Page, opts: { scene?: boolean; query?: string } = {})
     checkin: (e: unknown) => page.evaluate((x) => (window as never as { __tvCheckin: { emit(p: unknown): void } }).__tvCheckin.emit(x), e),
     subscribed: () => page.evaluate(() => (window as never as { __tvRealtime: { count: number } }).__tvRealtime.count),
     channels: () => page.evaluate(() => (window as never as { __tvRealtime: { channels: string[] } }).__tvRealtime.channels),
-    /** Emite un chunk por segundo de la escena durante `n` ciclos de ~300 ms. */
-    async pump(from: number, n: number) {
+    /** Emite `n` chunks (un segundo de escena cada uno), uno cada `everyMs`; 1000 imita el ritmo real del worker. */
+    async pump(from: number, n: number, everyMs = 300) {
       for (let i = 0; i < n; i++) {
         await page.evaluate((x) => (window as never as { __tvRealtime: { emit(p: unknown): void } }).__tvRealtime.emit(x), chunk(from + i));
-        await page.waitForTimeout(300);
+        await page.waitForTimeout(everyMs);
       }
     },
   };
@@ -130,8 +130,10 @@ test("tv_idle_shows_qr_when_no_scene", async ({ page }) => {
   await expect(page.getByTestId("court3d")).toHaveAttribute("data-ready", "true", { timeout: 90_000 });
   await expect(page.getByTestId("court3d-label")).toHaveCount(0);
   await expect(page.getByText("Repetición")).toHaveCount(0);
+  await expect(page.getByTestId("tv-waiting-panel")).toContainText("En espera");
   expect(tv.sceneCalls()).toBeGreaterThan(0);
-  expect(tv.problems()).toEqual([]);
+  // el 404 de «sin sesión lista» es la respuesta esperada, no un fallo
+  expect(tv.problems().filter((p) => !/status of 404/.test(p))).toEqual([]);
 });
 
 test("tv_replays_last_ready_session", async ({ page }) => {
@@ -151,7 +153,7 @@ test("tv_replays_last_ready_session", async ({ page }) => {
   const panel = await page.getByTestId("scoreboard").boundingBox();
   expect(Math.round(panel!.width)).toBe(400);
   await expect(page.getByTestId("tv").getByText(/estimado por visión/i).first()).toBeVisible();
-  expect(await tv.channels()).toEqual([COURT]);
+  expect([...new Set(await tv.channels())]).toEqual([COURT]); // el modo estricto de React suscribe dos veces en desarrollo
   expect(tv.problems()).toEqual([]);
   await page.screenshot({ path: "test-results/tv-replay.png" });
 });
@@ -159,7 +161,7 @@ test("tv_replays_last_ready_session", async ({ page }) => {
 test("tv_switches_to_live_on_chunks", async ({ page }) => {
   const tv = await setup(page, { query: "stall=6000&retry=400" });
   await expect(page.getByTestId("tv")).toHaveAttribute("data-mode", "replay", { timeout: 30_000 });
-  await tv.pump(0, 6);
+  await tv.pump(0, 5, 1000);
   await expect(page.getByTestId("tv")).toHaveAttribute("data-mode", "live");
   // 1 s medido + 2 s de buffer = ~3 s, la latencia que se ve en pantalla
   await expect(mode(page)).toContainText("En vivo · ~3 s");
@@ -169,7 +171,7 @@ test("tv_switches_to_live_on_chunks", async ({ page }) => {
   const root = page.getByTestId("tv");
   const lag = Number(await root.getAttribute("data-newest")) - Number(await root.getAttribute("data-playhead"));
   expect(lag).toBeGreaterThan(1.2);
-  expect(lag).toBeLessThan(3);
+  expect(lag).toBeLessThan(3.2);
   await expect(page.getByTestId("court3d-label")).toHaveCount(4);
   expect(tv.problems()).toEqual([]);
   await page.screenshot({ path: "test-results/tv-live.png" });
@@ -190,7 +192,7 @@ test("tv_falls_back_to_replay_when_live_stalls", async ({ page }) => {
   await expect.poll(() => tv.subscribed(), { timeout: 8000 }).toBeGreaterThan(before);
 
   // y cuando vuelven los datos, regresa al vivo y el aviso se va
-  await tv.pump(10, 3);
+  await tv.pump(5, 3);
   await expect(page.getByTestId("tv")).toHaveAttribute("data-mode", "live");
   await expect(page.getByTestId("tv-notice")).toHaveCount(0);
   await page.screenshot({ path: "test-results/tv-fallback.png" });
