@@ -207,3 +207,36 @@ for (const vp of [
     expect(b.player).toMatchObject({ avatar_spec: SPEC });
   });
 }
+
+test("example_demo_reaches_summary", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const b = await mockBackend(page);
+  await page.goto("/demo");
+
+  // «Usar ejemplo» salta la foto y el video propios: carga el video de ejemplo
+  const example = page.getByRole("button", { name: "Usar ejemplo" });
+  await expect(example).toBeVisible();
+  await expect(example).toBeEnabled();
+  await example.click();
+  await expect(page.getByTestId("upload-done")).toBeVisible({ timeout: 30_000 });
+  expect(b.uploads.some((u) => u.includes(`videos/${UID}/`))).toBe(true);
+  await page.getByRole("button", { name: "Continuar" }).click();
+
+  await expect(page.getByTestId("calibrate")).toBeVisible();
+  await expect(page.locator("[data-testid^='corner-']")).toHaveCount(4);
+  await page.getByRole("button", { name: "Analizar" }).click();
+  await expect(page.getByTestId("demo-progress")).toBeVisible();
+  expect(b.processRequests).toHaveLength(1);
+  expect(String((b.processRequests[0] as { video_path: string }).video_path)).toContain(UID);
+
+  // Realtime empuja el avance y al quedar listo navega al resumen
+  await expect(async () => {
+    b.pushSession({ status: "processing", stage: "track", progress: 30 });
+    await expect(page.getByTestId("demo-stage")).toHaveText("Buscándote en la cancha…", { timeout: 800 });
+  }).toPass({ timeout: 15_000 });
+  await expect(async () => {
+    b.pushSession({ status: "ready", stage: "upload", progress: 100 });
+    await expect(page).toHaveURL(new RegExp(`/s/${SESSION_ID}$`), { timeout: 800 });
+  }).toPass({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Resumen simulado" })).toBeVisible();
+});
