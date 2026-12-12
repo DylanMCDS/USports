@@ -7,3 +7,5 @@
 La foto debe ser de una persona de cuerpo entero que dio su permiso: `/api/avatar` rechaza figuras sintéticas.
 
 `MATCH_VIDEO` (opcional) es el video del partido que se sube en la demo; por defecto `worker/example/video.mp4`.
+
+4. `scripts/record-demo/fit.sh` deja el video en 60-120 s sin regrabar: acelera la espera de subida y el análisis, quita el fotograma blanco de la carga de la TV y recorta el final. Se corre una sola vez sobre el mp4 recién editado por `build.sh`.
