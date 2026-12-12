@@ -6,6 +6,7 @@ import { createElement } from "react";
 import { loadSummary, publicUrl } from "@/components/summary/data";
 import { heatPng } from "@/components/summary/heatPng";
 import { ShareCard } from "@/components/summary/ShareCard";
+import { shareStats } from "@/components/summary/SummaryView";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -63,7 +64,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
         name: data.player.displayName,
         avatar,
         heat: heatPng(m.heatmap.values, format === "story" ? 940 : 800),
-        stats: { distanceKm: (m.distance_m / 1000).toFixed(1), topSpeed: m.top_speed_kmh.toFixed(1), jumps: String(m.jumps) },
+        stats: shareStats(m),
       }) as never,
       {
         width: 1080,
