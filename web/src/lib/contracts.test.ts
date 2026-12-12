@@ -60,6 +60,20 @@ describe("zod rejects invalid data", () => {
   });
 });
 
+describe("session_metrics null (no medido)", () => {
+  const nullable = ["jumps", "max_jump_cm", "shots_estimated", "top_speed_kmh"];
+  it("null_fixture_validates_in_zod_and_pydantic", () => {
+    const raw = load("session_metrics_unmeasured.json");
+    for (const k of nullable) expect(raw[k], k).toBeNull();
+    expect(SessionMetricsSchema.safeParse(raw).success).toBe(true);
+    // nada más acepta null
+    for (const k of Object.keys(SessionMetricsSchema.shape)) {
+      if (nullable.includes(k)) continue;
+      expect(SessionMetricsSchema.safeParse({ ...raw, [k]: null }).success, k).toBe(false);
+    }
+  });
+});
+
 describe("zod matches JSON schemas", () => {
   it("top-level keys equal schema properties", () => {
     const contracts = path.resolve(__dirname, "../../../contracts");
