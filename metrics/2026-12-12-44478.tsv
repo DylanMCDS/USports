@@ -8,6 +8,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797046402	bb	-	0	-	3000	sebastian-1	claude-code
 1797045817	merge	CS-039	0	-	65000	sebastian-1	claude-code
 1797046028	merge	CS-043	0	-	274000	sebastian-1	claude-code
@@ -143,3 +144,80 @@
 1797054316	msg	-	0	-	5000	sebastian-7	claude-code
 1797055068	next	-	0	-	15000	sebastian-8	claude-code
 1797055083	status	-	0	-	3000	sebastian-1	claude-code
+1797104546	next	-	0	-	5000	sebastian-8	claude-code
+1797104551	status	-	0	-	3000	sebastian-1	claude-code
+1797105766
+1797104560	status	CS-013	1	-	0	sebastian-8	claude-code
+1797105766
+1797104561	status	CS-016	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104561	status	CS-017	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104562	status	CS-022	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104563	status	CS-024	1	-	0	sebastian-8	claude-code
+1797105766
+1797104564	status	CS-025	1	-	0	sebastian-8	claude-code
+1797105766
+1797104564	status	CS-026	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104565	status	CS-027	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104566	status	CS-028	1	-	0	sebastian-8	claude-code
+1797105766
+1797104567	status	CS-029	1	-	0	sebastian-8	claude-code
+1797105766
+1797104567	status	CS-030	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104568	status	CS-031	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104569	status	CS-032	1	-	0	sebastian-8	claude-code
+1797105766
+1797104570	status	CS-033	1	-	0	sebastian-8	claude-code
+1797105766
+1797104570	status	CS-034	1	-	1000	sebastian-8	claude-code
+1797104571	status	CS-035	0	-	3000	sebastian-8	claude-code
+1797105766
+1797104574	status	CS-036	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104575	status	CS-037	1	-	0	sebastian-8	claude-code
+1797105766
+1797104576	status	CS-038	1	-	0	sebastian-8	claude-code
+1797105766
+1797104576	status	CS-039	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104577	status	CS-040	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104578	status	CS-041	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104579	status	CS-042	1	-	0	sebastian-8	claude-code
+1797105766
+1797104580	status	CS-043	1	-	0	sebastian-8	claude-code
+1797105766
+1797104580	status	CS-044	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104581	status	CS-045	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104582	status	CS-046	1	-	0	sebastian-8	claude-code
+1797105766
+1797104583	status	CS-047	1	-	0	sebastian-8	claude-code
+1797105766
+1797104583	status	CS-048	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104584	status	CS-049	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104585	status	CS-050	1	-	0	sebastian-8	claude-code
+1797105766
+1797104586	status	CS-051	1	-	0	sebastian-8	claude-code
+1797105766
+1797104586	status	CS-052	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104587	status	CS-053	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104588	status	CS-054	1	-	1000	sebastian-8	claude-code
+1797105766
+1797104589	status	CS-055	1	-	0	sebastian-8	claude-code
+1797105766
+1797104590	status	CS-056	1	-	1000	sebastian-8	claude-code
+1797104601	status	CS-017	0	-	3000	sebastian-8	claude-code
+1797104604	status	CS-046	0	-	1000	sebastian-8	claude-code
