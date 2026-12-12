@@ -41,6 +41,7 @@ cd worker && uv run python scripts/court_live.py --court demo-court --source rts
 | Cámara IP (RTSP) | `rtsp://…/stream` |
 | Webcam | `0` (índice de la cámara) |
 | Video en bucle, para probar | `video.mp4` (se reproduce a su fps, como si fuera una cámara) |
+| Celular o laptop como cámara (CS-055) | `station:demo-court` (abre `/court/demo-court/camera` en el celular) |
 
 Opciones: `--imgsz 640` (más bajo = más rápido) y `--dry-run` (no publica; solo imprime cada chunk).
 Necesita `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en `worker/.env`. Se detiene con Ctrl+C.

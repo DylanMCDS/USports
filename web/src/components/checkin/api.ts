@@ -126,14 +126,21 @@ export async function uploadSelfie(sb: SupabaseClient, uid: string, photo: Blob)
   return path;
 }
 
+/** Encabezado con la sesión: /api/avatar la acepta aunque Safari no haya guardado las cookies. */
+export async function sessionHeaders(sb: SupabaseClient): Promise<Record<string, string>> {
+  const { data } = await sb.auth.getSession();
+  const token = data.session?.access_token;
+  return token ? { authorization: `Bearer ${token}` } : {};
+}
+
 /** Pide el avatar a /api/avatar (que lee la foto desde Storage). */
-export async function requestAvatar(selfiePath: string): Promise<AvatarSpec> {
+export async function requestAvatar(sb: SupabaseClient, selfiePath: string): Promise<AvatarSpec> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), AVATAR_TIMEOUT_MS);
   try {
     const res = await fetch("/api/avatar", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...(await sessionHeaders(sb)) },
       body: JSON.stringify({ selfie_path: selfiePath }),
       signal: ctl.signal,
     });

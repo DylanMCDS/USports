@@ -1,5 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { mirroredCookies } from "./session-cookies";
 
 export type ClientOptions = { url?: string; anonKey?: string };
 
@@ -16,7 +17,7 @@ export function createClient(opts: ClientOptions = {}): SupabaseClient {
       "Falta NEXT_PUBLIC_SUPABASE_URL o NEXT_PUBLIC_SUPABASE_ANON_KEY. Defínelas en web/.env.local o en Vercel.",
     );
   }
-  return createBrowserClient(url, anonKey);
+  return createBrowserClient(url, anonKey, { cookies: mirroredCookies() });
 }
 
 /** Inicia sesión anónima si no hay sesión (requiere Anonymous sign-ins activado). Devuelve el uid. */
