@@ -9,11 +9,15 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { fetchSession, type SessionRow } from "./api";
+import EnableNotifications from "@/components/ready-notify/EnableNotifications";
+import { notifyReady } from "@/components/ready-notify/notifyReady";
 import { BottomBar } from "./ui";
 
 const Avatar3D = dynamic(() => import("@/components/avatar/Avatar3D"), { ssr: false, loading: () => <div className="skeleton h-full w-full" /> });
 
 const POLL_MS = 3000; // red de seguridad si Realtime se cae
+const POLL_MAX_MS = 30_000; // tope del retroceso cuando las lecturas fallan
+const GO_TO_SUMMARY_MS = 1500; // deja ver «Listo» antes de abrir el resumen
 
 /** «Estás en cancha»: estado en vivo de la sesión (Realtime + sondeo) hasta que el resumen está listo. */
 export default function OnCourt({ sb, session, spec, playerCode }: { sb: SupabaseClient; session: SessionRow; spec: AvatarSpec; playerCode: string }) {
@@ -33,29 +37,37 @@ export default function OnCourt({ sb, session, spec, playerCode }: { sb: Supabas
       .channel(`checkin-session-${session.id}`)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "sessions", filter: `id=eq.${session.id}` }, (p) => apply(p.new as SessionRow))
       .subscribe();
-    let inflight = false;
-    const poll = setInterval(() => {
-      if (finished) return clearInterval(poll);
-      if (inflight) return;
-      inflight = true;
-      void fetchSession(sb, session.id)
-        .then(apply)
+    // Sondeo de respaldo con retroceso: duplica la espera mientras las lecturas fallan y vuelve a POLL_MS al acertar.
+    let delay = POLL_MS;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tick = () => {
+      if (stop || finished) return;
+      fetchSession(sb, session.id)
+        .then((next) => {
+          delay = next ? POLL_MS : Math.min(delay * 2, POLL_MAX_MS);
+          apply(next);
+        })
+        .catch(() => {
+          delay = Math.min(delay * 2, POLL_MAX_MS);
+        })
         .finally(() => {
-          inflight = false;
+          if (!stop && !finished) timer = setTimeout(tick, delay);
         });
-    }, POLL_MS);
+    };
+    timer = setTimeout(tick, delay);
     return () => {
       stop = true;
-      clearInterval(poll);
+      clearTimeout(timer);
       void sb.removeChannel(channel);
     };
   }, [sb, session.id]);
 
   useEffect(() => {
-    if (row.status === "ready" && !navigated.current) {
-      navigated.current = true;
-      router.push(`/s/${session.id}`);
-    }
+    if (row.status !== "ready" || navigated.current) return;
+    navigated.current = true;
+    const open = () => router.push(`/s/${session.id}`);
+    notifyReady({ onOpen: open });
+    setTimeout(open, GO_TO_SUMMARY_MS);
   }, [row.status, session.id, router]);
 
   const processing = row.status === "processing";
@@ -68,9 +80,7 @@ export default function OnCourt({ sb, session, spec, playerCode }: { sb: Supabas
       ? "Abriendo tu resumen…"
       : processing
         ? "Estamos analizando tu video. No cierres esta pantalla."
-        : row.status === "recording"
-          ? "Grabando tu partido"
-          : "Juega tranquilo. Te avisamos aquí cuando termine.";
+        : "Guarda el teléfono y juega normal. Te avisamos aquí cuando termine.";
 
   return (
     <div data-testid="step-oncourt" className="flex flex-1 flex-col">
@@ -85,7 +95,7 @@ export default function OnCourt({ sb, session, spec, playerCode }: { sb: Supabas
         )}
       </div>
       <div className="flex flex-col items-center gap-3 px-4 text-center">
-        <h1 className="num text-h1 font-extrabold uppercase" aria-live="polite">{title}</h1>
+        <h1 className="num relative z-10 pt-2 text-h1 font-extrabold uppercase" style={{ lineHeight: 1.15 }} aria-live="polite">{title}</h1>
         <div data-testid="oncourt-status" role="status" className="flex flex-col items-center gap-2">
           <Badge tone={failed ? "bad" : processing ? "accent" : "ok"} solid={processing}>
             {failed ? "Con error" : ready ? "Listo" : processing ? "Procesando" : row.status === "recording" ? "Grabando" : "En cancha"}
@@ -95,6 +105,7 @@ export default function OnCourt({ sb, session, spec, playerCode }: { sb: Supabas
           {failed && row.error && <p className="max-w-[34ch] text-body text-bad">{row.error}</p>}
         </div>
         <span className="num text-lead font-bold text-glow">{playerCode}</span>
+        {!ready && !failed && <EnableNotifications />}
       </div>
       {ready && (
         <BottomBar>

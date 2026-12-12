@@ -507,3 +507,37 @@ def test_download_stage_fetches_avatar_and_tolerates_failure(tmp_path):
         download_stage(ctx)
         assert (wd / "avatar.png").exists() is (not fail)
         assert (wd / "video.mp4").exists()
+
+
+def test_unconfirmed_session_has_no_metrics(env):
+    client, storage, tmp = env
+    calls = []
+    stages = make_stages(calls)
+    unconfirmed = {"confirmed": False, "confidence": 0.1, "reason": "No pudimos confirmar que eras tú"}
+
+    def identify(ctx):
+        calls.append("identify")
+        ctx.artifacts["match"] = dict(unconfirmed)
+
+    stages = [replace(s, fn=identify) if s.name == "identify" else s for s in stages]
+    out = run_session(SESSION, deps_for(storage, tmp, stages))
+    assert out == "ready"
+    assert calls == ["track", "identify"]  # sin metrics, scene, highlights ni recap
+    assert client.session["status"] == "ready" and client.session["progress"] == 100
+    assert client.session["match"] == unconfirmed
+    assert client.session.get("metrics") is None and client.session.get("recap") is None
+    assert client.tables.get("highlights", []) == []
+
+
+def test_confirmed_session_writes_match_and_metrics(env):
+    client, storage, tmp = env
+    calls = []
+    confirmed = {"confirmed": True, "confidence": 0.9, "reason": "Te encontramos por la playera roja #23"}
+
+    def identify(ctx):
+        ctx.artifacts["match"] = dict(confirmed)
+
+    stages = [replace(s, fn=identify) if s.name == "identify" else s for s in make_stages(calls)]
+    assert run_session(SESSION, deps_for(storage, tmp, stages)) == "ready"
+    assert "metrics" in calls and client.session["match"] == confirmed
+    assert client.session["metrics"] == METRICS
