@@ -14,7 +14,7 @@ import {
   findActiveSession,
   getClient,
   getOrCreatePlayer,
-  requestAvatar,
+  AVATAR_TIMEOUT_MS,
   saveProfile,
   signIn,
   uploadAvatarPng,
@@ -27,6 +27,33 @@ import OnCourt from "./OnCourt";
 import { BottomBar, Spinner } from "./ui";
 import { StyleRead } from "@/components/style-read/StyleRead";
 import { StyleReadSkeleton } from "@/components/style-read/StyleReadSkeleton";
+
+/** Pide el avatar a /api/avatar y dice si es la respuesta grabada del modo ejemplo (`demo_data: true`). */
+async function requestAvatarResult(selfiePath: string): Promise<{ spec: AvatarSpec; demoData: boolean }> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), AVATAR_TIMEOUT_MS);
+  try {
+    const res = await fetch("/api/avatar", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ selfie_path: selfiePath }),
+      signal: ctl.signal,
+    });
+    const body = (await res.json().catch(() => ({}))) as { avatar_spec?: unknown; demo_data?: boolean; error?: string; retryable?: boolean };
+    if (!res.ok) {
+      throw new StepError(body.error ?? "No pudimos crear tu avatar. Intenta de nuevo.", body.retryable ?? res.status >= 500);
+    }
+    const parsed = AvatarSpecSchema.safeParse(body.avatar_spec);
+    if (!parsed.success) throw new StepError("Recibimos un avatar incompleto. Intenta de nuevo.");
+    return { spec: parsed.data, demoData: body.demo_data === true };
+  } catch (e) {
+    if (e instanceof StepError) throw e;
+    if (e instanceof DOMException && e.name === "AbortError") throw new StepError("Crear tu avatar tardó demasiado. Intenta de nuevo.");
+    throw new StepError("No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.");
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 const AvatarReveal = dynamic(() => import("@/components/avatar/AvatarReveal"), { ssr: false, loading: () => <div className="skeleton h-full w-full" /> });
 
@@ -53,6 +80,7 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   const [phase, setPhase] = useState<"upload" | "analyze">("upload");
   const [spec, setSpec] = useState<AvatarSpec | null>(null);
+  const [demoData, setDemoData] = useState(false);
   const [session, setSession] = useState<SessionRow | null>(null);
   const [entering, setEntering] = useState(false);
   const [enterError, setEnterError] = useState<string | null>(null);
@@ -139,8 +167,9 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
           done.current.selfiePath = await uploadSelfie(sb, player.id, blob);
         }
         setPhase("analyze");
-        const next = await requestAvatar(done.current.selfiePath);
-        setSpec(next);
+        const next = await requestAvatarResult(done.current.selfiePath);
+        setSpec(next.spec);
+        setDemoData(next.demoData);
         setEnterError(null);
         setStep("style");
       } catch (e) {
@@ -234,6 +263,11 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
       {step === "reveal" && spec && player && (
         <div data-testid="step-reveal" className="flex flex-1 flex-col">
           <div className="relative h-[64dvh] min-h-[420px]">
+            {demoData && (
+              <span data-testid="demo-data-badge" className="num absolute left-4 top-4 z-10 inline-flex min-h-8 items-center rounded-full border border-line-strong bg-surface px-3 text-body font-bold uppercase text-text-2">
+                Datos de ejemplo
+              </span>
+            )}
             <AvatarReveal spec={spec} playerCode={player.player_code} />
           </div>
           <BottomBar>
