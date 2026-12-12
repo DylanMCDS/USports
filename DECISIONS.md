@@ -71,3 +71,5 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797099146 | CS-031 | variables de env sacadas del código, no de .env.example | Why: lectura bloqueada por regla
 - 1797099209 | CS-031 | brechas declaradas en ENTREGA.md | Why: dependen de una persona
 - 1797099556 | CS-063 | PR #41 en REVIEW | Why: criterios C1 cumplidos
+- 1797101128 | deadline lease/CS-049/1797100995 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1797101128 | deadline lease/CS-055/1797101109 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
