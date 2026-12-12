@@ -76,3 +76,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797101676 | CS-046 | dependencia en PR aparte | Why: lockfile compartido, solo cambia en main
 - 1797102796 | CS-017 | grabar contra Render | Why: Vercel sustituido
 - 1797103101 | CS-017 | dejar BLOCKED | Why: NEXT_PUBLIC_SUPABASE_URL de Render lleva sufijo /rest/v1
+- 1797103500 | CS-058 | No se toca la aserción; se pide allow humano | Why: done rechaza cambiar pruebas existentes
