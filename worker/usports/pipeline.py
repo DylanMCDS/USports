@@ -240,6 +240,11 @@ def upload_stage(ctx: StageContext) -> None:
     ref = ctx.artifacts.get("tracks_ref")
     if ref:
         fields["tracks_path"] = f"{STATE_BUCKET}/{ref}"
+    match = ctx.artifacts.get("match")
+    if isinstance(match, dict):
+        fields["match"] = {k: match.get(k) for k in ("confirmed", "confidence", "reason")}
+        if match.get("confirmed") is False:
+            fields.update(metrics=None, recap=None)  # sesión `ready` sin métricas ni highlights
     # Lo que escribe el service role en `sessions` se valida contra los contratos.
     if ctx.artifacts.get("metrics") is not None:
         fields["metrics"] = SessionMetrics.model_validate(ctx.artifacts["metrics"]).to_json()
@@ -296,6 +301,14 @@ def _refresh_paths(ctx: StageContext) -> None:
         found = sorted(ctx.workdir.glob(f"{key}.*")) if ctx.workdir.exists() else []
         if found:
             ctx.paths[key] = found[0]
+
+
+POST_IDENTIFY = ("metrics", "scene", "highlights", "recap")
+
+
+def _unconfirmed(artifacts: dict) -> bool:
+    match = artifacts.get("match")
+    return isinstance(match, dict) and match.get("confirmed") is False
 
 
 def run_session(session_id: str, deps: Deps) -> str:
@@ -365,6 +378,14 @@ def run_session(session_id: str, deps: Deps) -> str:
         if deps.clock() >= deadline:
             return finish("yielded")
         base = bases[spec.name]
+        if spec.name in POST_IDENTIFY and _unconfirmed(ctx.artifacts):
+            # CS-035: sin confirmar que es el jugador, jamás se calculan métricas de otra persona
+            for key in ("metrics", "recap", "highlights", "reel_file", "scene_path"):
+                ctx.artifacts.pop(key, None)
+            state["completed"].append(spec.name)
+            state["files"][spec.name] = []
+            push(spec.name, base + spec.weight)
+            continue
         push(spec.name, base)
         ctx.local_files = []
         _refresh_paths(ctx)
