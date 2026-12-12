@@ -200,7 +200,7 @@ def test_full_recap_with_unmeasured_metrics(avatar, highlights):
     text = " ".join([r.title, r.headline, *r.bullets, r.coach_tip])
     assert "None" not in text and "nan" not in text
     assert "0 km/h" not in text and "0 cm" not in text and "0 saltos" not in text and "0 veces" not in text
-    assert "no medid" in text
+    assert "no se pudo medir" in text
     assert recap_mod.numbers_ok(r, m, highlights)
     # el camino con Claude (pide los hechos con null) tampoco debe romper
     client = FakeClient(error=RuntimeError("sin red"))
