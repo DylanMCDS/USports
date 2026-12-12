@@ -28,6 +28,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797044820	msg	-	0	-	3284	dylan-2	claude-code
 1797044836	done	CS-035	0	-	11255	dylan-2	claude-code
 1797044838	hook-inbox	-	0	-	1235	dylan-2	claude-code
@@ -1522,3 +1523,44 @@
 1797072807	wait	-	4	-	1093797	dylan-3	claude-code
 1797072807	wait	CS-017	4	-	997673	dylan-1	claude-code
 1797072807	wait	CS-038	4	-	1090884	dylan-2	claude-code
+1797072810	hook-inbox	-	0	-	1896	dylan-4	claude-code
+1797072810	hook-inbox	-	0	-	1860	dylan-1	claude-code
+1797072810	hook-inbox	-	0	-	1893	dylan-2	claude-code
+1797072811	board	-	0	-	1206	dylan-4	claude-code
+1797072811	board	-	0	-	1302	-	cursor
+1797072811	board	-	0	-	1211	dylan-3	claude-code
+1797072811	hook-pr-sync	CS-017	0	-	2795	dylan-1	claude-code
+1797072811	hook-pr-sync	CS-034	0	-	3123	dylan-2	claude-code
+1797072812	inbox	-	0	-	1145	dylan-3	claude-code
+1797072812	inbox	-	0	-	1169	dylan-4	claude-code
+1797072812	hook-status	-	0	-	1424	dylan-1	claude-code
+1797072813	hook-status	-	0	-	1685	dylan-2	claude-code
+1797072813	status	CS-017	1	-	149	dylan-1	cursor
+1797072814	hook-inbox	-	0	-	1311	dylan-2	claude-code
+1797072815	hook-pr-sync	CS-038	0	-	1899	dylan-2	claude-code
+1797072815	status	CS-034	1	-	161	dylan-2	cursor
+1797072815	hook-heartbeat	CS-017	0	-	7440	dylan-1	claude-code
+1797072815	status	CS-038	1	-	163	dylan-2	cursor
+1797072815	hook-status	-	0	-	169	dylan-1	claude-code
+1797072817	hook-inbox	-	0	-	1199	dylan-1	claude-code
+1797072820	hook-heartbeat	CS-034	0	-	11935	dylan-2	claude-code
+1797072820	hook-status	-	0	-	142	dylan-2	claude-code
+1797072821	board	-	0	-	1233	-	cursor
+1797072821	pace	-	0	-	26	-	cursor
+1797072823	hook-heartbeat	CS-038	0	-	3040	dylan-2	claude-code
+1797072872	status	CS-017	0	-	1414	dylan-1	cursor
+1797072876	status	CS-034	0	-	1423	dylan-2	cursor
+1797072876	next	-	0	-	1516	dylan-1	claude-code
+1797072876	status	CS-038	1	-	177	dylan-2	cursor
+1797072877	inbox	-	0	-	1067	dylan-1	claude-code
+1797072879	next	-	1	-	257	dylan-2	claude-code
+1797072879	status	CS-034	0	-	219	dylan-2	claude-code
+1797072879	status	CS-038	0	-	226	dylan-2	claude-code
+1797072879	status	CS-037	0	-	165	dylan-2	claude-code
+1797072881	inbox	-	0	-	1177	dylan-2	claude-code
+1797072882	board	-	0	-	1001	-	cursor
+1797072883	hook-inbox	-	0	-	1186	dylan-2	claude-code
+1797073065	status	CS-017	0	-	1346	dylan-1	cursor
+1797073067	status	CS-034	1	-	156	dylan-2	cursor
+1797073068	status	CS-038	1	-	141	dylan-2	cursor
+1797073073	board	-	0	-	1005	-	cursor
