@@ -1,11 +1,11 @@
 # sebastian-6
 Agent: sebastian-6
 Started: 1797051010
-Events: 1
-Events-Since-Checkpoint: 1
-Checkpoints: 0
+Events: 2
+Events-Since-Checkpoint: 0
+Checkpoints: 1
 Sessions: 1
-Last-Checkpoint: 0
+Last-Checkpoint: 1797051591
 Human: Seebaastiaan
 Last-Session: sebastian-6-1797051010
-Updated: 1797051010
+Updated: 1797051591
