@@ -74,3 +74,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797101128 | deadline lease/CS-049/1797100995 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797101128 | deadline lease/CS-055/1797101109 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797101676 | CS-046 | dependencia en PR aparte | Why: lockfile compartido, solo cambia en main
+- 1797102796 | CS-017 | grabar contra Render | Why: Vercel sustituido
