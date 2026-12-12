@@ -122,9 +122,11 @@ test("ends_session_when_turn_is_taken_elsewhere", async ({ page }) => {
 });
 
 test.describe("sin permiso de cámara", () => {
-  test.use({ permissions: [], launchOptions: { args: ["--use-fake-device-for-media-stream", "--deny-permission-prompts"] } });
-
   test("camera_denied_tells_player_to_use_phone", async ({ page }) => {
+    // Playwright no permite cambiar launchOptions dentro de un describe: se niega el permiso en la página.
+    await page.addInitScript(() => {
+      navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
+    });
     const b = await openTablet(page);
     b.push(photoRequested(1, "US-K7M2", "Sofi"));
 
