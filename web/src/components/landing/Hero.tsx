@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/Button";
-import { StatTile } from "@/components/ui/StatTile";
 import { HeroStage } from "./HeroStage";
 import type { LandingExample } from "./fixtures";
 import { EXAMPLE_HREF } from "./links";
@@ -7,9 +6,9 @@ import { EXAMPLE_HREF } from "./links";
 export function Hero({ example }: { example: LandingExample }) {
   const m = example.metrics;
   return (
-    <section className="grid gap-8 py-6 md:grid-cols-[1.05fr_1fr] md:items-center md:gap-16 md:py-12">
-      <div className="order-2 flex flex-col gap-6 md:order-1">
-        <h1 className="num rise text-h1 font-extrabold uppercase md:text-hero">
+    <section className="grid gap-6 py-6 md:grid-cols-[minmax(0,1fr)_650px] md:items-center md:gap-12 md:py-8">
+      <div className="flex flex-col gap-6">
+        <h1 className="num rise text-h1 font-extrabold uppercase">
           Tu cancha.
           <br />
           Tu <span className="text-accent">avatar.</span>
@@ -28,19 +27,21 @@ export function Hero({ example }: { example: LandingExample }) {
           </Button>
         </div>
       </div>
-      <div className="order-1 md:order-2">
-        <HeroStage spec={example.spec} />
+      <HeroStage spec={example.spec}>
         {m && (
-          <>
-            <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="hero-numbers">
-              <StatTile data-testid="stat-tile" label="Distancia" value={m.distance_m / 1000} decimals={1} unit="km" />
-              <StatTile data-testid="stat-tile" label="Vel. máx." value={m.top_speed_kmh} decimals={1} unit="km/h" />
-              <StatTile data-testid="stat-tile" className="max-sm:hidden" label="Saltos" value={m.jumps} />
-            </div>
-            <p className="mt-2 text-caption text-text-2">Ejemplo con datos de muestra · estimado por visión</p>
-          </>
+          <div data-testid="hero-numbers" className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+            <p className="num flex items-baseline gap-2 text-h1 font-extrabold text-text">
+              {(m.distance_m / 1000).toFixed(1)}
+              <span className="font-body text-lead font-medium text-text-2">km</span>
+            </p>
+            <p className="text-body text-text-2">
+              <span className="num font-extrabold text-text">{m.top_speed_kmh.toFixed(1)}</span> km/h máx. ·{" "}
+              <span className="num font-extrabold text-text">{m.jumps}</span> saltos
+            </p>
+            <p className="w-full text-caption text-text-2">Ejemplo con datos de muestra · estimado por visión</p>
+          </div>
         )}
-      </div>
+      </HeroStage>
     </section>
   );
 }
