@@ -152,7 +152,7 @@ export function Scoreboard({ scene, t, status = "live", joinUrl, avatarUrls = {}
       ) : (
         <div className={clsx("flex min-h-0 flex-1 flex-col", status === "lost" && "opacity-60")}>
           <div data-testid="scoreboard-hero" className="flex shrink-0 flex-col gap-4 border-b border-line px-6 pb-6 pt-5">
-            <p className="text-lead font-bold text-text-2">Más rápido ahora</p>
+            <p className="text-lead font-bold text-text-2">Líder de velocidad</p>
             <div className="flex items-center gap-4">
               <Avatar src={avatarUrls[leader.trackId]} label={leader.label} />
               <span className="num text-h2 font-extrabold">{leader.label}</span>
