@@ -11,3 +11,4 @@
 ## History
 - 1797049920 | CLAIMED | sebastian-4 | claim; next: `BADGE_RULES` en `recap.py`; ahead on CS-036's handed-in commit c364612 | Harness: unknown | Model: unknown
 - 1797050084 | CLAIMED | sebastian-4 | checkpoint; next: uak wait CS-036 --for integrated; merge origin/main; push; uak done CS-037 --pr https://github.com/DylanMCDS/USports/pull/21 | Harness: claude-code | Model: claude-sonnet-5-5
+- 1797091926 | AVAILABLE | jaavrj-1 | release; claim released by jaavrj-1; reason: -; summary kept | Harness: claude-code | Model: unknown
