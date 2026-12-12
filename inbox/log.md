@@ -289,3 +289,4 @@ Append-only; use bash .uak/bin/uak msg / inbox. Format: - N | epoch | from | to 
 - 285 | 1797098278 | jaavrj-1 | human | human | CS-048 | Merge of CS-048 in human queue: Shared resource/CI needs a human: supabase/migrations/0006_court_camera.sql
 - 286 | 1797098278 | jaavrj-1 | task:CS-062 | request | CS-062 | Merge of CS-062: CS-062 left out of this candidate: The owner jaavrj-2 has 18 min left to merge its approved task; after that any agent can. It stays in REVIEW; nothing was queued for a human.
 - 287 | 1797098745 | Jorge | task:CS-031 | info | CS-031 | CS-031 amended by Jorge: Paths README.md, docs/LICENSES.md, docs/ENTREGA.md · Verify `bash -c "test -s README.md && test -s docs/LICENSES.md && test -s docs/ENTREGA.md"`. uak status --task CS-031; the merge gate checks the new Paths.
+- 288 | 1797098905 | dylan | all | info | - | Backlog: new tasks CS-063 published by dylan. uak next shows them.

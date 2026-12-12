@@ -67,3 +67,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797097813 | CS-017 | no tocar prod ni la foto; video recomprimido a 30MB solo para probar | Why: prod falla en 2 puntos fuera de mis Paths
 - 1797098745 | plan --amend | Jorge/Jorge | amended: CS-031 | Why: scope or criteria fixed before review
 - 1797098849 | deadline decision/CS-017-1797097937/1797098837 | REVERSIBLE_AND_LOG | Option: MATCH_VIDEO=usports-assets/demo/match-30mb.mp4 (copia recomprimida, <50 MB); Why: el original de 54 MB supera el límite de subida; no money, accounts, publishing or scope expansion.
+- 1797098905 | plan | dylan/dylan | tasks added: CS-063 | Why: backlog without PR (Plan-Channel: claims)
