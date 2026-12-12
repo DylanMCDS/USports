@@ -1,0 +1,12 @@
+{
+  "name": "USports · Tablet de la cancha",
+  "short_name": "USports Cancha",
+  "description": "Pantalla de la cancha: QR de entrada y llegadas de jugadores.",
+  "lang": "es",
+  "start_url": "/court/demo-court/tablet",
+  "scope": "/court/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0B0D10",
+  "theme_color": "#0B0D10"
+}
