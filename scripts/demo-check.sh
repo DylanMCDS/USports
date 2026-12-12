@@ -98,6 +98,17 @@ elif supabase_ready "buckets"; then
   done
 fi
 
+# --- 4. modelo YOLO descargado ----------------------------------------------------------------------
+echo
+echo "== Modelo YOLO (pesos en $MODELS_DIR)"
+if skipped yolo; then skip "yolo (--skip yolo; el worker remoto trae los pesos en su imagen)"
+else
+  for w in yolo11n-pose.pt yolo11n.pt; do
+    if [ -s "$MODELS_DIR/$w" ]; then ok "$w descargado"
+    else fail "$w no está en $MODELS_DIR (corre el worker una vez para descargarlo o usa --skip yolo si el worker es remoto)"; fi
+  done
+fi
+
 echo
 if [ "$FAILS" -eq 0 ]; then echo "demo-check: todo en orden"; exit 0; fi
 echo "demo-check: $FAILS comprobaciones con problemas"; exit 1
