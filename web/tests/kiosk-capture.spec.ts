@@ -57,10 +57,10 @@ test("starts_capture_when_player_turn_arrives", async ({ page }) => {
   await expect(session.getByTestId("camera-video")).toBeVisible();
   await expect(session.locator("svg").first()).toBeVisible(); // silueta guía
   await expect(session.getByTestId("countdown")).toBeVisible({ timeout: 15_000 });
-  await page.screenshot({ path: path.join(SHOTS, "tablet-countdown.png") });
+  await page.screenshot({ path: path.join(SHOTS, "1280.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(session.getByTestId("countdown")).toBeVisible();
-  await page.screenshot({ path: path.join(SHOTS, "tablet-390.png") });
+  await page.screenshot({ path: path.join(SHOTS, "390.png") });
 });
 
 test("uploads_with_tablet_token", async ({ page }) => {
