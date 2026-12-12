@@ -56,3 +56,15 @@ def test_corners_are_inside_first_frame():
     tracks = Tracks.model_validate(_load("tracks.json"))
     assert (tracks.width, tracks.height) == (int(st["width"]), int(st["height"]))
     assert float(st["duration"]) >= tracks.frames[-1].t
+
+
+def test_example_player_moves_at_human_speeds():
+    """CS-059: el jugador anotado se mueve lo bastante rápido para un resumen plausible (8-35 km/h, 1-8 m/s)."""
+    from usports.contracts import SessionMetrics  # noqa: F401
+    from usports.metrics import compute_metrics
+
+    cal = CourtCalibration.model_validate({k: v for k, v in _load("corners.json").items() if k != "demo_data"})
+    tracks = Tracks.model_validate(_load("tracks.json"))
+    m = compute_metrics(tracks, list(tracks.target_track_ids), cal, None)
+    assert 8 <= m.top_speed_kmh <= 35
+    assert 1.0 <= m.distance_m / m.on_court_s <= 8.0
