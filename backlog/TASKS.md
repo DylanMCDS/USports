@@ -96,3 +96,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Montaje: WORKER_URL en Render y duración del video
 - **Verify:** `bash -c "test -s docs/pitch/script.md && test -s docs/pitch/montaje.md && test -s docs/pitch/ensayo.md"`
+
+## CS-065 · ENTREGA: producción en Render y estado del health (follow-up of CS-031)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** CS-031
+- **Follow-up of:** CS-031
+- **Paths:** README.md, docs/LICENSES.md, docs/ENTREGA.md
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - ENTREGA: producción en Render y estado del health
+- **Verify:** `bash -c "test -s README.md && test -s docs/LICENSES.md && test -s docs/ENTREGA.md"`
