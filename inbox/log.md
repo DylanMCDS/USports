@@ -261,3 +261,4 @@ Append-only; use bash .uak/bin/uak msg / inbox. Format: - N | epoch | from | to 
 - 257 | 1797074884 | dylan-2 | human | info | CS-047 | CS-047 aprobada en SHA 2d355de; lista para merge del equipo (smoke local de dylan roto por symlink node_modules/Turbopack)
 - 258 | 1797088612 | dylan-2 | human | info | CS-034 | CS-034 aprobada; lista para merge del equipo (smoke local de dylan roto por symlink node_modules/Turbopack). Gate humano: Verify rojo por bundle lento, ver resumen de la tarea.
 - 259 | 1797092345 | jaavrj-1 | task:CS-011,task:CS-032,task:CS-033 | contract | CS-037 | CS-037: recap.py tolera métricas None (main mergeado en la rama) · re-correr gate de CS-034 tras integrar
+- 260 | 1797092388 | jaavrj-1 | task:CS-034 | contract | CS-037 | CS-037: recap.py tolera métricas None · re-correr tu gate tras integrar PR 21
