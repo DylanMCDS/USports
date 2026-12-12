@@ -45,3 +45,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797051314 | CS-059 | follow-up of CS-032 by dylan-2: Bundle de ejemplo demasiado lento: regenerar tracks/video con picos 8-35 km/h, 1-8 m/s y 3 highlights (CS-034) | Why: same Paths, no scope change
 - 1797051591 | CS-016 | modo local simulado por defecto; E2E_BASE_URL activa produccion sin mocks | Why: los tests no tocan red
 - 1797051643 | CS-034 | bloqueada por bundle lento; CS-059 regenera worker/example | Why: tuning no crea velocidad
+- 1797052156 | CS-056 | wows 1 grande + 2 apilados; pasos sin tarjetas | Why: DESIGN.md prohíbe filas de cajas iguales
