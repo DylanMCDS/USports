@@ -93,7 +93,7 @@ export function SummaryView({ data, fixture, render3d, isPublic = false }: { dat
       <PageLayout className="pb-16">
         <ReelSeekProvider>
         {/* Hero: avatar celebrating + title + the one number that matters */}
-        <section className="grid items-center gap-6 pt-6 md:gap-12 md:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <section className="grid items-center gap-6 pt-6 md:gap-12 md:pt-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <AvatarHero avatarUrl={publicUrl("avatars", player.avatarPngPath)} name={player.displayName} render3d={render3d} />
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3">
