@@ -54,3 +54,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797052895 | extend CS-060 | dylan-martinez-1 | +web/src/components/landing/Hero.tsx | Why: la landing también lee top_speed_kmh/jumps, que con CS-036 pueden ser null
 - 1797052911 | extend CS-060 | dylan-martinez-1 | +web/src/components/landing/WowSummary.tsx | Why: la landing también lee top_speed_kmh/jumps, que con CS-036 pueden ser null
 - 1797053048 | deadline lease/CS-058/1797053048 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1797053060 | CS-029 | linea base al abrir; imagen PNG con reduced motion | Why: evitar repetir llegadas al recargar la TV
