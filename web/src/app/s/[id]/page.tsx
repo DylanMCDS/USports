@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { loadSummary } from "@/components/summary/data";
-import { SummaryView } from "@/components/summary/SummaryView";
+import { loadSummaryState } from "@/components/summary/data";
+import { SummaryView, UnconfirmedView } from "@/components/summary/SummaryView";
 import Avatar3D from "@/components/avatar/Avatar3D";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ fixture?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ fixture?: string; public?: string }> };
 
 const base = () =>
   new URL(
@@ -14,8 +14,10 @@ const base = () =>
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { id } = await params;
-  const fixture = (await searchParams).fixture === "1";
-  const data = await loadSummary(id, fixture);
+  const fixtureKind = (await searchParams).fixture;
+  const fixture = !!fixtureKind;
+  const state = await loadSummaryState(id, fixtureKind);
+  const data = state?.kind === "ready" ? state.data : null;
   if (!data) return { title: "Sesión no encontrada · USports", robots: { index: false } };
   const title = `${data.recap.title} · ${data.player.displayName} en USports`;
   const image = { url: `/api/share/${id}?format=square${fixture ? "&fixture=1" : ""}`, width: 1080, height: 1080, alt: data.recap.title };
@@ -30,14 +32,19 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function SummaryPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const fixture = (await searchParams).fixture === "1";
-  const data = await loadSummary(id, fixture);
-  if (!data) notFound();
+  const sp = await searchParams;
+  const fixture = !!sp.fixture;
+  const isPublic = sp.public === "1";
+  const state = await loadSummaryState(id, sp.fixture);
+  if (!state) notFound();
+  if (state.kind === "unconfirmed") return <UnconfirmedView data={state.data} />;
+  const data = state.data;
   const spec = data.player.avatarSpec;
   return (
     <SummaryView
       data={data}
       fixture={fixture}
+      isPublic={isPublic}
       render3d={spec ? <Avatar3D spec={spec} pose="celebrate" /> : undefined}
     />
   );

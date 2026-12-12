@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     worker_url: str = ""
     worker_token: str = ""
+    demo_mode: bool = False  # DEMO_MODE=1: paquete de ejemplo sin red (CS-033)
 
     def require(self, name: str) -> str:
         """Devuelve la variable requerida o falla con un mensaje claro al usarla."""

@@ -25,8 +25,8 @@ def homography():
 
 def pos(pid, t):
     ph = pid * 2.1
-    x = CW / 2 + 5.0 * math.sin(0.21 * t + ph)
-    y = CL / 2 + 4.5 * math.sin(0.15 * t + 1.3 * ph + 0.7)
+    x = CW / 2 + 6.0 * math.sin(0.55 * t + ph)
+    y = CL / 2 + 5.0 * math.sin(0.4 * t + 1.3 * ph + 0.7)
     return x, y
 
 
