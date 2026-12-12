@@ -55,7 +55,7 @@ export default function TabletPanel({ courtId }: { courtId: string }) {
     tablet.kind === "online" ? "Tablet en línea" : tablet.kind === "offline" ? "Tablet sin conexión" : tablet.kind === "unknown" ? "No pudimos consultar la tablet" : "Buscando la tablet…";
 
   return (
-    <section aria-labelledby="tablet-h" className="rounded-tile border border-line bg-surface p-4">
+    <section aria-labelledby="tablet-h" className="border-t border-line pt-6">
       <h2 id="tablet-h" className="font-display text-lead font-bold">Tablet de la cancha</h2>
       <div data-testid="tablet-status" className="mt-2">
         <Badge tone={tablet.kind === "online" ? "ok" : tablet.kind === "offline" ? "warn" : "neutral"}>{label}</Badge>
@@ -64,7 +64,7 @@ export default function TabletPanel({ courtId }: { courtId: string }) {
         {code ? (
           <div>
             <p className="text-body text-text-2">Escribe este código en la tablet. Sirve una sola vez.</p>
-            <p data-testid="pairing-code" className="num mt-2 font-display text-[50px] leading-none font-extrabold tracking-wider text-glow">{code.code}</p>
+            <p data-testid="pairing-code" className="num mt-2 num text-hero font-extrabold leading-none tracking-wider text-glow">{code.code}</p>
           </div>
         ) : (
           <Button variant="primary" loading={busy} onClick={generate}>Generar código</Button>

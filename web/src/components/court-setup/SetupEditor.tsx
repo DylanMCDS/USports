@@ -24,15 +24,13 @@ export default function SetupEditor({ thumbUrl, corners, onChange }: Props) {
     <div
       ref={box}
       data-testid="court-frame"
-      className="relative aspect-video w-full touch-none select-none overflow-hidden rounded-sheet border border-line-strong bg-surface"
+      className="relative aspect-video min-h-[240px] w-full touch-none select-none overflow-hidden rounded-sheet border border-line-strong bg-surface"
     >
       {thumbUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- URL firmada, no optimizable
         <img data-testid="camera-thumb" src={thumbUrl} alt="Vista actual de la cámara fija" className="absolute inset-0 h-full w-full object-fill" draggable={false} />
       ) : (
-        <div className="absolute inset-0 grid place-items-center bg-[repeating-linear-gradient(135deg,var(--surface),var(--surface)_14px,var(--bg)_14px,var(--bg)_28px)] px-6 text-center text-body text-text-2">
-          Aún no hay una vista de la cámara. Ubica la cancha igual y ajusta cuando llegue la imagen.
-        </div>
+        <div data-testid="camera-no-thumb" className="absolute inset-0 bg-surface" />
       )}
       <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
         <polygon data-testid="corner-polygon" points={points} fill="color-mix(in srgb, var(--glow) 14%, transparent)" stroke="var(--glow)" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />

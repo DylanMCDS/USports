@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { AppShell } from "@/components/ui/AppShell";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { Corners } from "@/components/demo/calibration";
 import SetupEditor from "./SetupEditor";
@@ -14,7 +15,7 @@ type Save = { kind: "idle" } | { kind: "saving" } | { kind: "saved" } | { kind: 
 function CameraPanel({ camera }: { camera: CameraStatus | null }) {
   if (!camera) {
     return (
-      <section aria-labelledby="cam-h" className="rounded-tile border border-line bg-surface p-4">
+      <section aria-labelledby="cam-h">
         <h2 id="cam-h" className="font-display text-lead font-bold">Cámara fija</h2>
         <p data-testid="camera-empty" className="mt-2 text-body text-text-2">
           Esta cancha todavía no tiene cámara fija. Configura la fuente en el equipo de la cancha; mientras tanto puedes usar la estación de respaldo.
@@ -23,7 +24,7 @@ function CameraPanel({ camera }: { camera: CameraStatus | null }) {
     );
   }
   return (
-    <section aria-labelledby="cam-h" className="rounded-tile border border-line bg-surface p-4">
+    <section aria-labelledby="cam-h">
       <h2 id="cam-h" className="font-display text-lead font-bold">Cámara fija</h2>
       <div data-testid="camera-status" className="mt-2 flex flex-wrap items-center gap-3">
         <Badge tone={camera.connected ? "ok" : "bad"}>{camera.connected ? "Conectada" : "Sin señal"}</Badge>
@@ -31,7 +32,7 @@ function CameraPanel({ camera }: { camera: CameraStatus | null }) {
         {camera.latency_ms !== null && <span className="num text-body text-text-2">{camera.latency_ms} ms</span>}
       </div>
       {camera.error && (
-        <div data-testid="camera-error" role="status" className="mt-3 rounded-control border border-line-strong p-3 text-body">
+        <div data-testid="camera-error" role="status" className="mt-3 text-body">
           <p>{camera.error}</p>
           <p className="mt-1 text-text-2">
             <strong className="text-text">Qué hacer:</strong> {cameraHint(camera.error)}
@@ -74,6 +75,7 @@ function Editor({ data }: { data: SetupData }) {
           setSave({ kind: "idle" });
         }}
       />
+      {!data.thumbUrl && <p data-testid="camera-no-thumb-note" className="mt-2 text-body text-text-2">Aún no hay una vista de la cámara. Ubica la cancha igual y ajusta cuando llegue la imagen.</p>}
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <Button variant="primary" disabled={!dirty} loading={save.kind === "saving"} onClick={submit}>Guardar encuadre</Button>
         <p data-testid="save-state" role="status" className="text-body text-text-2">
@@ -86,26 +88,49 @@ function Editor({ data }: { data: SetupData }) {
   );
 }
 
+function Title() {
+  return (
+    <div className="px-4 pb-4 pt-6 md:px-8">
+      <h1 className="num text-h1 font-extrabold uppercase">Ajustes de la cancha</h1>
+      <p className="mt-1 text-body text-text-2">Encuadre de la cámara fija y tablet de la cancha.</p>
+    </div>
+  );
+}
+
 export function SetupConsole({ state }: { state: SetupState }) {
   if (state.kind === "loading") {
     return (
-      <div data-testid="setup-loading" aria-busy="true" className="grid gap-6 lg:grid-cols-[1fr_400px]">
-        <Skeleton shape="tile" className="aspect-video h-auto" />
-        <div className="grid gap-4"><Skeleton shape="tile" /><Skeleton shape="tile" /></div>
-      </div>
+      <AppShell alwaysNav aside={<div className="grid gap-4"><Skeleton shape="tile" /><Skeleton shape="tile" /></div>}>
+        <Title />
+        <div data-testid="setup-loading" aria-busy="true" className="px-4 md:px-8">
+          <Skeleton shape="tile" className="aspect-video h-auto" />
+        </div>
+      </AppShell>
     );
   }
   if (state.kind === "error") {
-    return <p role="alert" data-testid="setup-error" className="rounded-tile border border-bad p-4 text-body">{state.message}</p>;
+    return (
+      <AppShell alwaysNav>
+        <Title />
+        <p role="alert" data-testid="setup-error" className="mx-4 rounded-tile border border-bad p-4 text-body md:mx-8">{state.message}</p>
+      </AppShell>
+    );
   }
   const { data } = state;
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
-      <Editor data={data} />
-      <div className="grid content-start gap-4">
-        <CameraPanel camera={data.camera} />
-        <TabletPanel courtId={data.courtId} />
+    <AppShell
+      alwaysNav
+      aside={
+        <div className="grid content-start gap-6">
+          <CameraPanel camera={data.camera} />
+          <TabletPanel courtId={data.courtId} />
+        </div>
+      }
+    >
+      <Title />
+      <div className="px-4 pb-8 md:px-8">
+        <Editor data={data} />
       </div>
-    </div>
+    </AppShell>
   );
 }

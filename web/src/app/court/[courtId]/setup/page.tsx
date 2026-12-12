@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { AppShell } from "@/components/ui/AppShell";
 import { SetupConsole } from "@/components/court-setup/SetupConsole";
 import { SETUP_ERROR, type SetupData, type SetupState } from "@/components/court-setup/types";
 import { DEFAULT_CORNERS } from "@/components/demo/calibration";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 const FIXTURE_THUMB =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'><rect width='160' height='90' fill='#15181D'/><path d='M10 80 L150 80 L125 30 L35 30 Z' fill='none' stroke='#5C6570' stroke-width='1'/></svg>`,
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'><rect width='160' height='90' fill='rgb(32,36,42)'/><path d='M10 80 L150 80 L125 30 L35 30 Z' fill='none' stroke='rgb(120,130,140)' stroke-width='1'/><path d='M80 30 L80 80 M22 55 L138 55' stroke='rgb(90,98,108)' stroke-width='0.6'/></svg>`, // design-lint: ok (miniatura de ejemplo, solo en desarrollo)
   );
 
 function fixtureState(name: string): SetupState | null {
@@ -39,12 +40,14 @@ function fixtureState(name: string): SetupState | null {
 
 function OrganizerOnly() {
   return (
-    <main className="mx-auto grid min-h-dvh max-w-[1200px] place-items-center p-4">
-      <div data-testid="organizer-only" className="max-w-md rounded-sheet border border-line bg-surface p-6 text-center">
-        <h1 className="font-display text-title font-bold">Solo para el organizador</h1>
-        <p className="mt-2 text-body text-text-2">Entra con la cuenta del organizador de la cancha para cambiar el encuadre o emparejar la tablet.</p>
+    <AppShell alwaysNav>
+      <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center gap-4 px-4 py-16">
+        <div data-testid="organizer-only" className="flex flex-col gap-4">
+          <h1 className="num text-h1 font-extrabold uppercase">Solo para el organizador</h1>
+          <p className="text-body text-text-2">Entra con la cuenta del organizador de la cancha para cambiar el encuadre o emparejar la tablet.</p>
+        </div>
       </div>
-    </main>
+    </AppShell>
   );
 }
 
@@ -68,11 +71,5 @@ export default async function SetupPage({ params, searchParams }: PageProps<"/co
   }
 
   const state = demo ?? (await loadSetup(courtId));
-  return (
-    <main className="mx-auto max-w-[1200px] p-4 lg:p-6">
-      <h1 className="font-display text-title font-bold">Ajustes de la cancha</h1>
-      <p className="mb-6 mt-1 text-body text-text-2">Encuadre de la cámara fija y tablet de la cancha.</p>
-      <SetupConsole state={state} />
-    </main>
-  );
+  return <SetupConsole state={state} />;
 }
