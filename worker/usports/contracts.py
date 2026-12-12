@@ -118,17 +118,24 @@ class SessionMetrics(_Strict):
     duration_s: NonNeg
     on_court_s: NonNeg
     distance_m: NonNeg
-    top_speed_kmh: NonNeg
+    top_speed_kmh: NonNeg | None  # null = no medido (nunca 0)
     avg_speed_kmh: NonNeg
     sprints: NonNegInt
-    jumps: NonNegInt
-    max_jump_cm: NonNeg
-    shots_estimated: NonNegInt
+    jumps: NonNegInt | None
+    max_jump_cm: NonNeg | None
+    shots_estimated: NonNegInt | None
     intensity_series: list[IntensityPoint]
     heatmap: Heatmap
     zones: Zones
     estimated: Literal[True]
     method_notes: Annotated[str, Field(min_length=1)]
+
+    def to_json(self) -> dict:
+        # Las métricas no medidas son null requerido por el esquema: se conservan como null, no se omiten.
+        data = super().to_json()
+        for k in ("top_speed_kmh", "jumps", "max_jump_cm", "shots_estimated"):
+            data[k] = getattr(self, k)
+        return data
 
 
 # --- Highlight ----------------------------------------------------------------
