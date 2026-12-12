@@ -108,3 +108,30 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - ENTREGA: producción en Render y estado del health
 - **Verify:** `bash -c "test -s README.md && test -s docs/LICENSES.md && test -s docs/ENTREGA.md"`
+## CS-066 · Modelado 3D de toda la app: deja de parecer ai slop
+
+- **Type:** feature
+- **Priority:** P2
+- **Estimate:** 120 min
+- **Rubric / Spec:** C1 · C5 · UTSports pulido visual
+- **Depends on:** None (ya en main: CS-024, CS-033)
+- **Paths:** web/src/components/court3d/, web/src/components/avatar/, web/src/app/court-lab/, web/src/app/avatar-lab/, web/public/models/, web/tests/court3d.spec.ts, web/tests/avatar.spec.ts, web/tests/scene3d-quality.spec.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: poster · Hero: la cancha 3D y el avatar del jugador, Reservada para el agente `dylan-cx`, que trabaja con GPT Astra 6.3. Ninguna otra identidad la reclama, ni el orquestador ni los workers `dylan-martinez-*`., Rehace el modelado 3D de toda la app: la cancha (`court3d`) y el avatar (`avatar`). La cancha lleva líneas y duela con textura real, aros con red y tablero, iluminación de estadio y sombras suaves. El avatar debe tener proporciones creíbles, materiales propios y una pose con intención, no primitivas genéricas., Debe verse atractivo, muy visual y con una dirección de arte propia. Puede inspirarse en modelados de otros repos o de internet y usar skills o assets externos, siempre que su licencia permita usarlos. Cada asset de terceros se anota con su fuente y su licencia en `web/public/models/CREDITS.md`., No rompe nada de lo que ya existe: las APIs de `VirtualCourt3D`, `Avatar3D`, `buildCharacter` y `toPng` siguen iguales, y `tests/court3d.spec.ts`, `tests/avatar.spec.ts`, `avatar.test.ts` y `driven.test.ts` siguen en verde., Es una sola tarea porque cancha, avatar y sus dos páginas de laboratorio comparten la misma dirección de arte, la misma iluminación y los mismos materiales; separarlas haría que dos agentes diseñen el mismo estilo por duplicado., Rendimiento: 60 fps en laptop y al menos 30 en un celular de gama media. Ningún modelo pesa más de 2 MB, y con `prefers-reduced-motion` la escena queda quieta., Si necesita una dependencia nueva (drei, postprocessing…), la pide al orquestador con un mensaje de tipo request (read `uak msg`), porque read `web/package-lock.json` no es suyo.
+- **Tests:** court_scene_renders_textured_court_and_hoops, avatar_keeps_public_api, scene_respects_reduced_motion, models_stay_under_size_budget
+- **Verify:** `bash -c "cd web && npx vitest run src/components/avatar src/components/court3d && npx playwright test tests/court3d.spec.ts tests/avatar.spec.ts tests/scene3d-quality.spec.ts"`
+- **Next step:** reunir referencias (cancha y avatar) y fijar la dirección de arte antes de modelar
+
+## CS-067 · Pulido de diseño en toda la app
+
+- **Type:** feature
+- **Priority:** P2
+- **Estimate:** 120 min
+- **Rubric / Spec:** C1 · C5 · UTSports pulido visual
+- **Depends on:** CS-066, CS-054
+- **Paths:** web/src/app/, web/src/components/, web/tests/design-polish.spec.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: detail · Hero: la pantalla principal de cada flujo, Reservada para el agente `dylan-cx`, que trabaja con GPT Astra 6.3. Ninguna otra identidad la reclama, ni el orquestador ni los workers `dylan-martinez-*`., Pasa de pulido por todas las pantallas (landing, check-in, cancha, TV, marcador, resumen, kiosk): jerarquía, espaciado, tipografía, color, estados vacíos, de carga y de error, y microinteracciones. Debe sentirse una sola app con identidad propia, no una plantilla., Sigue read `web/DESIGN.md` y sus tokens. Si un token debe cambiar, lo pide al orquestador con un mensaje de tipo request (read `uak msg`), porque read `web/DESIGN.md` no es suyo. Puede usar skills, componentes o referencias de otros repos o de internet, con licencia compatible., No rompe nada: no cambia rutas, props públicas, textos que los tests buscan ni lógica de datos, y toda la suite actual de Playwright y vitest sigue en verde., Accesibilidad: contraste AA, foco visible y `prefers-reduced-motion` respetado. Deja capturas a 1280 y 390 de cada pantalla.
+- **Tests:** every_screen_keeps_its_route_and_copy, focus_is_visible_on_interactive_elements, motion_respects_reduced_motion
+- **Verify:** `bash -c "cd web && npx vitest run && npx playwright test"`
+- **Next step:** auditar cada pantalla contra `DESIGN.md` y hacer una lista priorizada de arreglos

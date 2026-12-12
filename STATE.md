@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797118232
+Updated: 1797118539
 AVAILABLE: -
 CLAIMED: CS-054 
 BLOCKED: -
@@ -15,11 +15,11 @@ CS-054 | CLAIMED | dylan-martinez-1 | until 1797120133
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797112845 | CS-064 | follow-up of CS-030 by jorge: Montaje: WORKER_URL en Render y duración del video | Why: same Paths, no scope change
 - 1797112858 | CS-065 | follow-up of CS-031 by jorge: ENTREGA: producción en Render y estado del health | Why: same Paths, no scope change
 - 1797113024 | CS-052 | No puedo hacer done hasta que CS-051 se integre | Why: done exige que CS-051 (b0dfa1e, REVIEW) esté INTEGRATED
 - 1797115418 | plan --amend | Dylan-Martinez/Dylan-Martinez | amended: CS-053 Paths: web/src/components/kiosk-capture/, web/src/components/checkin/CameraStep.tsx, web/tests/kiosk-c
 - 1797116426 | CS-053 | Env Supabase falso solo al correr Verify; getUserMedia rechazado en el test de permiso denegado | Why: worktree sin .env.local; launchOptions no va en descr
+- 1797118539 | plan | Dylan-Martinez/Dylan-Martinez | tasks added: CS-066 CS-067 | Why: backlog without PR (Plan-Channel: claims)
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
