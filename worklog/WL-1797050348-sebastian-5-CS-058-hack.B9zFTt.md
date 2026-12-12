@@ -10,3 +10,4 @@
 
 ## History
 - 1797050348 | CLAIMED | sebastian-5 | claim; next: Write its tests, see them fail (uak red CS-058), then implement until this passes: `bash -c "cd web && npx vitest run src/components/scoreboard && npx playwright test tests/scoreboard.spec.ts"`; lessons shown #2 | Harness: unknown | Model: unknown
+- 1797102046 | AVAILABLE | jaavrj-3 | release; claim released by jaavrj-3; reason: -; summary kept | Harness: claude-code | Model: unknown
