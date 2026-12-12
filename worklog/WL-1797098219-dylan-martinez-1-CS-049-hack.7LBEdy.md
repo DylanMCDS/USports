@@ -12,3 +12,4 @@
 - 1797098219 | CLAIMED | dylan-martinez-1 | claim; next: `presence.PresenceTracker.on_window(chunk, roster)`; ahead on CS-048's handed-in commit e900bad | Harness: unknown | Model: unknown
 - 1797098295 | CLAIMED | dylan-martinez-1 | heartbeat; lease until 1797100995 | Harness: claude-code | Model: unknown
 - 1797101975 | REVIEW | dylan-martinez-1 | done; PR https://github.com/DylanMCDS/USports/pull/40; evidence: pytest tests/test_presence.py → 5 passed · red at e900bad: >       assert storage.sessions["s1"]["status"] == "recording" · red at e900bad: >       assert storage.sessions["s1"]["status"] == "recording"; reviewer: - | Harness: claude-code | Model: unknown
+- 1797102320 | REVIEW | dylan-4 | review; approve; SHA fabc3da2595335f8f0446a586c998194c1a03e7b; reviewer dylan-4 (checks green) | Harness: claude-code | Model: claude-sonnet-5-5
