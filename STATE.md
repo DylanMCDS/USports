@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797033670
+Updated: 1797033834
 AVAILABLE: (25; last 12) ... CS-041 CS-046 CS-047 CS-048 CS-049 CS-050 CS-051 CS-052 CS-053 CS-054 CS-055 CS-056 
 CLAIMED: -
 BLOCKED: -
@@ -23,11 +23,11 @@ CS-045 | REVIEW | jaavrj-1 | until 1797042073
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797025082 | CS-044 | Progreso con ProgressRing existente (StoryProgress de CS-045 no existe); navegación al resumen con 1.5 s de espera | Why: No tocar progress/ ni props de On
 - 1797025241 | CS-044 | props de OnCourt sin cambios; ProgressRing hasta que exista StoryProgress | Why: CS-045 aún no aterriza; CheckinFlow de CS-043 importa OnCourt
 - 1797028268 | plan --amend | JaavRJ/JaavRJ | amended: CS-040 Paths: web/src/components/summary/IntensityChart.tsx, web/src/components/summary/ReelPlayer.tsx, web/tests/summary-int
 - 1797029543 | CS-032 | material sintético, humano aporta real | Why: no hay video con permiso
 - 1797031904 | deadline queue-lock/hack.iuZcfy-dylan-1-CS-032/1797031903 | HUMAN | Lock lease expired; revalidate before merging
+- 1797033834 | deadline queue-lock/hack.gkofx0-dylan-3-CS-044/1797033784 | HUMAN | Lock lease expired; revalidate before merging
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
