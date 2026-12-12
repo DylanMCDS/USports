@@ -53,16 +53,16 @@ function Qr({ svg, large }: { svg: string; large: boolean }) {
       data-size={large ? "large" : "small"}
       className={clsx(
         "flex items-center gap-5 rounded-tile border border-line bg-surface/90",
-        large ? "flex-col px-12 py-10 text-center shadow-[0_0_120px_-20px_color-mix(in_srgb,var(--glow)_60%,transparent)]" : "p-4",
+        large ? "flex-col px-6 py-6 text-center lg:px-12 lg:py-10 shadow-[0_0_120px_-20px_color-mix(in_srgb,var(--glow)_60%,transparent)]" : "p-4",
       )}
     >
       <div
         role="img"
         aria-label="Código QR para hacer check-in en esta cancha"
-        className={clsx("shrink-0 rounded-control bg-[#F4F1EA] p-2 [&>svg]:h-full [&>svg]:w-full", large ? "h-[360px] w-[360px]" : "h-[132px] w-[132px]")}
+        className={clsx("shrink-0 rounded-control bg-[#F4F1EA] p-2 [&>svg]:h-full [&>svg]:w-full", large ? "h-[220px] w-[220px] lg:h-[360px] lg:w-[360px]" : "h-[104px] w-[104px] lg:h-[132px] lg:w-[132px]")}
         dangerouslySetInnerHTML={{ __html: svg }}
       />
-      <p className={clsx("num font-extrabold uppercase", large ? "max-w-[520px] text-h1" : "max-w-[190px] text-title leading-tight")}>
+      <p className={clsx("num font-extrabold uppercase", large ? "max-w-[520px] text-h2 lg:text-h1" : "max-w-[190px] text-lead leading-tight lg:text-title")}>
         Escanea y entra a la cancha
       </p>
       {large && <p className="text-lead text-text-2">Apunta la cámara de tu celular. Tu avatar te espera.</p>}
@@ -231,9 +231,9 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
       data-playhead={live ? t.toFixed(1) : undefined}
       data-newest={live ? newest.toFixed(1) : undefined}
       onPointerDown={() => !fullscreen && void enter()}
-      className="relative flex h-dvh w-full cursor-none overflow-hidden bg-bg text-text"
+      className="relative flex h-dvh w-full cursor-none flex-col overflow-hidden bg-bg text-text max-lg:overflow-y-auto lg:flex-row"
     >
-      <section aria-label="Cancha virtual" className="relative min-w-0 flex-1">
+      <section aria-label="Cancha virtual" className="relative min-w-0 shrink-0 max-lg:h-[62dvh] lg:flex-1">
         <VirtualCourt3D
           scene={scene}
           t={live ? t : undefined}
@@ -289,7 +289,7 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
               e.stopPropagation();
               void enter();
             }}
-            className="absolute right-8 top-28 min-h-11 cursor-pointer rounded-control border border-line-strong bg-surface px-5 text-lead font-bold text-text"
+            className="absolute right-8 top-28 min-h-11 max-lg:bottom-4 max-lg:right-4 max-lg:top-auto cursor-pointer rounded-control border border-line-strong bg-surface px-5 text-lead font-bold text-text"
           >
             Pantalla completa
           </button>
@@ -300,7 +300,7 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
         <aside
           data-testid="tv-waiting-panel"
           aria-label="Marcador"
-          className="flex h-full w-[400px] shrink-0 flex-col bg-surface"
+          className="flex min-h-[320px] w-full shrink-0 flex-col bg-surface lg:h-full lg:w-[400px]"
         >
           <header className="border-b border-line px-6 py-4 text-lead font-bold">En espera</header>
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
@@ -309,13 +309,15 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
           </div>
         </aside>
       ) : (
-        <Scoreboard
-          scene={booted ? scene : null}
-          t={t}
-          status={booted ? "live" : "loading"}
-          joinUrl={joinUrl}
-          avatarUrls={avatarUrls}
-        />
+        <div className="flex justify-center max-lg:h-[880px] lg:contents">
+          <Scoreboard
+            scene={booted ? scene : null}
+            t={t}
+            status={booted ? "live" : "loading"}
+            joinUrl={joinUrl}
+            avatarUrls={avatarUrls}
+          />
+        </div>
       )}
     </main>
   );
