@@ -8,11 +8,11 @@ import { AvatarStage } from "@/components/ui/AvatarStage";
  */
 export function AvatarHero({ avatarUrl, name, render3d }: { avatarUrl?: string | null; name: string; render3d?: ReactNode }) {
   if (render3d) {
-    return <div className="relative mx-auto aspect-square w-full max-w-[520px] md:aspect-[4/5]">{render3d}</div>;
+    return <div className="relative mx-auto aspect-square w-full max-w-[520px] lg:max-w-[760px] lg:max-h-[calc(100svh-112px)] md:aspect-[4/5]">{render3d}</div>;
   }
   if (!avatarUrl) return <AvatarStage dribble={false} />;
   return (
-    <div className="relative isolate mx-auto aspect-square w-full max-w-[520px] md:aspect-[4/5]">
+    <div className="relative isolate mx-auto aspect-square w-full max-w-[520px] lg:max-w-[760px] lg:max-h-[calc(100svh-112px)] md:aspect-[4/5]">
       <div
         className="breathe absolute inset-0"
         aria-hidden
