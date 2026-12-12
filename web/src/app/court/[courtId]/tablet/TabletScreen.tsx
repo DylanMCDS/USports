@@ -138,7 +138,7 @@ export default function TabletScreen({ courtId, url, svg, capture }: { courtId: 
       <div
         aria-hidden
         className="breathe absolute inset-0 -z-10"
-        style={{ background: "radial-gradient(ellipse 60% 55% at 50% 42%, color-mix(in srgb, var(--glow) 24%, transparent), transparent 70%)" }}
+        style={{ background: "radial-gradient(ellipse 60% 55% at 50% 42%, color-mix(in srgb, var(--glow) 24%, transparent), transparent 70%)" }} // design-lint: ok — foco de luz de la firma, igual que /qr y /tv
       />
       {token === undefined ? null : token === null ? (
         <PairForm courtId={courtId} onPaired={paired} />
@@ -149,17 +149,17 @@ export default function TabletScreen({ courtId, url, svg, capture }: { courtId: 
             data-testid="qr-code"
             role="img"
             aria-label="Código QR para hacer check-in en esta cancha"
-            className="rise w-[min(78vw,62dvh)] rounded-sheet bg-[#F4F1EA] p-4 shadow-[0_0_80px_-10px_color-mix(in_srgb,var(--glow)_55%,transparent)] [&>svg]:h-auto [&>svg]:w-full"
+            className="rise w-[min(78vw,62dvh)] rounded-sheet bg-[#F4F1EA] p-4 shadow-[0_0_80px_-10px_color-mix(in_srgb,var(--glow)_55%,transparent)] [&>svg]:h-auto [&>svg]:w-full" // design-lint: ok — fondo y brillo del QR, igual que /qr (mismo valor que --text)
             dangerouslySetInnerHTML={{ __html: svg }}
           />
           <p className="text-lead text-text-2">Apunta la cámara de tu celular. Tu avatar te espera.</p>
           <p data-testid="qr-url" className="text-caption text-text-2">{url}</p>
           {capture}
-          <button type="button" onClick={goFullscreen} className="absolute bottom-4 right-4 rounded-sheet border border-line px-3 py-2 text-caption text-text-2">
+          <button type="button" onClick={goFullscreen} className="absolute bottom-4 right-4 min-h-11 rounded-sheet border border-line px-4 py-2 text-caption text-text-2">
             Pantalla completa
           </button>
           {!online && (
-            <p data-testid="tablet-offline" role="status" className="absolute left-4 top-4 rounded-sheet bg-surface px-3 py-2 text-caption text-text-2">
+            <p data-testid="tablet-offline" role="status" className="absolute inset-x-4 top-4 rounded-sheet border border-line bg-surface px-4 py-3 text-center text-caption text-text">
               Sin conexión. Reconectando…
             </p>
           )}
