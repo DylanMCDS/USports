@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { rpcCourtEvents, type FetchCourtEvents } from "@/lib/court-events";
+import { createClient } from "@/lib/supabase/client";
 import { sinceNow } from "@/components/arrivals/baseline";
 
 export const PhotoEventSchema = z.object({
@@ -49,5 +50,14 @@ export function subscribePhotoEvents(
   return () => {
     stopped = true;
     if (timer) clearTimeout(timer);
+  };
+}
+
+/** Misma RPC pública `court_events`, con credenciales explícitas en vez de las variables de entorno. */
+export function rpcPhotoEvents(opts: { url: string; anonKey: string }): FetchCourtEvents {
+  return async (courtId, afterSeq) => {
+    const { data, error } = await createClient(opts).rpc("court_events", { court_id: courtId, after_seq: afterSeq });
+    if (error) throw error;
+    return (data ?? []) as unknown[];
   };
 }

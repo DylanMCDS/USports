@@ -11,7 +11,7 @@ export default async function KioskCaptureLab({ params }: { params: Promise<{ co
   const { courtId } = await params;
   if (!isCourtId(courtId)) notFound();
   return (
-    <KioskCapture courtId={courtId} token="tablet-token-de-prueba">
+    <KioskCapture courtId={courtId} token="tablet-token-de-prueba" supabase={{ url: "http://127.0.0.1:54321", anonKey: "lab-anon-key" }}>
       <main data-testid="kiosk-idle" className="grid min-h-screen place-items-center">
         <p>Escanea el QR para tomarte la foto</p>
       </main>
