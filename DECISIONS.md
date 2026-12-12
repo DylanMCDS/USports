@@ -28,3 +28,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797029543 | CS-032 | material sintético, humano aporta real | Why: no hay video con permiso
 - 1797031904 | deadline queue-lock/hack.iuZcfy-dylan-1-CS-032/1797031903 | HUMAN | Lock lease expired; revalidate before merging
 - 1797033834 | deadline queue-lock/hack.gkofx0-dylan-3-CS-044/1797033784 | HUMAN | Lock lease expired; revalidate before merging
+- 1797035634 | deadline queue-lock/hack.OTNbfm-dylan-4-CS-043/1797035634 | HUMAN | Lock lease expired; revalidate before merging
