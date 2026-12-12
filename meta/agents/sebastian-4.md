@@ -1,0 +1,11 @@
+# sebastian-4
+Agent: sebastian-4
+Started: 1797049920
+Events: 1
+Events-Since-Checkpoint: 1
+Checkpoints: 0
+Sessions: 1
+Last-Checkpoint: 0
+Human: Seebaastiaan
+Last-Session: sebastian-4-1797049919
+Updated: 1797049920
