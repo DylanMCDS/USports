@@ -6,7 +6,7 @@
 - Why: El ticket cambia el texto
 - Failing: ninguno
 - Commands: Verify y smoke exit 0
-- Next: Wait for review of SHA ecdce80
+- Next: Integrated in main: 834ab4d46701c3b3ac1768d808622a9987dc039e
 
 ## History
 - 1797050348 | CLAIMED | sebastian-5 | claim; next: Write its tests, see them fail (uak red CS-058), then implement until this passes: `bash -c "cd web && npx vitest run src/components/scoreboard && npx playwright test tests/scoreboard.spec.ts"`; lessons shown #2 | Harness: unknown | Model: unknown
@@ -17,3 +17,4 @@
 - 1797106731 | REVIEW | jaavrj-3 | checkpoint; next: Wait for review of SHA ecdce80 | Harness: unknown | Model: unknown
 - 1797106870 | REVIEW | dylan-1 | review; approve; SHA ecdce80e423a527f74140b8b8d99ec530acf7185; reviewer dylan-1 (checks green) | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797106912 | REVIEW | jaavrj-3 | heartbeat; lease until 1797121312 | Harness: unknown | Model: unknown
+- 1797107360 | INTEGRATED | jaavrj-3 | merge; smoke and Verify PASS (smoke: full); commit 834ab4d46701c3b3ac1768d808622a9987dc039e; reviewer dylan-1 | Harness: unknown | Model: unknown
