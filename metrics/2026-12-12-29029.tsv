@@ -2,6 +2,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797045664	status	-	0	-	11000	-	claude-code
 1797045684	merge	CS-039	0	-	248000	dylan-1	claude-code
 1797045957	merge	CS-043	0	-	87000	dylan-1	claude-code
@@ -165,3 +166,26 @@
 1797050894	review	CS-027	0	-	70000	dylan-martinez-1	claude-code
 1797050964	merge	CS-027	3	-	11000	dylan-martinez-1	claude-code
 1797050954	review	CS-026	3	head-moved	24000	dylan-3	claude-code
+1797050956	review	CS-033	0	-	155000	dylan-4	claude-code
+1797051974	bb	-	0	-	15000	dylan-martinez-1	claude-code
+1797050964	status	CS-033	0	-	59000	dylan-4	claude-code
+1797051038	msg	-	0	-	44000	dylan-martinez-1	claude-code
+1797051069	review	CS-026	0	-	97000	dylan-3	claude-code
+1797051093	merge	CS-042	0	-	1000	dylan-1	claude-code
+1797051159	status	CS-027	0	-	39000	-	claude-code
+1797051199	status	CS-027	0	-	10000	-	claude-code
+1797051214	land	CS-027	3	land-not-ready	16000	Dylan-Martinez	claude-code
+1797051274	review	CS-027	0	-	17000	dylan-martinez-1	claude-code
+1797051294	merge	CS-027	3	-	48000	dylan-martinez-1	claude-code
+1797051349	land	CS-027	3	land-not-ready	10000	Dylan-Martinez	claude-code
+1797051695	status	-	0	-	8000	-	claude-code
+1797051703	next	-	0	-	0	dylan-1	claude-code
+1797051703	next	-	0	-	1000	dylan-2	claude-code
+1797051704	next	-	0	-	0	dylan-3	claude-code
+1797051704	next	-	0	-	1000	dylan-4	claude-code
+1797051731	status	CS-033	0	-	9000	dylan-1	claude-code
+1797051865	status	CS-033	0	-	11000	-	claude-code
+1797051884	next	-	0	-	1000	dylan-3	claude-code
+1797051885	next	-	0	-	10000	dylan-4	claude-code
+1797051911	review	CS-033	0	-	14000	dylan-4	claude-code
+1797051928	status	CS-033	0	-	0	dylan-4	claude-code
