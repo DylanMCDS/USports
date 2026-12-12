@@ -171,3 +171,23 @@ test("never_asks_notification_permission_on_load", async ({ page }) => {
   b.pushSession({ status: "ready", progress: 100 });
   await expect.poll(() => log.filter((r) => r.kind === "notification").length).toBe(1);
 });
+
+test("title_accent_not_covered_by_scene", async ({ page }) => {
+  await mockBackend(page, "recording");
+  await fakeBrowserApis(page, "default");
+  await page.goto("/c/demo-court");
+  const h1 = page.getByRole("heading", { name: "Estás en cancha" });
+  await expect(h1).toBeVisible({ timeout: 30_000 });
+  const m = await h1.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const scene = el.closest("[data-testid=step-oncourt]")!.firstElementChild!.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const px = parseFloat(cs.fontSize);
+    // el acento de «Á» sube por encima de la caja de línea: debe caber en el h1 y quedar encima de la escena
+    const probe = document.elementFromPoint(r.left + r.width / 2, r.top + 1);
+    return { lh: parseFloat(cs.lineHeight) / px, top: r.top, sceneBottom: scene.bottom, onTop: !!probe && (el === probe || el.contains(probe)) };
+  });
+  expect(m.lh).toBeGreaterThanOrEqual(1.1);
+  expect(m.top).toBeGreaterThanOrEqual(m.sceneBottom - 1);
+  expect(m.onTop).toBe(true);
+});
