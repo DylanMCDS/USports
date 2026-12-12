@@ -95,7 +95,7 @@ export default function OnCourt({ sb, session, spec, playerCode }: { sb: Supabas
         )}
       </div>
       <div className="flex flex-col items-center gap-3 px-4 text-center">
-        <h1 className="num text-h1 font-extrabold uppercase" aria-live="polite">{title}</h1>
+        <h1 className="num relative z-10 pt-2 text-h1 font-extrabold uppercase" style={{ lineHeight: 1.15 }} aria-live="polite">{title}</h1>
         <div data-testid="oncourt-status" role="status" className="flex flex-col items-center gap-2">
           <Badge tone={failed ? "bad" : processing ? "accent" : "ok"} solid={processing}>
             {failed ? "Con error" : ready ? "Listo" : processing ? "Procesando" : row.status === "recording" ? "Grabando" : "En cancha"}

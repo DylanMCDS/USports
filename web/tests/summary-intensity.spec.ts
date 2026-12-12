@@ -33,3 +33,18 @@ test("marker_without_reel_shows_value", async ({ page }) => {
   await expect(page.getByTestId("summary-reel")).not.toHaveAttribute("data-seek-t", /.+/);
   expect(errors).toEqual([]);
 });
+
+test("intensity_marks_accessible_name_starts_with_visible_number", async ({ page }) => {
+  // WCAG 2.5.3 (axe label-content-name-mismatch): el nombre accesible contiene el texto visible.
+  await page.goto(URL);
+  const marks = page.getByTestId("summary-intensity").getByTestId("intensity-mark");
+  await expect(marks.first()).toBeVisible();
+  const n = await marks.count();
+  expect(n).toBeGreaterThan(0);
+  for (let i = 0; i < n; i++) {
+    const mark = marks.nth(i);
+    const visible = (await mark.innerText()).trim();
+    expect(visible).toBe(String(i + 1));
+    expect(await mark.getAttribute("aria-label")).toMatch(new RegExp(`^${visible}\\b`));
+  }
+});

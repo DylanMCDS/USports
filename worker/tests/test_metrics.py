@@ -276,3 +276,28 @@ def test_corner_three_zone_is_three_points():
     assert z(0.85, 1.575) == 2 and z(14.2, 2.5) == 2
     assert z(1.5, 1.575) == 1  # dentro de la línea de esquina = media distancia
     assert z(7.5, 1.575) == 0 and z(7.5, 8.4) == 2
+
+
+def test_unmeasured_metric_is_null_not_zero():
+    """CS-036: sin keypoints ni balón, saltos y tiros son null (no medido), no 0."""
+    n = 60
+    path = [(i / FPS, 7.5, 7.0) for i in range(n)]
+    m = compute_metrics(build_tracks(path), [7], CAL)
+    assert m.jumps is None
+    assert m.max_jump_cm is None
+    assert m.shots_estimated is None
+    # sin tiempo en cancha tampoco hay velocidad máxima medible
+    off = [(i / FPS, -5.0, 7.0) for i in range(n)]
+    assert compute_metrics(build_tracks(off), [7], CAL).top_speed_kmh is None
+
+
+def test_measured_zero_stays_zero():
+    """CS-036: con keypoints y balón presentes pero sin salto ni tiro, el resultado es 0 (medido)."""
+    n = 60
+    path = [(i / FPS, 7.5, 7.0) for i in range(n)]
+    ball = [{"t": round(i / FPS, 4), "bbox": [0.9, 0.9, 0.02, 0.02]} for i in range(n)]
+    m = compute_metrics(build_tracks(path, with_kp=True, lifts=[0.0] * n, ball=ball), [7], CAL)
+    assert m.jumps == 0
+    assert m.max_jump_cm == 0.0
+    assert m.shots_estimated == 0
+    assert m.top_speed_kmh is not None and m.top_speed_kmh >= 0

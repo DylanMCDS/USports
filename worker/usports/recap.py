@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import logging
+import operator
 import re
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .settings import get_settings
 from .contracts import AvatarSpec, Badge, Highlight, Recap, SessionMetrics
@@ -28,7 +30,7 @@ SYSTEM_PROMPT = (
     "cercano, motivador, directo, sin emojis. Escribe el recap de una sesión de baloncesto. "
     "Usa EXCLUSIVAMENTE los números del JSON de entrada; nunca inventes, compares con promedios "
     "ni estimes cifras nuevas. Distancia en km con un decimal, tiempo en minutos enteros. "
-    "Las métricas son estimaciones por visión. En 'badges' devuelve exactamente los badges dados "
+    "Las métricas son estimaciones por visión. Un valor null significa «no medido»: nunca lo cuentes como 0 ni lo inventes; omítelo o di que no se midió. En 'badges' devuelve exactamente los badges dados "
     "(mismo id e icono) y solo redacta su label (máx. 30 caracteres). "
     "title máx. 60, headline máx. 140, 3 bullets máx. 160, coach_tip máx. 200 caracteres."
 )
@@ -57,20 +59,37 @@ def claude_schema(schema: Any) -> Any:
 
 
 # --- Badges -------------------------------------------------------------------
-# (id, icono, etiqueta por defecto, regla). El orden es la prioridad; máximo 4.
-_BADGE_RULES = [
-    ("turbo", "bolt", "Turbo", lambda m: m.top_speed_kmh > 25),
-    ("resortes", "arrow-up", "Resortes", lambda m: m.max_jump_cm > 50),
-    ("motor", "route", "Motor", lambda m: m.distance_m > 3000),
-    ("gatillo", "target", "Gatillo", lambda m: m.shots_estimated >= 10),
-    ("incansable", "timer", "Incansable", lambda m: m.on_court_s > 30 * 60),
-    ("rayo", "bolt", "Rayo", lambda m: m.sprints >= 15),
-    ("volador", "wind", "Volador", lambda m: m.jumps >= 30),
-]
+@dataclass(frozen=True)
+class BadgeRule:
+    """Regla declarativa: `metric op threshold`. `rule` es el texto que muestra la UI (CS-041)."""
+
+    id: str
+    icon: str
+    label: str
+    metric: str
+    op: Callable[[float, float], bool]
+    threshold: float
+    rule: str
+
+    def applies(self, metrics: SessionMetrics) -> bool:
+        value = getattr(metrics, self.metric)
+        return value is not None and self.op(value, self.threshold)  # None = no medido: sin insignia
+
+
+# El orden es la prioridad; máximo 4 insignias.
+BADGE_RULES: tuple[BadgeRule, ...] = (
+    BadgeRule("turbo", "bolt", "Turbo", "top_speed_kmh", operator.gt, 25, "Más de 25 km/h"),
+    BadgeRule("resortes", "arrow-up", "Resortes", "max_jump_cm", operator.gt, 50, "Salto de más de 50 cm"),
+    BadgeRule("motor", "route", "Motor", "distance_m", operator.gt, 3000, "Más de 3 km"),
+    BadgeRule("gatillo", "target", "Gatillo", "shots_estimated", operator.ge, 10, "10 tiros o más"),
+    BadgeRule("incansable", "timer", "Incansable", "on_court_s", operator.gt, 30 * 60, "Más de 30 min en cancha"),
+    BadgeRule("rayo", "bolt", "Rayo", "sprints", operator.ge, 15, "15 sprints o más"),
+    BadgeRule("volador", "wind", "Volador", "jumps", operator.ge, 30, "30 saltos o más"),
+)
 
 
 def compute_badges(metrics: SessionMetrics) -> list[Badge]:
-    out = [Badge(id=i, label=label, emoji_free_icon=icon) for i, icon, label, rule in _BADGE_RULES if rule(metrics)]
+    out = [Badge(id=r.id, label=r.label, emoji_free_icon=r.icon) for r in BADGE_RULES if r.applies(metrics)]
     return out[:4]
 
 
@@ -87,9 +106,10 @@ _WORDS.update({"treinta": 30, "cuarenta": 40, "cincuenta": 50, "sesenta": 60, "s
 
 
 def _allowed_values(m: SessionMetrics, highlights: list[Highlight]) -> list[float]:
+    measured = [m.top_speed_kmh, m.jumps, m.max_jump_cm, m.shots_estimated]  # None = no medido: no vale como número
     vals = [
-        m.duration_s, m.on_court_s, m.distance_m, m.top_speed_kmh, m.avg_speed_kmh, m.sprints,
-        m.jumps, m.max_jump_cm, m.shots_estimated,
+        m.duration_s, m.on_court_s, m.distance_m, m.avg_speed_kmh, m.sprints,
+        *(v for v in measured if v is not None),
         m.duration_s / 60, m.on_court_s / 60, m.distance_m / 1000,
         m.zones.paint * 100, m.zones.midrange * 100, m.zones.three * 100,
         m.zones.paint, m.zones.midrange, m.zones.three, len(highlights),
@@ -123,6 +143,30 @@ def numbers_ok(recap: Recap, metrics: SessionMetrics, highlights: list[Highlight
 
 
 # --- Plantilla local ----------------------------------------------------------
+# Una métrica None es "no medida": se dice así y nunca se escribe como 0.
+def _speed_bullet(m: SessionMetrics) -> str:
+    if m.top_speed_kmh is None:
+        return f"Hiciste {m.sprints} sprints; tu velocidad máxima no se pudo medir en esta sesión."
+    return f"Tu velocidad máxima fue {m.top_speed_kmh:.1f} km/h con {m.sprints} sprints."
+
+
+def _jump_bullet(m: SessionMetrics) -> str:
+    if m.jumps is None and m.max_jump_cm is None:
+        return "Los saltos no se pudieron medir en esta sesión."
+    if m.jumps is None:
+        return f"Tu mejor salto estimado fue de {m.max_jump_cm:.0f} cm; el conteo de saltos no se midió."
+    if m.max_jump_cm is None:
+        return f"Saltaste {m.jumps} veces; la altura del salto no se pudo medir."
+    return f"Saltaste {m.jumps} veces y tu mejor salto estimado fue de {m.max_jump_cm:.0f} cm."
+
+
+def _zone_bullet(zone_val: float, zone_name: str, shots: int | None) -> str:
+    base = f"Pasaste el {zone_val * 100:.0f} % del tiempo {zone_name}"
+    if shots is None:
+        return f"{base}; los tiros no se pudieron estimar."
+    return f"{base} y lanzaste unos {shots} tiros."
+
+
 def template_recap(metrics: SessionMetrics, highlights: list[Highlight]) -> Recap:
     km = f"{metrics.distance_m / 1000:.1f}"
     mins = round(metrics.on_court_s / 60)
@@ -130,9 +174,10 @@ def template_recap(metrics: SessionMetrics, highlights: list[Highlight]) -> Reca
              "en la línea de tres": metrics.zones.three}
     zone_name, zone_val = max(zones.items(), key=lambda kv: kv[1])
     badges = compute_badges(metrics)
-    if metrics.max_jump_cm > 50:
+    jump, speed = metrics.max_jump_cm, metrics.top_speed_kmh
+    if jump is not None and jump > 50:
         tip = "Tus saltos son tu arma: cuida rodillas con movilidad y calentamiento antes de cada sesión."
-    elif metrics.top_speed_kmh > 25:
+    elif speed is not None and speed > 25:
         tip = "Tienes explosividad de sobra: trabaja la resistencia para repetirla todo el partido."
     else:
         tip = "Suma arranques cortos y explosivos en tu próximo entrenamiento para subir tu velocidad máxima."
@@ -146,9 +191,9 @@ def template_recap(metrics: SessionMetrics, highlights: list[Highlight]) -> Reca
         title="Tu sesión en cancha",
         headline=f"Recorriste {km} km en {mins} minutos sobre la cancha. {vibe}",
         bullets=[
-            f"Tu velocidad máxima fue {metrics.top_speed_kmh:.1f} km/h con {metrics.sprints} sprints.",
-            f"Saltaste {metrics.jumps} veces y tu mejor salto estimado fue de {metrics.max_jump_cm:.0f} cm.",
-            f"Pasaste el {zone_val * 100:.0f} % del tiempo {zone_name} y lanzaste unos {metrics.shots_estimated} tiros.",
+            _speed_bullet(metrics),
+            _jump_bullet(metrics),
+            _zone_bullet(zone_val, zone_name, metrics.shots_estimated),
         ],
         badges=badges,
         coach_tip=tip,

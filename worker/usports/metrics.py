@@ -373,7 +373,8 @@ def compute_metrics(
     on_court_s = float(mask.sum() * dt)
 
     distance = float(tl.dist_m[mask].sum())
-    top = float(tl.speed_kmh[mask].max()) if mask.any() else 0.0
+    # CS-036: None = no medido (nunca 0); 0 solo si se midió y salió cero.
+    top = float(tl.speed_kmh[mask].max()) if mask.any() else None
     avg = distance / on_court_s * 3.6 if on_court_s > 0 else 0.0
 
     sprints = 0
@@ -381,14 +382,20 @@ def compute_metrics(
         if (b - a) * dt >= SPRINT_MIN_S - 1e-6:
             sprints += 1
 
-    jumps, max_jump = 0, 0.0
-    for a, b in _runs(mask & (tl.jump_cm > JUMP_MIN_CM)):
+    samples = _extract(tracks, target_ids)
+    if ended is not None:
+        samples = [s for s in samples if s.t <= ended + 1e-9]
+    can_jump = any(s.hip_y is not None and s.ankle_y is not None for s in samples)
+    can_shoot = bool(tracks.ball) and any(s.wrists for s in samples)
+
+    jumps, max_jump = (0, 0.0) if can_jump else (None, None)
+    for a, b in _runs(mask & (tl.jump_cm > JUMP_MIN_CM)) if can_jump else []:
         if JUMP_MIN_S - 1e-6 <= (b - a) * dt <= 1.5:
             jumps += 1
             max_jump = max(max_jump, float(tl.jump_cm[a:b].max()))
 
-    shots = detect_shots(tracks, target_ids)
-    if ended is not None:
+    shots = detect_shots(tracks, target_ids) if can_shoot else None
+    if shots is not None and ended is not None:
         shots = [s for s in shots if s <= ended]
 
     # Intensidad a 1 Hz (velocidad media de cada segundo; 0 sin muestras)
@@ -433,12 +440,12 @@ def compute_metrics(
             "duration_s": round(tl.duration_s, 2),
             "on_court_s": round(on_court_s, 2),
             "distance_m": round(distance, 2),
-            "top_speed_kmh": round(top, 2),
+            "top_speed_kmh": None if top is None else round(top, 2),
             "avg_speed_kmh": round(avg, 2),
             "sprints": sprints,
             "jumps": jumps,
-            "max_jump_cm": round(max_jump, 1),
-            "shots_estimated": len(shots),
+            "max_jump_cm": None if max_jump is None else round(max_jump, 1),
+            "shots_estimated": None if shots is None else len(shots),
             "intensity_series": intensity,
             "heatmap": {"cols": 14, "rows": 8, "values": [round(float(v), 4) for v in heat.ravel()]},
             "zones": {"paint": float(zf[0]), "midrange": float(zf[1]), "three": float(zf[2])},
