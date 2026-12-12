@@ -4,6 +4,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797098717	board	-	0	-	1000	-	claude-code
 1797098557	digest	-	0	-	6000	-	claude-code
 1797098691	status	CS-031	2	-	9000	yorch12-1	claude-code
@@ -193,3 +194,24 @@
 1797103259	wait	CS-055	0	-	43000	yorch12-1	claude-code
 1797112247	board	-	0	-	1000	-	claude-code
 1797103323	hook-away	-	0	-	7000	yorch12-1	claude-code
+1797112247	hook-digest	-	0	-	13000	-	claude-code
+1797112275	digest	-	0	-	6000	-	claude-code
+1797112281	status	-	0	-	7000	-	claude-code
+1797112871	graph	-	0	-	2000	-	claude-code
+1797112299	status	CS-058	0	-	6000	-	claude-code
+1797112871
+1797112305	status	CS-046	1	-	0	-	claude-code
+1797112871
+1797112305	status	CS-053	1	-	0	-	claude-code
+1797112393	next	-	0	-	7000	yorch12-1	claude-code
+1797112871
+1797112410	status	CS-051	1	-	1000	-	claude-code
+1797112459	status	CS-051	0	-	6000	-	claude-code
+1797112564	merge	CS-051	3	-	21000	yorch12-1	claude-code
+1797112642	status	CS-031	0	-	7000	-	claude-code
+1797112871	followup	CS-031	2	no-identity	0	-	claude-code
+1797112871	followup	CS-030	2	no-identity	0	-	claude-code
+1797112774	merge	CS-051	3	-	22000	yorch12-1	claude-code
+1797112806	merge	CS-051	3	-	21000	yorch12-1	claude-code
+1797112845	followup	CS-030	0	-	25000	jorge	claude-code
+1797112858	followup	CS-031	0	-	10000	jorge	claude-code
