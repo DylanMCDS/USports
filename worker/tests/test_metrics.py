@@ -287,7 +287,7 @@ def test_unmeasured_metric_is_null_not_zero():
     assert m.max_jump_cm is None
     assert m.shots_estimated is None
     # sin tiempo en cancha tampoco hay velocidad máxima medible
-    off = [(i / FPS, 40.0, 40.0) for i in range(n)]
+    off = [(i / FPS, -5.0, 7.0) for i in range(n)]
     assert compute_metrics(build_tracks(off), [7], CAL).top_speed_kmh is None
 
 
