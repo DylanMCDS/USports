@@ -6,10 +6,11 @@
 - Why: formato ya probado con supabase-js en data.ts
 - Failing: ninguno
 - Commands: cd web && npx vitest run src/lib/court-events.test.ts
-- Next: Wait for review of SHA 4e9f1b8
+- Next: Humano: Shared resource/CI needs a human: supabase/migrations/0004_court_events.sql
 
 ## History
 - 1797043076 | CLAIMED | sebastian-1 | claim; next: esquema zod `CourtEvent` y la fixture de eventos
 - 1797043518 | REVIEW | sebastian-1 | done; PR https://github.com/DylanMCDS/USports/pull/15; evidence: cd web && npx vitest run src/lib/court-events.test.ts exit 0 (5 passed); smoke PRODUCT_PASS; SQL no ejecutado (sin Postgres local); reviewer: -
 - 1797043524 | REVIEW | sebastian-1 | checkpoint; next: Wait for review of SHA 4e9f1b8
 - 1797044582 | REVIEW | dylan-3 | review; approve; SHA 4e9f1b89fb3290f3678daeac9747685dc6c8e6d5; reviewer dylan-3
+- 1797045767 | REVIEW | sebastian-1 | merge rechazado; Shared resource/CI needs a human: supabase/migrations/0004_court_events.sql | Harness: claude-code | Model: unknown
