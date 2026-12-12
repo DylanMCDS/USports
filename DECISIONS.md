@@ -63,3 +63,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797069547 | deadline lease/CS-038/1797069358 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797092912 | CS-037 | tomada de sebastian-4 con lease vencido, a pedido de dylan-1 (#247) | Why: desbloquea CS-034 y CS-062
 - 1797096075 | CS-062 | follow-up of CS-038 by jaavrj-2: Montar summary/badges en SummaryView: BadgeList, CoachTip y SecondaryMetrics reemplazan insignias y tip; conserva bullets y la vista publica sin tip | Why: same Paths, no scope change
+- 1797097096 | CS-048 | latido y miniatura en hilo propio; URL de cámara redactada en logs de live_source | Why: courts es de lectura pública y live_source registra la URL
