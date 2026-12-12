@@ -15,8 +15,8 @@ export function HeroStage({ spec, children }: { spec: AvatarSpec; children?: Rea
       <div
         className="absolute inset-0"
         style={{
-          maskImage: "linear-gradient(to bottom, black 78%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(to bottom, black 78%, transparent 100%)",
+          maskImage: "linear-gradient(to bottom, black 78%, transparent 100%)", // design-lint: ok · máscara de desvanecido, no relleno
+          WebkitMaskImage: "linear-gradient(to bottom, black 78%, transparent 100%)", // design-lint: ok
         }}
       >
         <LazyScene fallback={<AvatarStage className="absolute inset-0 !max-w-none" />} className="h-full w-full" rootMargin="0px">
