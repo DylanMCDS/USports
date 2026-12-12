@@ -1,7 +1,32 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797045404	status	-	0	-	18835	-	claude-code
 1797045433	status	CS-040	0	-	22446	-	claude-code
 1797045813	hook-digest	-	0	-	20750	-	claude-code
 1797045867	status	-	0	-	66660	-	claude-code
 1797045951	status	-	0	-	59397	reviewer-orq-1	claude-code
 1797046005	status	CS-042	0	-	50957	reviewer-orq-1	claude-code
+1797046016	merge	CS-039	0	-	3910	merger-1	claude-code
+1797046038	status	CS-024	0	-	19174	merger-1	claude-code
+1797046043	status	CS-028	0	-	3668	merger-1	claude-code
+1797046056	status	CS-044	0	-	50489	reviewer-orq-1	claude-code
+1797046059	merge	CS-036	3	-	167672	merger-1	claude-code
+1797046061	status	CS-043	0	-	17758	merger-1	claude-code
+1797046082	status	CS-042	0	-	21974	reviewer-orq-1	claude-code
+1797046129	status	CS-044	0	-	67642	merger-1	claude-code
+1797046152	review	CS-042	3	conflict	66579	reviewer-orq-1	claude-code
+1797046212	inbox	-	0	-	59499	reviewer-orq-1	claude-code
+1797046226	review	CS-044	3	conflict	19030	reviewer-orq-1	claude-code
+1797046227	merge	CS-035	3	-	92016	merger-1	claude-code
+1797046337	status	CS-027	0	-	19873	merger-1	claude-code
+1797046342	merge	CS-032	0	-	3698	merger-1	claude-code
+1797046362	status	CS-032	0	-	24974	merger-1	claude-code
+1797046418	reviewers	-	2	unknown-command	1257	-	claude-code
+1797046434	status	CS-036	0	-	67955	merger-1	claude-code
+1797046458	status	CS-035	0	-	23627	merger-1	claude-code
+1797046468	review	CS-044	0	-	36426	jabi_reviewer1	claude-code
+1797046527	status	CS-042	0	-	55426	jabi_reviewer1	claude-code
+1797046539	timeline	CS-042	1	-	7243	jabi_reviewer1	claude-code
+1797046547	timeline	CS-042	0	-	5056	jabi_reviewer1	claude-code
+1797046557	merge	CS-036	3	-	42899	merger-1	claude-code
+1797046784	merge	CS-036	0	-	221750	jabi_reviewer1	claude-code
