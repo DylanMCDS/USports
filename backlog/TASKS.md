@@ -58,3 +58,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - a11y: el aria-label de cada jugada de la curva incluye el número visible (label-content-name-mismatch)
 - **Verify:** `bash -c "cd web && npx playwright test tests/summary-intensity.spec.ts"`
+
+## CS-062 · Montar summary/badges en SummaryView: BadgeList, CoachTip y SecondaryMetrics reemplazan insignias y tip; conserva bullets y la vista publica sin tip (follow-up of CS-038)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** CS-038
+- **Follow-up of:** CS-038
+- **Paths:** web/src/components/summary/SummaryView.tsx, web/src/components/summary/AvatarHero.tsx, web/src/components/summary/data.ts, web/src/app/s/, web/tests/summary-honesty.spec.ts
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Montar summary/badges en SummaryView: BadgeList, CoachTip y SecondaryMetrics reemplazan insignias y tip; conserva bullets y la vista publica sin tip
+- **Verify:** `bash -c "cd web && npx playwright test tests/summary-honesty.spec.ts tests/summary.spec.ts"`

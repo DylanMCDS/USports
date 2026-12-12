@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797096012
+Updated: 1797096075
 AVAILABLE: CS-030 CS-031 CS-048 CS-049 CS-050 CS-051 CS-052 CS-053 CS-054 CS-055 
 CLAIMED: CS-058 
 BLOCKED: CS-017 CS-046 
@@ -16,11 +16,11 @@ CS-058 | CLAIMED | sebastian-5 | until 1797053048 (EXPIRED: release --expired --
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797056331 | CS-017 | foto con permiso via PLAYER_PHOTO | Why: /api/avatar rechaza figuras sinteticas (422)
 - 1797056905 | deadline lease/CS-046/1797056859 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797066658 | CS-038 | loadSummaryState + fixtures 1/unmeasured/unconfirmed; Source tooltip wrapper | Why: no tocar StatTile ni RPC
 - 1797069547 | deadline lease/CS-038/1797069358 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797092912 | CS-037 | tomada de sebastian-4 con lease vencido, a pedido de dylan-1 (#247) | Why: desbloquea CS-034 y CS-062
+- 1797096075 | CS-062 | follow-up of CS-038 by jaavrj-2: Montar summary/badges en SummaryView: BadgeList, CoachTip y SecondaryMetrics reemplazan insignias y tip; conserva bullets y
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
