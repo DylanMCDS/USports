@@ -52,14 +52,14 @@ function Qr({ svg, large }: { svg: string; large: boolean }) {
       data-testid="tv-qr"
       data-size={large ? "large" : "small"}
       className={clsx(
-        "flex items-center gap-5 rounded-tile border border-line bg-surface/90",
-        large ? "flex-col px-6 py-6 text-center lg:px-12 lg:py-10 shadow-[0_0_120px_-20px_color-mix(in_srgb,var(--glow)_60%,transparent)]" : "p-4",
+        "relative flex items-center gap-5 rounded-tile border border-line bg-surface/90",
+        large ? "flex-col px-6 py-6 text-center lg:px-12 lg:py-10" : "p-4",
       )}
     >
       <div
         role="img"
         aria-label="Código QR para hacer check-in en esta cancha"
-        className={clsx("shrink-0 rounded-control bg-[#F4F1EA] p-2 [&>svg]:h-full [&>svg]:w-full", large ? "h-[220px] w-[220px] lg:h-[360px] lg:w-[360px]" : "h-[104px] w-[104px] lg:h-[132px] lg:w-[132px]")}
+        className={clsx("shrink-0 rounded-control bg-text p-2 [&>svg]:h-full [&>svg]:w-full", large ? "h-55 w-55 lg:h-90 lg:w-90" : "h-26 w-26 lg:h-33 lg:w-33")}
         dangerouslySetInnerHTML={{ __html: svg }}
       />
       <p className={clsx("num font-extrabold uppercase", large ? "max-w-[520px] text-h2 lg:text-h1" : "max-w-[190px] text-lead leading-tight lg:text-title")}>
@@ -260,6 +260,12 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
 
         {state.mode === "waiting" && booted && (
           <div className="absolute inset-0 flex items-center justify-center">
+            {/* foco de luz sobre el QR, como en la pantalla del QR */}
+            <div
+              aria-hidden
+              className="breathe absolute inset-0"
+              style={{ background: "radial-gradient(ellipse 45% 55% at 50% 50%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 70%)" /* design-lint: ok · el foco del QR, igual que /court/[id]/qr */ }}
+            />
             <Qr svg={qrSvg} large />
           </div>
         )}
@@ -300,7 +306,7 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
         <aside
           data-testid="tv-waiting-panel"
           aria-label="Marcador"
-          className="flex min-h-[320px] w-full shrink-0 flex-col bg-surface lg:h-full lg:w-[400px]"
+          className="flex min-h-80 w-full shrink-0 flex-col bg-surface lg:h-full lg:w-100"
         >
           <header className="border-b border-line px-6 py-4 text-lead font-bold">En espera</header>
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
@@ -309,7 +315,7 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
           </div>
         </aside>
       ) : (
-        <div className="flex justify-center max-lg:h-[880px] lg:contents">
+        <div className="flex justify-center max-lg:h-220 lg:contents">
           <Scoreboard
             scene={booted ? scene : null}
             t={t}

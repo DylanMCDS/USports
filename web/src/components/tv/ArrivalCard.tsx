@@ -24,7 +24,7 @@ export function ArrivalCard({ code, name, avatarUrl }: ArrivalProps) {
     >
       <motion.div
         aria-hidden
-        className="relative h-[120px] w-[120px] shrink-0 overflow-hidden rounded-full bg-bg ring-4 ring-glow"
+        className="relative h-30 w-30 shrink-0 overflow-hidden rounded-full bg-bg ring-4 ring-glow"
         initial={reduced ? false : { clipPath: "inset(100% 0 0 0)" }}
         animate={{ clipPath: "inset(0% 0 0 0)" }}
         transition={{ duration: reduced ? 0 : REVEAL_S, ease: EASE }}

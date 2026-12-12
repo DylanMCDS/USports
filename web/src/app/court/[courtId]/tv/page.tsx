@@ -30,7 +30,7 @@ export default async function CourtTvPage({ params, searchParams }: PageProps<"/
   if (!isCourtId(courtId)) notFound();
   const sp = await searchParams;
   const joinUrl = `${await origin()}/c/${courtId}`;
-  const qrSvg = await QRCode.toString(joinUrl, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0B0D10", light: "#F4F1EA" } });
+  const qrSvg = await QRCode.toString(joinUrl, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0B0D10", light: "#F4F1EA" } }); // design-lint: ok (la librería del QR pide hex; mismos valores que --bg y --text)
   return (
     <TvScreen
       courtId={courtId}
