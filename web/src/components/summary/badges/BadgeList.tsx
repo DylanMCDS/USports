@@ -17,11 +17,11 @@ export function BadgeList({ badges }: { badges: EarnedBadge[] }) {
             const rule = b.rule ?? BADGE_RULE_TEXT[b.id];
             return (
               <li key={b.id} className="flex items-center gap-4 py-3">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line-strong text-text">
                   <BadgeIcon slug={b.emoji_free_icon} size={24} />
                 </span>
                 <div className="min-w-0">
-                  <p className="num text-h2 font-extrabold uppercase">{b.label}</p>
+                  <p className="num text-lead font-extrabold uppercase">{b.label}</p>
                   {rule && <p data-testid="badge-rule" className="text-body text-text-2">{rule}</p>}
                 </div>
               </li>
