@@ -67,7 +67,7 @@ function Preview({ arrival, qr }: { arrival: Arrival; qr?: ReactNode }) {
         }}
       />
       {/* design-lint: ok — máscara que funde los bordes del canvas 3D */}
-      <div className="relative h-[52dvh] w-full landscape:h-[86dvh] landscape:w-[48vw] [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent,black_16%,black_84%,transparent),linear-gradient(180deg,transparent,black_10%,black_85%,transparent)] [&_button]:hidden">{/* design-lint: ok */}
+      <div className={`relative h-[52dvh] w-full ${reduced ? "portrait:mx-auto portrait:aspect-square portrait:h-auto portrait:w-[min(100%,52dvh)]" : ""} landscape:h-[86dvh] landscape:w-[48vw] [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent,black_16%,black_84%,transparent),linear-gradient(180deg,transparent,black_10%,black_85%,transparent)] [&_button]:hidden`}>{/* design-lint: ok */}
         {reduced ? (
           <FinalImage arrival={arrival} />
         ) : (
@@ -76,8 +76,8 @@ function Preview({ arrival, qr }: { arrival: Arrival; qr?: ReactNode }) {
         )}
       </div>
       <div className="rise relative flex flex-col items-center gap-2 landscape:items-start landscape:text-left">
-        <p className="text-[28px] font-bold lg:text-[38px] 2xl:text-hero">¡Ya estás en la cancha!</p>
-        <p data-testid="arrival-code" className="num text-[67px] font-extrabold leading-none text-glow landscape:text-[96px]" /* design-lint: ok — 96 px: número héroe a 3 m */>
+        <p className="text-title font-bold lg:text-h2 2xl:text-hero">¡Ya estás en la cancha!</p>
+        <p data-testid="arrival-code" className="num text-hero font-extrabold leading-none text-glow landscape:text-mega">
           {arrival.player_code}
         </p>
         <p data-testid="arrival-alias" className="line-clamp-1 max-w-full break-all text-h1 text-text-2">
