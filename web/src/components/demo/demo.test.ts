@@ -20,10 +20,10 @@ describe("demo helpers", () => {
     expect(pointerToNormalized({ left: 100, top: 50, width: 200, height: 100 }, 200, 100)).toEqual({ x: 0.5, y: 0.5 });
     expect(pointerToNormalized({ left: 0, top: 0, width: 0, height: 0 }, 5, 5)).toEqual({ x: 0, y: 0 });
   });
-  it("videoProblem acepta mp4/mov ≤ 500 MB y rechaza el resto", () => {
+  it("videoProblem acepta mp4/mov ≤ 50 MB y rechaza el resto", () => {
     expect(videoProblem({ name: "a.mp4", type: "video/mp4", size: 10 })).toBeNull();
     expect(videoProblem({ name: "a.MOV", type: "", size: 10 })).toBeNull();
     expect(videoProblem({ name: "a.avi", type: "video/x-msvideo", size: 10 })).toMatch(/MP4 o MOV/);
-    expect(videoProblem({ name: "a.mp4", type: "video/mp4", size: MAX_VIDEO_BYTES + 1 })).toMatch(/500 MB/);
+    expect(videoProblem({ name: "a.mp4", type: "video/mp4", size: MAX_VIDEO_BYTES + 1 })).toMatch(/50 MB/);
   });
 });
