@@ -2,7 +2,7 @@
 # CS-017 · Graba el recorrido sobre producción. Uso: scripts/record-demo/record.sh [URL_PRODUCCION]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-export E2E_BASE_URL="${1:-${E2E_BASE_URL:-https://usports-martinezcastillodylan06-9713.vercel.app}}"
+export E2E_BASE_URL="${1:-${E2E_BASE_URL:-https://usports-m0gs.onrender.com}}"
 export RECORD_OUT="${RECORD_OUT:-/tmp/usports-record}"
 mkdir -p "$RECORD_OUT"
 cd "$ROOT/web"
