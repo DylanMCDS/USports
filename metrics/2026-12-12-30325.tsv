@@ -2,6 +2,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797098717	board	-	0	-	1000	-	claude-code
 1797098557	digest	-	0	-	6000	-	claude-code
 1797098691	status	CS-031	2	-	9000	yorch12-1	claude-code
@@ -167,3 +168,16 @@
 1797100480	hook-inbox	-	0	-	6000	yorch12-1	claude-code
 1797100625	board	-	0	-	2000	-	claude-code
 1797100625	board	-	0	-	1000	-	claude-code
+1797101742	board	-	0	-	1000	-	claude-code
+1797101742	board	-	0	-	1000	-	claude-code
+1797101742	board	-	0	-	1000	-	claude-code
+1797100966	hook-inbox	-	0	-	5000	yorch12-1	claude-code
+1797101742	board	-	0	-	1000	-	claude-code
+1797100997	hook-inbox	-	0	-	5000	yorch12-1	claude-code
+1797101742	board	-	0	-	1000	-	claude-code
+1797101742	board	-	0	-	1000	-	claude-code
+1797101742	board	-	0	-	1000	-	claude-code
+1797101742	board	-	0	-	1000	-	claude-code
+1797101482	review	CS-050	0	-	19000	yorch12-2	claude-code
+1797101523	status	CS-050	0	-	6000	-	claude-code
+1797101725	review	CS-050	0	-	12000	yorch12-2	claude-code
