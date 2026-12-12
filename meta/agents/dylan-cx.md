@@ -1,11 +1,11 @@
 # dylan-cx
 Agent: dylan-cx
 Started: 1797118974
-Events: 1
-Events-Since-Checkpoint: 1
-Checkpoints: 0
+Events: 2
+Events-Since-Checkpoint: 0
+Checkpoints: 1
 Sessions: 1
-Last-Checkpoint: 0
+Last-Checkpoint: 1797119319
 Human: Dylan
 Last-Session: dylan-cx-1797118847
-Updated: 1797118974
+Updated: 1797119319
