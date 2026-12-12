@@ -1,0 +1,30 @@
+{
+  "demo_data": true,
+  "license_file": "LICENSE.md",
+  "assets": {
+    "photo.jpg": {
+      "license": "synthetic dev-assets, project license",
+      "origin": "synthetic"
+    },
+    "video.mp4": {
+      "license": "synthetic dev-assets, project license",
+      "origin": "synthetic"
+    },
+    "corners.json": {
+      "license": "synthetic dev-assets, project license",
+      "origin": "synthetic"
+    },
+    "avatar_spec.json": {
+      "license": "synthetic dev-assets, project license",
+      "origin": "synthetic"
+    },
+    "tracks.json": {
+      "license": "synthetic dev-assets, project license",
+      "origin": "synthetic"
+    },
+    "LICENSE.md": {
+      "license": "synthetic dev-assets, project license",
+      "origin": "synthetic"
+    }
+  }
+}

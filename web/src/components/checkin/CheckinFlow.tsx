@@ -25,13 +25,19 @@ import {
 import CameraStep from "./CameraStep";
 import OnCourt from "./OnCourt";
 import { BottomBar, Spinner } from "./ui";
+import { StyleRead } from "@/components/style-read/StyleRead";
+import { StyleReadSkeleton } from "@/components/style-read/StyleReadSkeleton";
 
 const AvatarReveal = dynamic(() => import("@/components/avatar/AvatarReveal"), { ssr: false, loading: () => <div className="skeleton h-full w-full" /> });
 
-type Step = "boot" | "camera" | "review" | "analyzing" | "reveal" | "oncourt" | "error";
-type Failure = { message: string; action: "boot" | "analyze"; canRetake: boolean };
+type Step = "boot" | "camera" | "review" | "analyzing" | "style" | "reveal" | "oncourt" | "error";
+type Failure = { message: string; action: "boot" | "analyze"; canRetake: boolean; halfBody?: boolean };
 
-const STEP_NUMBER: Record<Step, number> = { boot: 1, camera: 1, review: 2, analyzing: 2, reveal: 3, oncourt: 4, error: 2 };
+/** El 422 de /api/avatar (sin cuerpo entero) llega como StepError no reintentable con este mensaje del servidor. */
+const HALF_BODY = /cuerpo entero/i;
+const HALF_BODY_COPY = "Aléjate un poco, queremos verte de cuerpo entero";
+
+const STEP_NUMBER: Record<Step, number> = { boot: 1, camera: 1, review: 2, analyzing: 2, style: 3, reveal: 3, oncourt: 4, error: 2 };
 
 export default function CheckinFlow({ courtId }: { courtId: string }) {
   const sb = useMemo(() => {
@@ -55,7 +61,8 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
 
   const toError = useCallback((e: unknown, action: Failure["action"]) => {
     const err = e instanceof StepError ? e : new StepError("Algo salió mal. Intenta de nuevo.");
-    setFailure({ message: err.message, action, canRetake: !err.retryable });
+    const halfBody = action === "analyze" && !err.retryable && HALF_BODY.test(err.message);
+    setFailure({ message: halfBody ? HALF_BODY_COPY : err.message, action, canRetake: !err.retryable, halfBody });
     setStep("error");
   }, []);
 
@@ -135,7 +142,7 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
         const next = await requestAvatar(done.current.selfiePath);
         setSpec(next);
         setEnterError(null);
-        setStep("reveal");
+        setStep("style");
       } catch (e) {
         toError(e, "analyze");
       } finally {
@@ -144,6 +151,8 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
     },
     [sb, player, toError],
   );
+
+  const showReveal = useCallback(() => setStep((s) => (s === "style" ? "reveal" : s)), []);
 
   /** Guarda avatar_spec y PNG, registra la sesión `checked_in` y pasa a la pantalla en vivo. */
   const enterCourt = useCallback(async () => {
@@ -213,11 +222,14 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
 
       {step === "analyzing" && (
         <div data-testid="step-analyzing" role="status" className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-          <Spinner className="h-10 w-10 text-accent" />
-          <h1 className="num text-title font-extrabold uppercase">{phase === "upload" ? "Subiendo tu foto" : "Armando tu avatar"}</h1>
+          {phase === "upload" && <Spinner className="h-10 w-10 text-accent" />}
+          <h1 className="num text-title font-extrabold uppercase">{phase === "upload" ? "Subiendo tu foto" : "Leyendo tu estilo"}</h1>
           <p className="max-w-[32ch] text-body text-text-2">{phase === "upload" ? "Un momento, va directo y seguro." : "Leemos tu atuendo para vestir a tu avatar. Tarda unos segundos."}</p>
+          {phase === "analyze" && <StyleReadSkeleton />}
         </div>
       )}
+
+      {step === "style" && spec && <StyleRead spec={spec} onDone={showReveal} />}
 
       {step === "reveal" && spec && player && (
         <div data-testid="step-reveal" className="flex flex-1 flex-col">
@@ -238,7 +250,7 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
       {step === "error" && failure && (
         <div data-testid="step-error" className="flex flex-1 flex-col">
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-            <h1 className="num text-title font-extrabold uppercase">Algo no salió bien</h1>
+            <h1 className="num text-title font-extrabold uppercase">{failure.halfBody ? "Necesitamos verte completo" : "Algo no salió bien"}</h1>
             <p role="alert" className="max-w-[34ch] text-body text-text-2">{failure.message}</p>
           </div>
           <BottomBar>
