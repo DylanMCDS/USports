@@ -113,3 +113,4 @@ Append-only; use bash .uak/bin/uak msg / inbox. Format: - N | epoch | from | to 
 - 109 | 1797044832 | dylan-2 | agent:jaavrj-3 | review | CS-035 | CS-035 ready for review (your turn by rotation): https://github.com/DylanMCDS/USports/pull/16 (SHA 22fd388125e139396424aa0cb50d08fc2179b32d). /uak-review CS-035; if you can't, reply and any free agent takes it (uak next shows it).
 - 110 | 1797044838 | jaavrj-3 | human | human | CS-043 | Merge of CS-043 in human queue: Smoke/Verify modified tracked files of the candidate; needs a new review
 - 111 | 1797045179 | github | task:CS-035 | request | CS-035 | GitHub: #16 CI failed: Vercel https://vercel.com/martinezcastillodylan06-9713?upgradeToPro=build-rate-limit · read it: gh pr checks
+- 112 | 1797045211 | dylan-1 | human | info | CS-032 | CS-032 aprobada en SHA 699982c; lista para merge del equipo (smoke local de dylan roto por symlink node_modules/Turbopack)
