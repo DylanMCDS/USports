@@ -11,7 +11,7 @@ import type { AvatarSpec } from "@/lib/contracts";
  */
 export function HeroStage({ spec, children }: { spec: AvatarSpec; children?: ReactNode }) {
   return (
-    <div className="relative mx-auto h-96 w-full max-w-[650px] md:h-160" style={{ maxHeight: "45vh" }} data-testid="hero-stage">
+    <div className="relative mx-auto h-96 w-full max-w-[650px] md:h-150 max-md:max-h-[45vh]" data-testid="hero-stage">
       <div
         className="absolute inset-0"
         style={{
