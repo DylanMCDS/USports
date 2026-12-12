@@ -21,7 +21,7 @@ export function WowStrip({ example }: { example: LandingExample }) {
       <div className="grid gap-8 md:grid-cols-3">
         {wows(example).map((w) => (
           <article key={w.id} className="flex flex-col gap-3">
-            <div data-testid={w.id} className="h-[380px] overflow-hidden rounded-tile border border-line bg-surface">
+            <div data-testid={w.id} className="h-[460px] overflow-hidden rounded-tile border border-line bg-surface">
               {w.node}
             </div>
             <h3 className="num text-lead font-extrabold uppercase">{w.title}</h3>
