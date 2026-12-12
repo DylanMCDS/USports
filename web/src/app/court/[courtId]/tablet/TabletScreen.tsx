@@ -153,7 +153,7 @@ export default function TabletScreen({ courtId, url, svg, capture }: { courtId: 
             dangerouslySetInnerHTML={{ __html: svg }}
           />
           <p className="text-lead text-text-2">Apunta la cámara de tu celular. Tu avatar te espera.</p>
-          <p data-testid="qr-url" className="text-caption text-text-2">{url}</p>
+          <p data-testid="qr-url" className="text-body text-text-2">{url}</p>
           {capture}
           <button type="button" onClick={goFullscreen} className="absolute bottom-4 right-4 min-h-11 rounded-sheet border border-line px-4 py-2 text-caption text-text-2">
             Pantalla completa
