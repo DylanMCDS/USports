@@ -79,7 +79,11 @@ export function subscribeCourtEvents(
     failures = 0;
     for (const row of rows) {
       const parsed = CourtEventSchema.safeParse(row);
-      if (!parsed.success) continue; // payload inválido o con campos privados: se descarta
+      if (!parsed.success) {
+        // Payload inválido o con campos privados: se descarta, pero se avisa para no perderlo en silencio.
+        opts.onError?.(new Error(`court_events: evento descartado (${parsed.error.issues[0]?.message ?? "inválido"})`));
+        continue;
+      }
       const ev = parsed.data;
       if (ev.court_id !== courtId || ev.seq <= lastSeq) continue;
       lastSeq = ev.seq;
