@@ -22,6 +22,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797045404	status	-	0	-	18835	-	claude-code
 1797045433	status	CS-040	0	-	22446	-	claude-code
 1797045813	hook-digest	-	0	-	20750	-	claude-code
@@ -269,3 +270,6 @@
 1797100764	graph	-	0	-	31138	-	claude-code
 1797100924	next	-	0	-	113799	-	claude-code
 1797100962	next	-	0	-	32658	-	claude-code
+1797101108	status	-	0	-	145322	-	claude-code
+1797101478	status	CS-058	0	-	286916	-	claude-code
+1797101713	checkpoint	CS-046	0	-	38124	jaavrj-2	claude-code
