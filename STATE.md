@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797106193
+Updated: 1797106292
 AVAILABLE: CS-030 CS-051 CS-052 CS-053 CS-054 
 CLAIMED: CS-017 CS-058 
 BLOCKED: CS-046 
@@ -12,15 +12,15 @@ CANCELLED: -
 Claims (first 24; status --task ID shows detail):
 CS-017 | CLAIMED | dylan-1 | until 1797108893
 CS-046 | BLOCKED | jaavrj-2 | until 1797105045 (EXPIRED: release --expired --read-summary TOKEN)
-CS-058 | CLAIMED | jaavrj-3 | until 1797106200
+CS-058 | CLAIMED | jaavrj-3 | until 1797106200 (EXPIRED: release --expired --read-summary TOKEN)
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797103500 | CS-058 | No se toca la aserción; se pide allow humano | Why: done rechaza cambiar pruebas existentes
 - 1797103600 | deadline decision/CS-017-1797102577/1797103477 | REVERSIBLE_AND_LOG | Option: Grabar contra Render (https://usports-m0gs.onrender.com) en vez de Vercel; worker por t
 - 1797103724 | CS-017 | dejar BLOCKED | Why: falla servidor al guardar calibracion
 - 1797105057 | deadline lease/CS-046/1797105045 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797105654 | CS-017 | dejar BLOCKED | Why: insert en courts sigue fallando en Render
+- 1797106292 | allow | JaavRJ | test change: CS-058 | Why: Autorizado por JaavRJ en el chat y ejecutado a su pedido por jaavrj-3: el ticket cambia el texto del hero; la prueba sigu
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
