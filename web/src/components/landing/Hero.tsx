@@ -1,9 +1,11 @@
 import { Button } from "@/components/ui/Button";
 import { StatTile } from "@/components/ui/StatTile";
 import { HeroStage } from "./HeroStage";
-import { EXAMPLE_HREF, EXAMPLE_METRICS as m } from "./fixtures";
+import type { LandingExample } from "./fixtures";
+import { EXAMPLE_HREF } from "./links";
 
-export function Hero() {
+export function Hero({ example }: { example: LandingExample }) {
+  const m = example.metrics;
   return (
     <section className="grid gap-8 py-6 md:grid-cols-[1.05fr_1fr] md:items-center md:gap-16 md:py-12">
       <div className="order-2 flex flex-col gap-6 md:order-1">
@@ -27,13 +29,17 @@ export function Hero() {
         </div>
       </div>
       <div className="order-1 md:order-2">
-        <HeroStage />
-        <div className="mt-2 grid grid-cols-3 gap-3" data-testid="hero-numbers">
-          <StatTile data-testid="stat-tile" label="Distancia" value={m.distance_m / 1000} decimals={1} unit="km" />
-          <StatTile data-testid="stat-tile" label="Vel. máx." value={m.top_speed_kmh} decimals={1} unit="km/h" />
-          <StatTile data-testid="stat-tile" label="Saltos" value={m.jumps} />
-        </div>
-        <p className="mt-2 text-caption text-text-2">Ejemplo con datos de muestra · estimado por visión</p>
+        <HeroStage spec={example.spec} />
+        {m && (
+          <>
+            <div className="mt-2 grid grid-cols-3 gap-3" data-testid="hero-numbers">
+              <StatTile data-testid="stat-tile" label="Distancia" value={m.distance_m / 1000} decimals={1} unit="km" />
+              <StatTile data-testid="stat-tile" label="Vel. máx." value={m.top_speed_kmh} decimals={1} unit="km/h" />
+              <StatTile data-testid="stat-tile" label="Saltos" value={m.jumps} />
+            </div>
+            <p className="mt-2 text-caption text-text-2">Ejemplo con datos de muestra · estimado por visión</p>
+          </>
+        )}
       </div>
     </section>
   );
