@@ -87,7 +87,7 @@ export default function DemoFlow() {
       setPhotoError(null);
       try {
         const selfiePath = await uploadSelfie(sb, player.id, file);
-        const next = await requestAvatar(selfiePath);
+        const next = await requestAvatar(sb, selfiePath);
         await saveProfile(sb, player.id, { avatar_spec: next, selfie_path: selfiePath, avatar_png_path: null }); // el worker identifica por la ropa: debe quedar guardado
         setSpec(next);
       } catch (e) {

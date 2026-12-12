@@ -4,6 +4,7 @@ import { handleAvatarPost } from "@/lib/claude/avatar-handler";
 import { demoModeOn, recordedAvatarFor } from "@/lib/claude/recorded";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { bearerToken } from "@/lib/supabase/bearer";
 
 export const maxDuration = 60;
 export const runtime = "nodejs";
@@ -29,7 +30,9 @@ async function photoBytes(req: Request, uid: string): Promise<Uint8Array | Respo
 /** DEMO_MODE=1 y la foto es la del ejemplo (mismo hash): devuelve la grabación marcada `demo_data`. Si no, null. */
 async function recordedResponse(req: Request): Promise<Response | null> {
   if (!demoModeOn()) return null;
-  const { data } = await (await createClient()).auth.getUser();
+  const sb = await createClient();
+  const token = bearerToken(req);
+  const { data } = token ? await sb.auth.getUser(token) : await sb.auth.getUser();
   const uid = data?.user?.id;
   if (!uid) return null; // el handler real responde el 401
   const bytes = await photoBytes(req, uid);
