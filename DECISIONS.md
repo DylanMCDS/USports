@@ -49,3 +49,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797052328 | deadline lease/CS-029/1797052323 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797052467 | plan | Dylan-Martinez/Dylan-Martinez | tasks added: CS-060 | Why: backlog without PR (Plan-Channel: claims)
 - 1797052527 | CS-016 | producción vía E2E_BASE_URL, la corre el humano | Why: servicios reales y secretos fuera del alcance del agente
+- 1797052792 | deadline lease/CS-037/1797052784 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
