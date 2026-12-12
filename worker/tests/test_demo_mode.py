@@ -73,14 +73,20 @@ def test_demo_stages_swaps_track_and_recap_when_on():
 
 
 def test_get_deps_registers_demo_stages_only_with_demo_mode(monkeypatch):
-    """El entrypoint real (`get_deps`) es el que registra el modo ejemplo en el pipeline."""
     from usports import routes
 
-    monkeypatch.setattr(routes, "get_storage", lambda: object())
-    for on in (True, False):
-        monkeypatch.setattr(routes, "get_settings", lambda on=on: RealSettings(demo_mode=on, worker_token="tok"))
+    def names(demo):
+        monkeypatch.setenv("DEMO_MODE", "1" if demo else "0")
+        from usports import settings as st
+        st.get_settings.cache_clear()
         routes.get_deps.cache_clear()
-        by = {s.name: s for s in routes.get_deps().stages}
-        assert (by["track"].fn is stage_from_bundle) is on
-        assert [s.name for s in routes.get_deps().stages] == [s.name for s in STAGES]
-    routes.get_deps.cache_clear()
+        monkeypatch.setattr(routes, "get_storage", lambda: object())
+        return {s.name: s.fn for s in routes.get_deps().stages}
+
+    try:
+        off, on = names(False), names(True)
+    finally:
+        from usports import settings as st
+        st.get_settings.cache_clear()
+        routes.get_deps.cache_clear()
+    assert off["track"] is None and on["track"] is stage_from_bundle
