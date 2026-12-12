@@ -87,3 +87,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797106731 | CS-058 | Cambio de prueba autorizado por JaavRJ en el chat | Why: El ticket cambia el texto
 - 1797107054 | CS-030 | ensayo queda pendiente: requiere celular real tras el freeze | Why: no inventar tiempos
 - 1797110681 | CS-051 | tokens y códigos solo como hash; cola de turnos en TS con CAS | Why: service role únicamente; tablet sin lectura
+- 1797110760 | CS-051 | tokens y códigos solo como hash; cola de turnos en TS con CAS | Why: service role únicamente; tablet sin lectura
