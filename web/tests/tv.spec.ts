@@ -2,6 +2,8 @@ import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { backoffMs, initialState, reduce, shouldResubscribe, STALL_MS, type TvState } from "../src/components/tv/tvMachine";
+import { addChunk, emptyLive, liveScene, newestT, nextPlayhead } from "../src/components/tv/liveBuffer";
+import { applyOverrides, resolveCheckinTrack } from "../src/components/tv/roster";
 import { getCourtScene, type SceneDb } from "../src/app/api/court/[courtId]/scene/lookup";
 
 // WebGL por software en chromium headless (igual que court3d.spec).
@@ -308,4 +310,41 @@ test("scene_api_times_out_instead_of_hanging", async () => {
   const slow = fakeDb({ latestReadyScenePath: () => new Promise(() => {}) });
   const r = await getCourtScene(COURT, slow, { timeoutMs: 50 });
   expect(r.status).toBe(504);
+});
+
+// ---- Buffer del vivo y roster (puros) ------------------------------------------------------------
+
+test("live_buffer_merges_chunks_drops_duplicates_and_keeps_roster", () => {
+  let buf = emptyLive(COURT);
+  const c0 = chunk(0).chunk as never;
+  buf = addChunk(buf, c0);
+  buf = addChunk(buf, c0); // reenvío: no duplica frames
+  buf = addChunk(buf, chunk(1).chunk as never);
+  expect(buf.frames.length).toBe(20);
+  expect(newestT(buf)).toBeCloseTo(1.9, 5);
+  expect(buf.players.length).toBe(4);
+  const scene = liveScene(buf);
+  expect(scene.mode).toBe("live");
+  expect(scene.estimated).toBe(true);
+  // un chunk sin players[] no borra el roster
+  buf = addChunk(buf, chunk(2).chunk as never);
+  expect(buf.players.length).toBe(4);
+});
+
+test("live_buffer_playhead_trails_two_seconds_and_resyncs", () => {
+  expect(nextPlayhead(null, 0, 5)).toBe(3);
+  expect(nextPlayhead(3, 0.5, 5.5)).toBeCloseTo(3.5, 5);
+  expect(nextPlayhead(3, 0.5, 3.2)).toBeCloseTo(1.2, 5); // se adelantó al dato: vuelve a 2 s por detrás
+  expect(nextPlayhead(3, 0.1, 12)).toBe(10); // desvío grande: se reajusta
+  expect(nextPlayhead(null, 0, 1)).toBe(0);
+});
+
+test("roster_overrides_replace_the_guest_and_pick_the_first_guest_by_default", () => {
+  const scene = JSON.parse(JSON.stringify({ ...fixture, court_id: COURT, session_id: "s1", mode: "replay" }));
+  expect(resolveCheckinTrack(scene, { track_id: 3, player_code: "US-AAAA" }, {})).toBe(3);
+  expect(resolveCheckinTrack(scene, { player_code: "US-AAAA" }, {})).toBe(2);
+  expect(resolveCheckinTrack(scene, { player_code: "US-BBBB" }, { 2: { player_code: "US-AAAA" } })).toBe(3);
+  const out = applyOverrides(scene, { 2: { player_code: "US-AAAA", display_name: "Ana" } });
+  const p = out.players.find((q: { track_id: number }) => q.track_id === 2);
+  expect(p).toMatchObject({ player_code: "US-AAAA", display_name: "Ana", is_registered: true });
 });
