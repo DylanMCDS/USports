@@ -114,34 +114,39 @@ create trigger players_avatar_ready
   for each row execute function public.log_player_avatar_ready();
 
 -- ---------------------------------------------------------------------------
--- Lectura pública: eventos de UNA cancha después de after_seq, en orden de seq.
+-- Lectura pública: eventos de UNA cancha después de after_seq, como un arreglo jsonb en orden de seq
+-- (hasta 200 por llamada). Mismo formato de respuesta que get_shared_session: un solo jsonb.
 -- ---------------------------------------------------------------------------
 create or replace function public.court_events(court_id text, after_seq bigint default 0)
-returns setof jsonb
+returns jsonb
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select jsonb_build_object(
-           'seq', e.seq,
-           'kind', e.kind,
-           'court_id', e.court_id,
-           'player_code', p.player_code,
-           'alias', p.display_name,
-           'at', e.created_at
-         )
-         || case when e.kind = 'avatar_ready'
-              then jsonb_build_object('avatar_spec', p.avatar_spec, 'avatar_png_path', p.avatar_png_path)
-              else '{}'::jsonb
-            end
-    from public.court_event_log e
-    join public.players p on p.id = e.player_id
-   where e.court_id = court_events.court_id
-     and e.seq > court_events.after_seq
-     and (e.kind <> 'avatar_ready' or (p.avatar_png_path is not null and p.avatar_spec is not null))
-   order by e.seq
-   limit 200;
+  select coalesce(jsonb_agg(x.ev order by x.seq), '[]'::jsonb)
+    from (
+      select e.seq,
+             jsonb_build_object(
+               'seq', e.seq,
+               'kind', e.kind,
+               'court_id', e.court_id,
+               'player_code', p.player_code,
+               'alias', p.display_name,
+               'at', e.created_at
+             )
+             || case when e.kind = 'avatar_ready'
+                  then jsonb_build_object('avatar_spec', p.avatar_spec, 'avatar_png_path', p.avatar_png_path)
+                  else '{}'::jsonb
+                end as ev
+        from public.court_event_log e
+        join public.players p on p.id = e.player_id
+       where e.court_id = court_events.court_id
+         and e.seq > court_events.after_seq
+         and (e.kind <> 'avatar_ready' or (p.avatar_png_path is not null and p.avatar_spec is not null))
+       order by e.seq
+       limit 200
+    ) x;
 $$;
 
 revoke all on function public.court_events(text, bigint) from public;
