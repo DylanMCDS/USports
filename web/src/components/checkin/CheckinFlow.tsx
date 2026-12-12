@@ -14,7 +14,7 @@ import {
   findActiveSession,
   getClient,
   getOrCreatePlayer,
-  requestAvatar,
+  requestAvatarResult,
   saveProfile,
   signIn,
   uploadAvatarPng,
@@ -53,6 +53,7 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   const [phase, setPhase] = useState<"upload" | "analyze">("upload");
   const [spec, setSpec] = useState<AvatarSpec | null>(null);
+  const [demoData, setDemoData] = useState(false);
   const [session, setSession] = useState<SessionRow | null>(null);
   const [entering, setEntering] = useState(false);
   const [enterError, setEnterError] = useState<string | null>(null);
@@ -139,8 +140,9 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
           done.current.selfiePath = await uploadSelfie(sb, player.id, blob);
         }
         setPhase("analyze");
-        const next = await requestAvatar(done.current.selfiePath);
-        setSpec(next);
+        const next = await requestAvatarResult(done.current.selfiePath);
+        setSpec(next.spec);
+        setDemoData(next.demoData);
         setEnterError(null);
         setStep("style");
       } catch (e) {
@@ -234,6 +236,11 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
       {step === "reveal" && spec && player && (
         <div data-testid="step-reveal" className="flex flex-1 flex-col">
           <div className="relative h-[64dvh] min-h-[420px]">
+            {demoData && (
+              <span data-testid="demo-data-badge" className="num absolute left-4 top-4 z-10 inline-flex min-h-8 items-center rounded-full border border-line-strong bg-surface px-3 text-body font-bold uppercase text-text-2">
+                Datos de ejemplo
+              </span>
+            )}
             <AvatarReveal spec={spec} playerCode={player.player_code} />
           </div>
           <BottomBar>

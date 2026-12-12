@@ -128,6 +128,11 @@ export async function uploadSelfie(sb: SupabaseClient, uid: string, photo: Blob)
 
 /** Pide el avatar a /api/avatar (que lee la foto desde Storage). */
 export async function requestAvatar(selfiePath: string): Promise<AvatarSpec> {
+  return (await requestAvatarResult(selfiePath)).spec;
+}
+
+/** Igual que `requestAvatar`, y dice si la respuesta es la grabada del modo ejemplo (`demo_data: true`). */
+export async function requestAvatarResult(selfiePath: string): Promise<{ spec: AvatarSpec; demoData: boolean }> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), AVATAR_TIMEOUT_MS);
   try {
@@ -137,13 +142,13 @@ export async function requestAvatar(selfiePath: string): Promise<AvatarSpec> {
       body: JSON.stringify({ selfie_path: selfiePath }),
       signal: ctl.signal,
     });
-    const body = (await res.json().catch(() => ({}))) as { avatar_spec?: unknown; error?: string; retryable?: boolean };
+    const body = (await res.json().catch(() => ({}))) as { avatar_spec?: unknown; demo_data?: boolean; error?: string; retryable?: boolean };
     if (!res.ok) {
       throw new StepError(body.error ?? "No pudimos crear tu avatar. Intenta de nuevo.", body.retryable ?? res.status >= 500);
     }
     const parsed = AvatarSpecSchema.safeParse(body.avatar_spec);
     if (!parsed.success) throw new StepError("Recibimos un avatar incompleto. Intenta de nuevo.");
-    return parsed.data;
+    return { spec: parsed.data, demoData: body.demo_data === true };
   } catch (e) {
     if (e instanceof StepError) throw e;
     if (e instanceof DOMException && e.name === "AbortError") throw new StepError("Crear tu avatar tardó demasiado. Intenta de nuevo.");

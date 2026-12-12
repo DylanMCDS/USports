@@ -16,7 +16,8 @@ from functools import lru_cache
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from usports.jobs import JobManager
-from usports.pipeline import Deps, load_state
+from usports.example import demo_stages
+from usports.pipeline import STAGES, Deps, load_state
 from usports.settings import get_settings
 from usports.storage import get_storage
 
@@ -30,7 +31,8 @@ def get_manager() -> JobManager:
 
 @lru_cache
 def get_deps() -> Deps:
-    return Deps(storage=get_storage(), settings=get_settings())
+    settings = get_settings()
+    return Deps(storage=get_storage(), settings=settings, stages=demo_stages(STAGES, settings))
 
 
 def get_settings_dep(request: Request) -> object:
