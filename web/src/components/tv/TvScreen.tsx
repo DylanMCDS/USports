@@ -53,16 +53,16 @@ function Qr({ svg, large }: { svg: string; large: boolean }) {
       data-size={large ? "large" : "small"}
       className={clsx(
         "relative flex items-center gap-5 rounded-tile border border-line bg-surface/90",
-        large ? "flex-col px-6 py-6 text-center lg:px-12 lg:py-10" : "p-4",
+        large ? "flex-col px-6 py-6 text-center lg:px-8 lg:py-8" : "p-4",
       )}
     >
       <div
         role="img"
         aria-label="Código QR para hacer check-in en esta cancha"
-        className={clsx("shrink-0 rounded-control bg-text p-2 [&>svg]:h-full [&>svg]:w-full", large ? "h-55 w-55 lg:h-90 lg:w-90" : "h-26 w-26 lg:h-33 lg:w-33")}
+        className={clsx("shrink-0 rounded-control bg-text p-2 [&>svg]:h-full [&>svg]:w-full", large ? "h-50 w-50 lg:h-64 lg:w-64" : "h-26 w-26 lg:h-33 lg:w-33")}
         dangerouslySetInnerHTML={{ __html: svg }}
       />
-      <p className={clsx("num font-extrabold uppercase", large ? "max-w-[520px] text-h2 lg:text-h1" : "max-w-[190px] text-lead leading-tight lg:text-title")}>
+      <p className={clsx("num font-extrabold uppercase", large ? "max-w-[380px] text-h2" : "max-w-[190px] text-lead leading-tight lg:text-title")}>
         Escanea y entra a la cancha
       </p>
       {large && <p className="text-lead text-text-2">Apunta la cámara de tu celular. Tu avatar te espera.</p>}
@@ -83,6 +83,7 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
   const [replay, setReplay] = useState<CourtScene | null>(null);
   const [nonce, setNonce] = useState(0);
   const { fullscreen, enter } = useKiosk();
+  const [touched, setTouched] = useState(false);
 
   // ---- repetición: la última sesión lista, con reintentos mientras no haya ninguna ------------------
   useEffect(() => {
@@ -230,10 +231,18 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
       data-mode={state.mode}
       data-playhead={live ? t.toFixed(1) : undefined}
       data-newest={live ? newest.toFixed(1) : undefined}
-      onPointerDown={() => !fullscreen && void enter()}
+      onPointerDown={() => {
+        setTouched(true);
+        if (!fullscreen) void enter();
+      }}
       className="relative flex h-dvh w-full cursor-none flex-col overflow-hidden bg-bg text-text max-lg:overflow-y-auto lg:flex-row"
     >
-      <section aria-label="Cancha virtual" className="relative min-w-0 shrink-0 max-lg:h-[62dvh] lg:flex-1">
+      {/* Las etiquetas 3D se enciman y se cortan en el borde: la velocidad se muestra solo en la del más rápido
+            (el marcador lateral lista a todos) y el resto queda con su nombre, más compacto. */}
+      <section
+        aria-label="Cancha virtual"
+        className="relative min-w-0 shrink-0 max-lg:h-[62dvh] lg:flex-1 [&_[data-testid=court3d-label][data-fastest=false]>span:nth-child(2)]:hidden"
+      >
         <VirtualCourt3D
           scene={scene}
           t={live ? t : undefined}
@@ -249,7 +258,7 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
           >
             {state.mode === "live" && <span aria-hidden className="breathe h-4 w-4 rounded-full bg-bad" />}
             {modeText}
-            <span className="text-lead font-medium text-text-2">· Estimado por visión</span>
+            <span className="text-lead font-medium text-text-2 max-lg:hidden">· Estimado por visión</span>
           </p>
           {state.lost && (
             <p data-testid="tv-notice" role="status" className="rounded-control bg-bg/80 px-5 py-3 text-lead text-warn">
@@ -287,7 +296,7 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
           </p>
         )}
 
-        {!fullscreen && (
+        {!fullscreen && !touched && (
           <button
             type="button"
             data-testid="tv-fullscreen"
@@ -310,8 +319,8 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
         >
           <header className="border-b border-line px-6 py-4 text-lead font-bold">En espera</header>
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-            <h2 className="num text-h2 font-extrabold uppercase">Aquí va el marcador</h2>
-            <p className="text-lead text-text-2">Cuando alguien haga check-in, su velocidad y el ranking aparecen en esta pantalla.</p>
+            <h2 className="num text-h2 font-extrabold uppercase">Sé el primero en el marcador</h2>
+            <p className="text-lead text-text-2">Haz check-in y verás tu velocidad y tu lugar en el ranking aquí, mientras juegas.</p>
           </div>
         </aside>
       ) : (
