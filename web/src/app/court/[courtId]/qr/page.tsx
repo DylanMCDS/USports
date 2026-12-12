@@ -23,7 +23,7 @@ export default async function CourtQrPage({ params }: PageProps<"/court/[courtId
   const { courtId } = await params;
   if (!isCourtId(courtId)) notFound();
   const url = `${await origin()}/c/${courtId}`;
-  const svg = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0B0D10", light: "#F4F1EA" } });
+  const svg = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0B0D10", light: "#F4F1EA" } }); // design-lint: ok — la librería del QR exige hex (tokens --bg y --text)
   return (
     <main className="relative isolate flex min-h-dvh flex-col items-center justify-center gap-8 overflow-hidden bg-bg px-6 py-12 text-center">
       {/* foco de luz sobre el QR */}

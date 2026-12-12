@@ -57,15 +57,17 @@ function Preview({ arrival, qr }: { arrival: Arrival; qr?: ReactNode }) {
       role="status"
       className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 overflow-hidden bg-bg px-6 pb-36 pt-8 text-center landscape:flex-row landscape:gap-12 landscape:pb-8"
     >
+      {/* design-lint: ok — foco deliberado bajo el avatar (token --glow) */}
       <div
         aria-hidden
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 45% 70% at 50% 42%, color-mix(in srgb, var(--glow) 26%, transparent), transparent 70%)",
+            /* design-lint: ok */ "radial-gradient(ellipse 45% 70% at 50% 42%, color-mix(in srgb, var(--glow) 26%, transparent), transparent 70%)",
         }}
       />
-      <div className="relative h-[52dvh] w-full landscape:h-[86dvh] landscape:w-[48vw] [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent,black_16%,black_84%,transparent),linear-gradient(180deg,transparent,black_10%)] [&_button]:hidden">
+      {/* design-lint: ok — máscara que funde los bordes del canvas 3D */}
+      <div className="relative h-[52dvh] w-full landscape:h-[86dvh] landscape:w-[48vw] [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent,black_16%,black_84%,transparent),linear-gradient(180deg,transparent,black_10%,black_85%,transparent)] [&_button]:hidden">{/* design-lint: ok */}
         {reduced ? (
           <FinalImage arrival={arrival} />
         ) : (
@@ -74,16 +76,16 @@ function Preview({ arrival, qr }: { arrival: Arrival; qr?: ReactNode }) {
         )}
       </div>
       <div className="rise relative flex flex-col items-center gap-2 landscape:items-start landscape:text-left">
-        <p className="text-h1 font-bold">¡Ya estás en la cancha!</p>
-        <p data-testid="arrival-code" className="num text-[96px] font-extrabold leading-none text-glow">
+        <p className="text-[28px] font-bold lg:text-[38px] 2xl:text-hero">¡Ya estás en la cancha!</p>
+        <p data-testid="arrival-code" className="num text-[67px] font-extrabold leading-none text-glow landscape:text-[96px]" /* design-lint: ok — 96 px: número héroe a 3 m */>
           {arrival.player_code}
         </p>
-        <p data-testid="arrival-alias" className="text-h1 text-text-2">
+        <p data-testid="arrival-alias" className="line-clamp-1 max-w-full break-all text-h1 text-text-2">
           {arrival.alias.trim() || "Nuevo jugador"}
         </p>
       </div>
       {qr && (
-        <div data-testid="arrival-qr" className="absolute bottom-4 right-4 w-[clamp(96px,11vw,200px)] rounded-control bg-[#F4F1EA] p-2">
+        <div data-testid="arrival-qr" className="absolute bottom-4 right-4 w-[clamp(96px,11vw,200px)] rounded-control bg-text p-2">
           {qr}
         </div>
       )}
@@ -132,7 +134,11 @@ export default function ArrivalsQueue({
     <>
       {queue.current && <Preview key={queue.current.player_code} arrival={queue.current} qr={qr} />}
       {offline && (
-        <p data-testid="arrivals-offline" className="fixed inset-x-0 bottom-2 z-[60] text-center text-lead text-text-2">
+        <p
+          data-testid="arrivals-offline"
+          // Con la celebración en pantalla deja libre la esquina del QR.
+          className={`fixed inset-x-0 bottom-2 z-[60] px-4 text-center text-lead text-text-2 ${queue.current && qr ? "pr-[calc(clamp(96px,11vw,200px)+32px)]" : ""}`}
+        >
           Sin conexión con la cancha, reintentando…
         </p>
       )}
