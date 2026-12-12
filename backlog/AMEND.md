@@ -46,3 +46,12 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_demo_mode.py && cd ../web && npx vitest run src/lib/claude/recorded.test.ts src/app/api/avatar/route.test.ts"`
 - **Next step:** `recorded.ts` con el mapa hash → respuesta grabada
 
+## CS-060 · Resumen y tarjeta para compartir aceptan métricas no medidas (null) y muestran «—»
+
+- **Type:** bug
+- **Priority:** P0
+- **Depends on:** -
+- **Paths:** web/src/components/summary/SummaryView.tsx, web/src/app/api/share/[id]/route.ts, web/src/components/summary/unmeasured.test.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** Con top_speed_kmh, jumps o max_jump_cm en null (contrato de CS-036), el resumen muestra «—» sin unidad y la tarjeta para compartir «—», sin errores de tipos, El código compila igual antes y después de integrar CS-036, para que CS-036 entre sin romper el build
+- **Verify:** `bash -c "cd web && npx vitest run src/components/summary/unmeasured.test.ts && npx next typegen && npx tsc --noEmit && npx playwright test tests/summary-public.spec.ts"`
