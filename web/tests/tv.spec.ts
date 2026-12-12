@@ -107,10 +107,10 @@ async function setup(page: Page, opts: { scene?: boolean; query?: string } = {})
     subscribed: () => page.evaluate(() => (window as never as { __tvRealtime: { count: number } }).__tvRealtime.count),
     channels: () => page.evaluate(() => (window as never as { __tvRealtime: { channels: string[] } }).__tvRealtime.channels),
     /** Emite `n` chunks (un segundo de escena cada uno), uno cada `everyMs`; 1000 imita el ritmo real del worker. */
-    async pump(from: number, n: number, everyMs = 300) {
+    async pump(from: number, n: number, everyMs = 300, waitAfterLast = true) {
       for (let i = 0; i < n; i++) {
         await page.evaluate((x) => (window as never as { __tvRealtime: { emit(p: unknown): void } }).__tvRealtime.emit(x), chunk(from + i));
-        await page.waitForTimeout(everyMs);
+        if (waitAfterLast || i < n - 1) await page.waitForTimeout(everyMs);
       }
     },
   };
@@ -161,15 +161,16 @@ test("tv_replays_last_ready_session", async ({ page }) => {
 test("tv_switches_to_live_on_chunks", async ({ page }) => {
   const tv = await setup(page, { query: "stall=6000&retry=400" });
   await expect(page.getByTestId("tv")).toHaveAttribute("data-mode", "replay", { timeout: 30_000 });
-  await tv.pump(0, 5, 1000);
+  await tv.pump(0, 5, 1000, false); // sin espera tras el último: el lag se mide justo después de emitir
   await expect(page.getByTestId("tv")).toHaveAttribute("data-mode", "live");
   // 1 s medido + 2 s de buffer = ~3 s, la latencia que se ve en pantalla
   await expect(mode(page)).toContainText("En vivo · ~3 s");
   await expect(page.getByTestId("scoreboard")).toContainText("En vivo");
   await expect(page.getByText("En vivo: solo posiciones y poses")).toBeVisible();
   // buffer de 2 s: lo que se anima va ~2 s por detrás del último dato recibido
-  const root = page.getByTestId("tv");
-  const lag = Number(await root.getAttribute("data-newest")) - Number(await root.getAttribute("data-playhead"));
+  // Se mide en una sola lectura, cuando ya se pintó el último chunk (t = 4.9): sin depender del reloj de pared.
+  await expect(page.getByTestId("tv")).toHaveAttribute("data-newest", "4.9");
+  const lag = await page.getByTestId("tv").evaluate((el) => Number(el.getAttribute("data-newest")) - Number(el.getAttribute("data-playhead")));
   expect(lag).toBeGreaterThan(1.2);
   expect(lag).toBeLessThan(3.2);
   await expect(page.getByTestId("court3d-label")).toHaveCount(4);
