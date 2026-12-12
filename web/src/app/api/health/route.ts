@@ -15,11 +15,19 @@ export function GET() {
   const checks = Object.fromEntries(
     REQUIRED.map((name) => [name, Boolean(process.env[name])]),
   );
+  const e = process.env;
+  // Producción vive en Render (render.yaml); Vercel ya no se usa, pero se reconoce por si acaso.
+  const platform = e.RENDER ? "render" : e.VERCEL ? "vercel" : "local";
+  const env =
+    platform === "render"
+      ? e.IS_PULL_REQUEST === "true" ? "preview" : "production"
+      : e.VERCEL_ENV || "development";
   return Response.json({
     ok: true,
     service: "web",
-    commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "local",
-    env: process.env.VERCEL_ENV || "development",
+    platform,
+    commit: (e.RENDER_GIT_COMMIT || e.VERCEL_GIT_COMMIT_SHA)?.slice(0, 7) || "local",
+    env,
     checks,
   });
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# HISTÓRICO: la web ya no está en Vercel sino en Render (docs/DEPLOY.md). No lo uses salvo que un humano lo pida.
 # Sube las variables de web/.env.local a Vercel (Production y Preview) sin imprimir valores.
 # Uso: scripts/vercel-env.sh [--dry-run] [production|preview ...]
 # NEXT_PUBLIC_SITE_URL y WORKER_URL se omiten: en .env.local son valores locales.

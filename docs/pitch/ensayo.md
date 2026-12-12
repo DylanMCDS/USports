@@ -6,7 +6,7 @@
 
 - [ ] `git clone` nuevo en una carpeta vacía; `main` al día.
 - [ ] `bash scripts/demo-check.sh --worker-url <URL_WORKER>` en verde.
-- [ ] URL de producción: ______  · Worker: Vercel / Mac+túnel (tachar).
+- [ ] URL de producción: ______  (Render: https://usports-m0gs.onrender.com) · Worker: Mac+túnel.
 - [ ] Celular: modelo ______ · red: wifi / hotspot.
 
 ## Tiempos por paso

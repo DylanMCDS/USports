@@ -1,4 +1,5 @@
-# Blueprint de Render (plan gratis) para la web Next.js. El worker sigue en Vercel.
+# Blueprint de Render (plan gratis): la web de producción (https://usports-m0gs.onrender.com).
+# El worker corre en la Mac con scripts/worker-tunnel.sh; su URL va en WORKER_URL. Vercel ya no se usa.
 # Las variables con sync: false NO llevan valor aqui: se pegan en el panel de Render.
 services:
   - type: web
