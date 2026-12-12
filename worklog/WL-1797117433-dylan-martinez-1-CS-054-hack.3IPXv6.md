@@ -10,3 +10,4 @@
 
 ## History
 - 1797117433 | CLAIMED | dylan-martinez-1 | claim; next: máquina de estados del turno con un mock; lessons shown #9,#8; ahead on CS-053's handed-in commit f1ff16c | Harness: unknown | Model: unknown
+- 1797119948 | CLAIMED | dylan-2 | ahead: CS-053 handed in again at 24cdd08; CS-054 stands on f1ff16c: to take in
