@@ -60,3 +60,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797056331 | CS-017 | foto con permiso via PLAYER_PHOTO | Why: /api/avatar rechaza figuras sinteticas (422)
 - 1797056905 | deadline lease/CS-046/1797056859 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797066658 | CS-038 | loadSummaryState + fixtures 1/unmeasured/unconfirmed; Source tooltip wrapper | Why: no tocar StatTile ni RPC
+- 1797069547 | deadline lease/CS-038/1797069358 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
