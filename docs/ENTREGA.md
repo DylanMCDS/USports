@@ -22,7 +22,7 @@ Según `.uak/PROJECT.md` no hay plataforma donde subir nada. Lo que se presenta:
 | Entrega | Dónde | Comprobante |
 |---|---|---|
 | Repositorio | https://github.com/DylanMCDS/USports | El enlace |
-| Web desplegada | https://usports-m0gs.onrender.com (Render; Vercel ya no se usa) | `GET /api/health` el 2026-12-12 12:11 CST: `ok: true`, `env: production`, `commit: 77c7977`. **`WORKER_URL: false`** (sin definir) |
+| Web desplegada | https://usports-m0gs.onrender.com (Render; Vercel ya no se usa) | `GET /api/health` el 2026-12-12 16:29 CST: `ok: true`, `platform: render`, `env: production`, `commit: d670a46`, todos los `checks` en `true`. No prueba que el worker responda |
 | Demo en persona | Stand del evento | **Pendiente:** foto o captura |
 
 ## Pendiente (tareas de una persona)
