@@ -28,6 +28,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797045664	status	-	0	-	11000	-	claude-code
 1797045684	merge	CS-039	0	-	248000	dylan-1	claude-code
 1797045957	merge	CS-043	0	-	87000	dylan-1	claude-code
@@ -1119,3 +1120,27 @@
 1797119049	hook-pr-sync	CS-054	130	-	180000	dylan-martinez-1	claude-code
 1797118937	hook-inbox	-	0	-	315000	dylan-2	claude-code
 1797119261	inbox	-	0	-	5000	dylan-cx	codex
+1797119648	bb	-	0	-	9000	dylan-cx	codex
+1797119038	hook-inbox	-	0	-	239000	dylan-martinez-1	claude-code
+1797119084	hook-inbox	-	0	-	238000	dylan-2	claude-code
+1797119007	hook-inbox	-	0	-	318000	dylan-martinez-1	claude-code
+1797119319	checkpoint	CS-066	0	-	10000	dylan-cx	codex
+1797119331	status	CS-067	0	-	5000	dylan-cx	codex
+1797119059	hook-inbox	-	0	-	282000	dylan-martinez-1	claude-code
+1797119340	msg	-	0	-	3000	dylan-cx	codex
+1797119163	hook-inbox	-	0	-	184000	dylan-martinez-1	claude-code
+1797119140	hook-inbox	-	0	-	210000	dylan-martinez-1	claude-code
+1797119116	hook-inbox	-	0	-	244000	dylan-martinez-1	claude-code
+1797119174	done	CS-054	3	dependency-pending	248000	dylan-martinez-1	claude-code
+1797119351	plan	-	0	-	302000	Dylan-Martinez	claude-code
+1797119465	wait	CS-054	4	-	47000	dylan-cx	codex
+1797119423	hook-inbox	-	0	-	99000	dylan-martinez-1	claude-code
+1797119505	done	CS-066	0	-	21000	dylan-cx	codex
+1797119423	hook-pr-sync	CS-054	0	-	105000	dylan-martinez-1	claude-code
+1797119532	next	-	0	-	8000	dylan-cx	codex
+1797119552	status	CS-067	0	-	2000	dylan-cx	codex
+1797119556	claim	CS-067	3	dependency-pending	2000	dylan-cx	codex
+1797119554	wait	CS-066	4	-	46000	dylan-cx	codex
+1797119528	hook-tick	-	130	-	75000	dylan-martinez-1	claude-code
+1797119563	checkpoint	CS-054	143	-	446000	dylan-martinez-1	claude-code
+1797119577	status	-	0	-	60000	dylan-martinez-2	claude-code
