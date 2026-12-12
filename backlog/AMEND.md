@@ -32,3 +32,17 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Verify:** `bash -c "cd web && npx playwright test tests/summary-public.spec.ts"`
 - **Next step:** `public/DiscoverCta.tsx`
 
+## CS-033 · Puerta de IA con respuestas grabadas y DEMO_MODE
+
+- **Type:** feature
+- **Priority:** P1
+- **Estimate:** 45 min
+- **Rubric / Spec:** C1, C5 · UTSports US-012
+- **Depends on:** CS-032 (ya en main: CS-004, CS-012)
+- **Paths:** web/src/lib/claude/recorded.ts, web/src/lib/claude/recorded.test.ts, web/src/app/api/avatar/route.ts, worker/usports/settings.py, worker/usports/example.py, worker/tests/test_demo_mode.py, worker/usports/routes.py, web/src/components/checkin/CheckinFlow.tsx
+- **Freeze-Allowed:** no
+- **Acceptance:** Toda salida de Claude se valida contra su esquema (zod en web, pydantic en worker) antes de usarse. Si falla, hay un reintento y después un error claro (502 `retryable` en `/api/avatar`, plantilla local en el recap)., `DEMO_MODE=1` (en `settings.py` y en el env de la web):, `/api/avatar` devuelve el `avatar_spec` grabado de CS-032 solo si el hash de la foto es el del ejemplo., `example.py` expone `stage_from_bundle(ctx)`, que entrega los tracks precalculados en lugar de la etapa `track`. El orquestador lo registra en el pipeline de CS-011., El recap usa la plantilla local de CS-012., Toda respuesta grabada lleva `demo_data: true`, y la UI la muestra como «datos de ejemplo»., Sin `DEMO_MODE`, una foto nueva siempre produce su propia salida y nunca recibe la grabación.
+- **Tests:** invalid_model_output_is_rejected_by_schema, demo_mode_returns_recorded_answer_marked_demo_data, new_input_never_returns_recording_when_demo_mode_off, demo_mode_runs_pipeline_without_network
+- **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_demo_mode.py && cd ../web && npx vitest run src/lib/claude/recorded.test.ts src/app/api/avatar/route.test.ts"`
+- **Next step:** `recorded.ts` con el mapa hash → respuesta grabada
+
