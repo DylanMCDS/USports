@@ -61,6 +61,10 @@ test("offers_tablet_and_phone_options", async ({ page }) => {
   expect((await t.boundingBox())!.height).toBeGreaterThanOrEqual(72);
   expect((await ph.boundingBox())!.height).toBeGreaterThanOrEqual(72);
   await page.screenshot({ path: path.join(SHOTS, "choice-390.png") });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(t).toBeVisible();
+  await page.screenshot({ path: path.join(SHOTS, "1280.png") });
+  await page.setViewportSize({ width: 390, height: 844 });
   await ph.click();
   await expect(page.getByTestId("lab-result")).toHaveText("celular");
 });

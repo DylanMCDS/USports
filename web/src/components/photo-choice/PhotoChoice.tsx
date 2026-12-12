@@ -140,7 +140,7 @@ export default function PhotoChoice({ courtId, playerCode, onPhone, onTabletPhot
     return (
       <main className={shell}>
         {phase === "waiting" && (
-          <p aria-hidden className="font-display text-[96px] font-extrabold leading-none text-accent tabular-nums">
+          <p aria-hidden className="font-display text-mega font-extrabold leading-none text-accent tabular-nums">
             {ahead > 0 ? ahead : "1"}
           </p>
         )}
