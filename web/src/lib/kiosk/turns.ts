@@ -51,13 +51,26 @@ export async function requestTurn(
 
   const t = now.getTime();
   const free = !live.some((x) => x.status === "in_turn");
-  const row = await store.insertTurn({
-    court_id: courtId,
-    player_id: playerId,
-    status: free ? "in_turn" : "waiting",
-    created_at: iso(t),
-    expires_at: iso(t + (free ? TURN_MS : WAIT_MAX_MS)),
-  });
+  const insert = (status: "waiting" | "in_turn") =>
+    store.insertTurn({
+      court_id: courtId,
+      player_id: playerId,
+      status,
+      created_at: iso(t),
+      expires_at: iso(t + (status === "in_turn" ? TURN_MS : WAIT_MAX_MS)),
+    });
+  let row: Turn;
+  try {
+    row = await insert(free ? "in_turn" : "waiting");
+  } catch (err) {
+    // Carrera (dos toques, o dos jugadores a la vez con la cancha libre): los índices únicos de la base
+    // rechazan al segundo. Se relee la fila y, si ese jugador no quedó dentro, entra a esperar.
+    live = await sweep(store, now, courtId);
+    const again = live.find((x) => x.player_id === playerId);
+    if (again) return { ok: true, turn: view(again, live) };
+    if (!free) throw err;
+    row = await insert("waiting");
+  }
   live = [...live, row];
   return { ok: true, turn: view(row, live) };
 }

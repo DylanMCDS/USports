@@ -144,4 +144,37 @@ describe("fila de turnos", () => {
     expect(await turnView(store, clock.now(), "p-ana", "court-1")).toMatchObject({ status: "taken" });
     expect(await turnView(store, clock.now(), "p-beto", "court-1")).toMatchObject({ status: "in_turn" });
   });
+
+  it("si otro jugador gana la carrera por la cancha libre, el perdedor entra a esperar y no falla", async () => {
+    // Simula el índice único de la base: justo antes de insertar a Beto, Ana ocupa el turno.
+    const original = store.insertTurn.bind(store);
+    let raced = false;
+    store.insertTurn = async (t) => {
+      if (!raced && t.player_id === "p-beto") {
+        raced = true;
+        await original({ ...t, player_id: "p-ana" });
+        throw new Error("23505 duplicate key value violates unique constraint");
+      }
+      return original(t);
+    };
+    const r = await requestTurn(store, clock.now(), "court-1", "p-beto");
+    expect(r).toMatchObject({ ok: true, turn: { status: "waiting", position: 1 } });
+    expect(await turnView(store, clock.now(), "p-ana", "court-1")).toMatchObject({ status: "in_turn" });
+  });
+
+  it("un doble toque del mismo jugador devuelve su turno en vez de fallar", async () => {
+    const original = store.insertTurn.bind(store);
+    let raced = false;
+    store.insertTurn = async (t) => {
+      if (!raced) {
+        raced = true;
+        await original(t);
+        throw new Error("23505 duplicate key value violates unique constraint");
+      }
+      return original(t);
+    };
+    const r = await requestTurn(store, clock.now(), "court-1", "p-ana");
+    expect(r).toMatchObject({ ok: true, turn: { status: "in_turn", position: 0 } });
+    expect(store.turns).toHaveLength(1);
+  });
 });
