@@ -20,6 +20,25 @@ function Section({ title, hint, children, className, ...rest }: { title: string;
   );
 }
 
+type Measured = number | null | undefined;
+
+const DASH = "—";
+
+/** «No medido» (null) se muestra como «—» y sin unidad; un 0 medido sigue siendo 0. */
+export function statValue(v: Measured, unit?: string, _decimals = 0): { value: number | string; unit: string | undefined } {
+  return v == null ? { value: DASH, unit: undefined } : { value: v, unit };
+}
+export function jumpNote(cm: Measured): string | undefined {
+  return cm == null ? undefined : `mejor ${Math.round(cm)} cm`;
+}
+export function shareStats(m: { distance_m: number; top_speed_kmh: Measured; jumps: Measured }) {
+  return {
+    distanceKm: (m.distance_m / 1000).toFixed(1),
+    topSpeed: m.top_speed_kmh == null ? DASH : m.top_speed_kmh.toFixed(1),
+    jumps: m.jumps == null ? DASH : String(m.jumps),
+  };
+}
+
 export function SummaryView({ data, fixture, render3d, isPublic = false }: { data: SummaryData; fixture?: boolean; render3d?: ReactNode; isPublic?: boolean }) {
   const { metrics: m, recap, highlights, player } = data;
   const time = fmtDuration(m.on_court_s);
@@ -52,8 +71,8 @@ export function SummaryView({ data, fixture, render3d, isPublic = false }: { dat
         {/* Stats: one lead figure, four supporting */}
         <section data-testid="summary-stats" aria-label="Tus números" className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
           <StatTile className="col-span-2 md:col-span-4 lg:col-span-1" size="lg" label="Distancia" value={m.distance_m / 1000} decimals={1} unit="km" note="estimado por visión" />
-          <StatTile label="Vel. máxima" value={m.top_speed_kmh} decimals={1} unit="km/h" />
-          <StatTile label="Saltos" value={m.jumps} note={`mejor ${Math.round(m.max_jump_cm)} cm`} />
+          <StatTile label="Vel. máxima" decimals={1} {...statValue(m.top_speed_kmh, "km/h")} />
+          <StatTile label="Saltos" {...statValue(m.jumps)} note={jumpNote(m.max_jump_cm)} />
           <StatTile label="Sprints" value={m.sprints} />
           <StatTile label="En cancha" value={time.value} unit={time.unit} />
         </section>
