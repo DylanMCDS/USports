@@ -57,6 +57,47 @@ else
   else fail "worker no responde: GET /health devolvió ${code:-000}"; fi
 fi
 
+# --- 3. Supabase: migración y buckets (necesitan la service role) -------------------------------------
+SUPA="${SUPABASE_URL_ARG:-${NEXT_PUBLIC_SUPABASE_URL:-}}"
+HDR=""
+cleanup() { [ -n "$HDR" ] && rm -f "$HDR"; }
+trap cleanup EXIT
+supabase_ready() { # 0 si hay URL y service role; si no, imprime «omitido» con el motivo
+  local what="$1"
+  if [ -z "$SUPA" ]; then skip "$what: sin URL de Supabase"; return 1; fi
+  if ! is_set SUPABASE_SERVICE_ROLE_KEY; then skip "$what: sin SUPABASE_SERVICE_ROLE_KEY en el entorno"; return 1; fi
+  if [ -z "$HDR" ]; then
+    HDR="$(mktemp)"; chmod 600 "$HDR"
+    printf 'header = "apikey: %s"\nheader = "Authorization: Bearer %s"\n' "$SUPABASE_SERVICE_ROLE_KEY" "$SUPABASE_SERVICE_ROLE_KEY" >"$HDR"
+  fi
+  return 0
+}
+
+echo
+echo "== Migración aplicada (supabase/migrations)"
+if skipped migration; then skip "migración (--skip migration)"
+elif supabase_ready "migración"; then
+  # tabla o columna que introduce cada migración; si responde 200, existe
+  for probe in "players:id" "courts:id" "sessions:id" "highlights:id" \
+               "sessions:scene_path" "court_event_log:seq" "sessions:match"; do
+    t="${probe%%:*}" c="${probe#*:}"
+    code="$(http_code "${SUPA%/}/rest/v1/$t?select=$c&limit=1" "$HDR")"
+    if [ "$code" = "200" ]; then ok "migración: $t.$c existe"
+    else fail "migración sin aplicar: $t.$c no existe (HTTP ${code:-000}); aplica supabase/migrations/*.sql"; fi
+  done
+fi
+
+echo
+echo "== Buckets de Storage"
+if skipped buckets; then skip "buckets (--skip buckets)"
+elif supabase_ready "buckets"; then
+  list="$(curl -s --max-time 15 -K "$HDR" "${SUPA%/}/storage/v1/bucket" 2>/dev/null || true)"
+  for b in selfies videos avatars highlights share worker; do
+    if printf '%s' "$list" | grep -q "\"id\" *: *\"$b\""; then ok "bucket $b existe"
+    else fail "bucket $b no existe"; fi
+  done
+fi
+
 echo
 if [ "$FAILS" -eq 0 ]; then echo "demo-check: todo en orden"; exit 0; fi
 echo "demo-check: $FAILS comprobaciones con problemas"; exit 1
