@@ -397,3 +397,91 @@ def test_claude_failure_logs_exception_type(tmp_path, caplog):
     with caplog.at_level("WARNING"):
         identify_player(tmp_path / "lg.mp4", twins, person_image(RED, DARK), spec(), client=fake)
     assert "StopIteration" in caplog.text
+
+
+# --- CS-035: no adivinar ----------------------------------------------------------------
+def test_picks_target_player_among_several(tmp_path):
+    from usports.identify import MATCH_MIN
+
+    tracks = make_video(
+        tmp_path / "sev.mp4",
+        {
+            1: dict(top=BLUE, bottom=DARK, x=30, y=100, frames=(0, N)),
+            2: dict(top=RED, bottom=DARK, x=250, y=100, frames=(0, N)),
+            3: dict(top=(60, 200, 60), bottom=WHITE, x=450, y=100, frames=(0, N)),
+        },
+    )
+    res = identify_player(tmp_path / "sev.mp4", tracks, person_image(RED, DARK), spec(), client=FakeClaude())
+    assert res.confirmed is True
+    assert res.player_track_id == 2 and res.target_track_ids == [2]
+    assert res.confidence >= MATCH_MIN
+
+
+def test_reacquires_player_after_occlusion(tmp_path):
+    tracks = make_video(
+        tmp_path / "occ2.mp4",
+        {
+            1: dict(top=RED, bottom=DARK, x=50, y=100, frames=(0, 12)),
+            9: dict(top=BLUE, bottom=DARK, x=300, y=100, frames=(0, N)),
+            7: dict(top=RED, bottom=DARK, x=120, y=100, frames=(20, N)),
+        },
+    )
+    res = identify_player(tmp_path / "occ2.mp4", tracks, person_image(RED, DARK), spec(), client=FakeClaude())
+    assert res.confirmed is True and res.target_track_ids == [1, 7]
+
+
+def test_refuses_to_guess_when_confidence_is_low(tmp_path):
+    from usports.identify import MATCH_MIN
+
+    tracks = make_video(
+        tmp_path / "low.mp4",
+        {
+            1: dict(top=(60, 200, 60), bottom=WHITE, x=50, y=100, frames=(0, N)),
+            2: dict(top=(200, 200, 40), bottom=(40, 120, 220), x=300, y=100, frames=(0, N)),
+        },
+    )
+    res = identify_player(tmp_path / "low.mp4", tracks, person_image(RED, DARK), spec(), client=FakeClaude())
+    assert res.confirmed is False
+    assert res.confidence < MATCH_MIN
+    assert res.target_track_ids == [] and res.player_track_id is None
+    assert res.reason_es == "No pudimos confirmar que eras tú"
+
+
+def test_explains_recognition_in_human_words(tmp_path):
+    tracks = _two_players(tmp_path, "hw.mp4")
+    res = identify_player(tmp_path / "hw.mp4", tracks, person_image(RED, DARK), spec(), client=FakeClaude())
+    assert res.confirmed is True
+    assert res.reason_es == "Te encontramos por la playera roja #23"
+    ctx = SimpleNamespace(
+        paths={"video": tmp_path / "hw.mp4"},
+        player={"avatar_spec": spec().to_json()},
+        artifacts={"tracks": tracks.to_json()},
+        report=lambda f: None,
+    )
+    from usports import identify
+
+    identify.stage(ctx)
+    assert ctx.artifacts["match"]["confirmed"] is True
+    assert ctx.artifacts["match"]["reason"] == "Te encontramos por la playera roja #23"
+    assert 0.0 <= ctx.artifacts["match"]["confidence"] <= 1.0
+
+
+def test_unconfirmed_stage_clears_targets(tmp_path):
+    from usports import identify
+
+    tracks = make_video(
+        tmp_path / "un.mp4",
+        {1: dict(top=(60, 200, 60), bottom=WHITE, x=50, y=100, frames=(0, N))},
+    )
+    ctx = SimpleNamespace(
+        paths={"video": tmp_path / "un.mp4"},
+        player={"avatar_spec": spec().to_json()},
+        artifacts={"tracks": tracks.to_json()},
+        report=lambda f: None,
+    )
+    identify.stage(ctx)
+    assert ctx.artifacts["match"] == {
+        "confirmed": False, "confidence": ctx.artifacts["match"]["confidence"],
+        "reason": "No pudimos confirmar que eras tú",
+    }
+    assert ctx.artifacts["target_track_ids"] == [] and ctx.artifacts["player_track_id"] is None

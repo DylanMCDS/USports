@@ -35,6 +35,11 @@ JPEG_QUALITY = 85
 CLAUDE_MIN_CONFIDENCE = 0.5
 TOP_CANDIDATES = 4
 MIN_CROP_PX = 8
+# Confianza mínima (0..1) para asignar frames al jugador. Es el `score_track` del ganador (0.5·histograma
+# + 0.5·spec: playera 0.5, short 0.35, tenis 0.15) o, si Claude desempató, su `confidence`. Debajo de
+# esto NO se asigna ningún frame: la sesión queda `confirmed: false` y no se calculan métricas.
+MATCH_MIN = 0.5
+NOT_CONFIRMED_ES = "No pudimos confirmar que eras tú"
 W_HIST, W_SPEC = 0.5, 0.5
 W_TOP, W_BOTTOM, W_SHOES = 0.5, 0.35, 0.15
 
@@ -77,6 +82,8 @@ class IdentifyResult:
     used_claude: bool
     reason_es: str
     extra: dict = field(default_factory=dict)
+    confirmed: bool = False
+    confidence: float = 0.0
     player_track_id: int | None = None  # ganador del ranking (o elección de Claude), no el 1º track ligado
 
 
@@ -330,11 +337,11 @@ def identify_player(
     """`selfie_keypoints` (17,3 normalizados a la selfie) es opcional: cargar un modelo de pose solo para
     la selfie no vale el coste, así que sin él se usan proporciones del bbox (foto de cuerpo completo)."""
     if selfie_bgr is None and avatar_spec is None:
-        return IdentifyResult([], [], False, "No tenemos tu foto de check-in ni tu avatar para encontrarte.")
+        return IdentifyResult([], [], False, NOT_CONFIRMED_ES)
     reason = reason_for(avatar_spec)
     sigs, crops, spans = _collect(video_path, tracks, samples_per_track)
     if not sigs:
-        return IdentifyResult([], [], False, "No pudimos encontrarte en el video.")
+        return IdentifyResult([], [], False, NOT_CONFIRMED_ES)
     selfie_sig = appearance.signature(selfie_bgr, selfie_keypoints) if selfie_bgr is not None else None
     ranking = sorted((RankEntry(t, score_track(s, selfie_sig, avatar_spec)) for t, s in sigs.items()),
                      key=lambda r: (-r.score, r.track_id))
@@ -353,12 +360,18 @@ def identify_player(
                 winner, used_claude = answer["track_id"], True
                 extra = {"claude_reason": answer["reason"], "claude_confidence": answer["confidence"]}
 
+    confidence = extra["claude_confidence"] if used_claude else next(r.score for r in ranking if r.track_id == winner)
+    confidence = float(min(max(confidence, 0.0), 1.0))
+    if confidence < MATCH_MIN:  # no adivinar: ningún frame se asigna a nadie
+        return IdentifyResult([], ranking, used_claude, NOT_CONFIRMED_ES, extra, False, confidence, None)
     return IdentifyResult(
         target_track_ids=relink(winner, sigs, spans, tracks, avatar_spec),
         ranking=ranking,
         used_claude=used_claude,
         reason_es=reason,
         extra=extra,
+        confirmed=True,
+        confidence=confidence,
         player_track_id=winner,
     )
 
@@ -375,7 +388,11 @@ def stage(ctx) -> None:
         log.warning("avatar_spec inválido, se ignora: %s", e)
         spec = None
     if selfie is None and spec is None:
-        ctx.artifacts.update(player_track_id=None, target_track_ids=[], identify_reason="No tenemos tu foto de check-in para encontrarte.")
+        tracks.target_track_ids = []
+        ctx.artifacts.update(
+            tracks=tracks.to_json(), player_track_id=None, target_track_ids=[], identify_reason=NOT_CONFIRMED_ES,
+            match={"confirmed": False, "confidence": 0.0, "reason": NOT_CONFIRMED_ES},
+        )
         return
     ctx.report(0.1)
     res = identify_player(ctx.paths["video"], tracks, selfie, spec)
@@ -384,4 +401,5 @@ def stage(ctx) -> None:
     ctx.artifacts["player_track_id"] = res.player_track_id
     ctx.artifacts["target_track_ids"] = res.target_track_ids
     ctx.artifacts["identify_reason"] = res.reason_es
+    ctx.artifacts["match"] = {"confirmed": res.confirmed, "confidence": round(res.confidence, 3), "reason": res.reason_es}
     ctx.report(1.0)
