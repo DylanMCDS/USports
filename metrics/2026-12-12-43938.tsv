@@ -2,6 +2,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797045404	status	-	0	-	18835	-	claude-code
 1797045433	status	CS-040	0	-	22446	-	claude-code
 1797045813	hook-digest	-	0	-	20750	-	claude-code
@@ -47,3 +48,20 @@
 1797047764	merge	CS-024	0	-	284633	jabi_reviewer1	claude-code
 1797047884	done	CS-027	2	error	1655	cs027-fix-1	claude-code
 1797047935	msg	-	0	-	82932	jabi_reviewer1	claude-code
+1797047992	bb	-	0	-	8815	jabi_reviewer1	claude-code
+1797048049	status	-	0	-	50115	-	claude-code
+1797048104	status	CS-027	0	-	29031	cs027-fix-1	claude-code
+1797048106	status	CS-027	0	-	25597	cs027-fix-1	claude-code
+1797048147	status	CS-027	0	-	32688	cs027-fix-1	claude-code
+1797048176	status	CS-027	0	-	59147	cs027-fix-1	claude-code
+1797048192	merge	CS-044	0	-	383090	jabi_reviewer1	claude-code
+1797048208	status	CS-027	0	-	48879	cs027-fix-1	claude-code
+1797048217	merge	CS-044	0	-	4098	jabi_reviewer1	claude-code
+1797048230	done	CS-027	0	-	342738	cs027-fix-1	claude-code
+1797048267	status	CS-027	0	-	48496	cs027-fix-1	claude-code
+1797048300	status	CS-027	0	-	22500	cs027-fix-1	claude-code
+1797048351	status	CS-027	0	-	50544	cs027-fix-1	claude-code
+1797048382	done	CS-027	0	-	201831	cs027-fix-1	claude-code
+1797048412	status	CS-027	0	-	48327	cs027-fix-1	claude-code
+1797048485	merge	CS-027	3	-	58825	jabi_reviewer1	claude-code
+1797048539	review	CS-027	0	-	36134	jabi_reviewer2	claude-code
