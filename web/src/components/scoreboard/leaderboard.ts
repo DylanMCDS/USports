@@ -196,7 +196,7 @@ function analyze(scene: CourtScene): Analysis {
       lastHolder = { id: holder, t: f.t };
     }
 
-    // Más rápido ahora, con histéresis.
+    // Líder de velocidad, con histéresis: no cambia por un adelanto menor a 1 km/h o de menos de 0.5 s.
     let best = -1;
     for (let k = 0; k < m; k++) if (!Number.isNaN(s[k]) && (best < 0 || s[k] > s[best])) best = k;
     if (lead < 0 || Number.isNaN(s[lead])) {
