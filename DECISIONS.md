@@ -69,3 +69,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797098849 | deadline decision/CS-017-1797097937/1797098837 | REVERSIBLE_AND_LOG | Option: MATCH_VIDEO=usports-assets/demo/match-30mb.mp4 (copia recomprimida, <50 MB); Why: el original de 54 MB supera el límite de subida; no money, accounts, publishing or scope expansion.
 - 1797098905 | plan | dylan/dylan | tasks added: CS-063 | Why: backlog without PR (Plan-Channel: claims)
 - 1797099146 | CS-031 | variables de env sacadas del código, no de .env.example | Why: lectura bloqueada por regla
+- 1797099209 | CS-031 | brechas declaradas en ENTREGA.md | Why: dependen de una persona
