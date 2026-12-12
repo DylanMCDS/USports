@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { isCourtId } from "@/components/checkin/court-id";
+import ArrivalsQueue from "@/components/arrivals/ArrivalsQueue";
 
 export const metadata: Metadata = { title: "Escanea y entra a la cancha · USports" };
 export const dynamic = "force-dynamic";
@@ -52,6 +53,7 @@ export default async function CourtQrPage({ params }: PageProps<"/court/[courtId
       />
       <p className="text-lead text-text-2">Apunta la cámara de tu celular. Tu avatar te espera.</p>
       <p data-testid="qr-url" className="text-caption text-text-2">{url}</p>
+      <ArrivalsQueue courtId={courtId} qr={<div className="[&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />} />
     </main>
   );
 }
