@@ -6,7 +6,7 @@ import { test, expect, type Browser, type BrowserContext, type Page } from "@pla
  * CS-017 · Graba el recorrido real sobre la URL de producción (sin mocks):
  * QR -> check-in -> avatar -> demo con video -> proceso en vivo -> resumen -> compartir -> cancha virtual en la TV.
  * Cada escena es un contexto con su propio video (.webm) en OUT; build.sh los edita con ffmpeg.
- * Env: E2E_BASE_URL (obligatoria, producción), RECORD_OUT (por defecto /tmp/usports-record), E2E_CHANNEL (chrome).
+ * Env: MATCH_VIDEO (video del partido; por defecto worker/example/video.mp4), E2E_BASE_URL (obligatoria, producción), RECORD_OUT (por defecto /tmp/usports-record), E2E_CHANNEL (chrome).
  */
 const BASE = (process.env.E2E_BASE_URL ?? "").replace(/\/$/, "");
 const OUT = process.env.RECORD_OUT ?? "/tmp/usports-record";
@@ -14,6 +14,8 @@ const COURT = process.env.COURT_ID ?? "demo-court";
 const EXAMPLE = path.resolve(__dirname, "../../worker/example");
 // Foto de cuerpo entero de una persona que dio su permiso (PLAYER_PHOTO). La de worker/example es una figura
 // sintética sin pies y /api/avatar la rechaza con 422 ("No te vemos de cuerpo entero").
+// Video del partido a subir (MATCH_VIDEO); por defecto el de worker/example.
+const MATCH_VIDEO = process.env.MATCH_VIDEO ?? path.join(EXAMPLE, "video.mp4");
 const PLAYER_PHOTO = process.env.PLAYER_PHOTO ?? "";
 const DESKTOP = { width: 1920, height: 1080 };
 const PHONE = { width: 540, height: 960 };
@@ -82,7 +84,7 @@ test("graba el recorrido de produccion", async ({ browser }) => {
     await dwell(page, 4000);
     await page.getByRole("button", { name: "Continuar" }).click();
     await expect(page.getByTestId("video-input")).toBeEnabled();
-    await page.getByTestId("video-input").setInputFiles(path.join(EXAMPLE, "video.mp4"));
+    await page.getByTestId("video-input").setInputFiles(MATCH_VIDEO);
     await expect(page.getByTestId("upload-done")).toBeVisible({ timeout: 300_000 });
     await page.getByRole("button", { name: "Continuar" }).click();
     await expect(page.getByTestId("calibrate")).toBeVisible();
