@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797039209
+Updated: 1797039271
 AVAILABLE: (25; last 12) ... CS-041 CS-046 CS-047 CS-048 CS-049 CS-050 CS-051 CS-052 CS-053 CS-054 CS-055 CS-056 
 CLAIMED: -
 BLOCKED: -
@@ -23,11 +23,11 @@ CS-045 | REVIEW | jaavrj-1 | until 1797042073
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797029543 | CS-032 | material sintético, humano aporta real | Why: no hay video con permiso
 - 1797031904 | deadline queue-lock/hack.iuZcfy-dylan-1-CS-032/1797031903 | HUMAN | Lock lease expired; revalidate before merging
 - 1797033834 | deadline queue-lock/hack.gkofx0-dylan-3-CS-044/1797033784 | HUMAN | Lock lease expired; revalidate before merging
 - 1797035634 | deadline queue-lock/hack.OTNbfm-dylan-4-CS-043/1797035634 | HUMAN | Lock lease expired; revalidate before merging
 - 1797037444 | deadline queue-lock/hack.94ZlZU-dylan-1-CS-032/1797037444 | HUMAN | Lock lease expired; revalidate before merging
+- 1797039271 | deadline queue-lock/hack.028sZ1-dylan-2-CS-045/1797039270 | HUMAN | Lock lease expired; revalidate before merging
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
