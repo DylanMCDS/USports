@@ -24,6 +24,18 @@ reel = os.path.join(src, "reel.mp4")
 inputs, chains, labels, durs = [], [], [], []
 def tfile(name, text):
     path = os.path.join(src, name + '.title.txt'); open(path, 'w', encoding='utf-8').write(text); return path
+HAS_DRAWTEXT = b"drawtext" in subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True).stdout
+def titled(prev, name, text, lbl):
+    """Titulo sobre el video: drawtext si el ffmpeg lo trae; si no, un PNG (Pillow) superpuesto."""
+    if HAS_DRAWTEXT:
+        return (f"drawbox=x=0:y=ih-150:w=iw:h=110:color=black@0.55:t=fill:enable='lt(t,{TITLE_SECS})',"
+                f"drawtext=fontfile={FONT}:textfile={tfile(name, text)}:fontcolor=white:fontsize=56:x=(w-text_w)/2:y=h-125:enable='lt(t,{TITLE_SECS})',format=yuv420p[{lbl}]")
+    from PIL import Image, ImageDraw, ImageFont
+    png = os.path.join(src, name + '.title.png')
+    im = Image.new("RGBA", (1920, 110), (0, 0, 0, 140)); d = ImageDraw.Draw(im)
+    f = next((ImageFont.truetype(c, 56) for c in (FONT, "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/System/Library/Fonts/Helvetica.ttc") if os.path.exists(c)), ImageFont.load_default())
+    w = d.textlength(text, font=f); d.text(((1920 - w) / 2, 25), text, font=f, fill="white"); im.save(png)
+    return f"format=yuva420p[{lbl}t];movie={png}[{lbl}o];[{lbl}t][{lbl}o]overlay=0:H-150:enable='lt(t,{TITLE_SECS})',format=yuv420p[{lbl}]"
 def dur(p):
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p]).decode().strip())
 for i, (n, title) in enumerate(clips):
@@ -41,13 +53,12 @@ for i, (n, title) in enumerate(clips):
     if base: chains.append(f"{base}null[v{i}x]")
     # escena a 1080p: lo vertical (móvil) va centrado sobre un fondo oscuro
     chains.append(f"[v{i}x]fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0b0f1a,setsar=1,"
-                  f"drawbox=x=0:y=ih-150:w=iw:h=110:color=black@0.55:t=fill:enable='lt(t,{TITLE_SECS})',"
-                  f"drawtext=fontfile={FONT}:textfile={tfile(n, title)}:fontcolor=white:fontsize=56:x=(w-text_w)/2:y=h-125:enable='lt(t,{TITLE_SECS})',format=yuv420p[c{i}]")
+                  + titled(None, n, title, f"c{i}"))
     labels.append(f"[c{i}]"); durs.append(d)
 if os.path.exists(reel):
     k = len(clips); inputs += ["-i", reel]
     chains.append(f"[{k}:v]fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x0b0f1a,setsar=1,"
-                  f"drawtext=fontfile={FONT}:textfile={tfile('reel', 'Tu reel de mejores jugadas')}:fontcolor=white:fontsize=56:x=(w-text_w)/2:y=h-125:enable='lt(t,{TITLE_SECS})',format=yuv420p[c{k}]")
+                  + titled(None, 'reel', 'Tu reel de mejores jugadas', f"c{k}"))
     labels.append(f"[c{k}]"); durs.append(dur(reel))
 if not labels: sys.exit("build: no hay escenas en " + src)
 cur, t = labels[0], durs[0]
