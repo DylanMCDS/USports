@@ -37,6 +37,26 @@ if skipped vars; then skip "variables (--skip vars)"; else
   done
 fi
 
+# curl sin imprimir nada: devuelve solo el código HTTP (000 = sin conexión). Las cabeceras con credenciales
+# van por un archivo de configuración temporal para que no aparezcan en `ps`.
+http_code() { # http_code URL [archivo-de-cabeceras]
+  local url="$1" hdr="${2:-}"
+  if [ -n "$hdr" ]; then curl -s -o /dev/null -w '%{http_code}' --max-time 15 -K "$hdr" "$url" 2>/dev/null || true
+  else curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url" 2>/dev/null || true; fi
+}
+
+# --- 2. worker vivo -----------------------------------------------------------------------------
+echo
+echo "== Worker"
+WORKER="${WORKER_URL_ARG:-${WORKER_URL:-}}"
+if skipped worker; then skip "worker (--skip worker)"
+elif [ -z "$WORKER" ]; then fail "worker: sin URL (usa --worker-url o define WORKER_URL)"
+else
+  code="$(http_code "${WORKER%/}/health")"
+  if [ "$code" = "200" ]; then ok "worker vivo: GET /health responde 200"
+  else fail "worker no responde: GET /health devolvió ${code:-000}"; fi
+fi
+
 echo
 if [ "$FAILS" -eq 0 ]; then echo "demo-check: todo en orden"; exit 0; fi
 echo "demo-check: $FAILS comprobaciones con problemas"; exit 1
