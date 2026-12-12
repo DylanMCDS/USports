@@ -26,6 +26,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797045664	status	-	0	-	11000	-	claude-code
 1797045684	merge	CS-039	0	-	248000	dylan-1	claude-code
 1797045957	merge	CS-043	0	-	87000	dylan-1	claude-code
@@ -1033,3 +1034,54 @@
 1797116499	hook-inbox	-	0	-	108000	dylan-2	claude-code
 1797116522	hook-inbox	-	0	-	102000	dylan-2	claude-code
 1797116635	done	CS-053	2	error	0	dylan-2	claude-code
+1797116637	hook-inbox	-	130	-	29000	dylan-2	claude-code
+1797116600	hook-pr-sync	CS-053	0	-	83000	dylan-2	claude-code
+1797116626	hook-inbox	-	0	-	88000	dylan-2	claude-code
+1797116670	hook-inbox	-	0	-	73000	dylan-2	claude-code
+1797116683	hook-status	-	0	-	75000	dylan-2	claude-code
+1797116688	done	CS-053	0	-	112000	dylan-2	claude-code
+1797116810	hook-inbox	-	130	-	28000	dylan-2	claude-code
+1797116804	wait	-	0	-	1388000	dylan-1	claude-code
+1797116800	hook-inbox	-	0	-	77000	dylan-2	claude-code
+1797116875	inbox	-	0	-	112000	dylan-1	claude-code
+1797116992	hook-digest	-	130	-	60000	-	claude-code
+1797116998	review	CS-053	0	-	98000	dylan-3	claude-code
+1797117120	status	CS-053	0	-	77000	dylan-3	claude-code
+1797117080	status	-	0	-	202000	dylan-martinez-1	claude-code
+1797117282	pace	-	0	-	0	dylan-martinez-1	claude-code
+1797117282	next	-	0	-	45000	dylan-martinez-1	claude-code
+1797117208	wait	CS-053	4	-	542000	dylan-2	claude-code
+1797117361	hook-inbox	-	130	-	27000	dylan-2	claude-code
+1797117355	hook-inbox	-	0	-	74000	dylan-2	claude-code
+1797117355	status	CS-054	0	-	76000	dylan-martinez-1	claude-code
+1797117353	hook-pr-sync	CS-053	0	-	93000	dylan-2	claude-code
+1797117433	claim	CS-054	0	-	66000	dylan-martinez-1	claude-code
+1797117446	hook-status	-	0	-	56000	dylan-2	claude-code
+1797117499	inbox	-	0	-	73000	dylan-martinez-1	claude-code
+1797117796	merge	CS-064	0	-	328000	dylan-martinez-2	claude-code
+1797117809	merge	CS-065	0	-	2000	dylan-martinez-2	claude-code
+1797117818	hook-tick	-	130	-	60000	dylan-martinez-1	claude-code
+1797117826	status	CS-054	0	-	65000	dylan-martinez-1	claude-code
+1797117808	wait	CS-053	4	-	542000	dylan-2	claude-code
+1797117814	review	CS-053	0	-	303000	dylan-3	claude-code
+1797117911	hook-inbox	-	130	-	29000	dylan-2	claude-code
+1797117939	hook-away	-	130	-	20000	dylan-2	claude-code
+1797117891	hook-pr-sync	CS-054	0	-	132000	dylan-martinez-1	claude-code
+1797117892	hook-inbox	-	0	-	141000	dylan-martinez-1	claude-code
+1797117891	inbox	-	0	-	168000	dylan-martinez-1	claude-code
+1797118038	hook-heartbeat	CS-054	143	-	180000	dylan-martinez-1	claude-code
+1797118023	hook-tick	-	130	-	48000	dylan-martinez-1	claude-code
+1797117905	hook-inbox	-	0	-	169000	dylan-2	claude-code
+1797118082	hook-heartbeat	CS-053	143	-	180000	dylan-2	claude-code
+1797117904	hook-pr-sync	CS-053	130	-	180000	dylan-2	claude-code
+1797117937	status	CS-053	0	-	153000	dylan-3	claude-code
+1797118014	hook-inbox	-	0	-	112000	dylan-martinez-1	claude-code
+1797118038	hook-inbox	-	0	-	100000	dylan-martinez-1	claude-code
+1797118080	hook-inbox	-	0	-	71000	dylan-martinez-1	claude-code
+1797118306	wait	-	130	-	1417000	dylan-1	claude-code
+1797118377	plan	CS-066	2	error	42000	Dylan-Martinez	claude-code
+1797118421	hook-inbox	-	0	-	45000	dylan-martinez-1	claude-code
+1797118420	hook-pr-sync	CS-054	0	-	47000	dylan-martinez-1	claude-code
+1797118467	hook-status	-	0	-	44000	dylan-martinez-1	claude-code
+1797118232	merge	CS-053	0	-	488000	dylan-2	claude-code
+1797118539	plan	-	0	-	48000	Dylan-Martinez	other
