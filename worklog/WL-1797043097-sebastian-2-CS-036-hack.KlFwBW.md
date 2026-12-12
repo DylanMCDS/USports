@@ -17,3 +17,4 @@
 - 1797046911 | REVIEW | dylan-1 | merge rechazado; Shared resource/CI needs a human: contracts/session_metrics.schema.json | Harness: claude-code | Model: claude-opus-5-5
 - 1797052278 | REVIEW | Dylan-Martinez | handover; sebastian-2 → dylan-martinez-1 by Dylan-Martinez | Harness: claude-code | Model: claude-opus-5-5
 - 1797052765 | INTEGRATED | dylan-1 | integrate; recorded by dylan-1; PR https://github.com/DylanMCDS/USports/pull/14; merged e2cd863a989cf8545fbcd0a60348cd5565780125; proof ancestry; outside the gate, approval dylan-1@c364612; unreviewed | Harness: unknown | Model: unknown
+- 1797055634 | INTEGRATED | dylan-rev-3 | review after the merge; approve; SHA c364612d1846e34c5889ff2028957534d38273b3; reviewer dylan-rev-3; the record keeps Unreviewed: yes | Harness: claude-code | Model: claude-sonnet-5-5
