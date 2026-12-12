@@ -17,3 +17,4 @@
 - 1797110859 | REVIEW | dylan-martinez-1 | heartbeat; lease until 1797125259 | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797111652 | REVIEW | dylan-4 | review; approve; SHA b0dfa1e1c75787ca12ca42ce915b1ca6ece739cd; reviewer dylan-4 (checks green) | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797112494 | REVIEW | dylan-martinez-1 | merge rechazado; Shared resource/CI needs a human: supabase/migrations/0007_photo_turns.sql | Harness: claude-code | Model: claude-sonnet-5-5
+- 1797112967 | REVIEW | yorch12-1 | merge rechazado; Shared resource/CI needs a human: supabase/migrations/0007_photo_turns.sql | Harness: claude-code | Model: claude-sonnet-5-5
