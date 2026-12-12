@@ -47,3 +47,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797051643 | CS-034 | bloqueada por bundle lento; CS-059 regenera worker/example | Why: tuning no crea velocidad
 - 1797052156 | CS-056 | wows 1 grande + 2 apilados; pasos sin tarjetas | Why: DESIGN.md prohíbe filas de cajas iguales
 - 1797052328 | deadline lease/CS-029/1797052323 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
+- 1797052467 | plan | Dylan-Martinez/Dylan-Martinez | tasks added: CS-060 | Why: backlog without PR (Plan-Channel: claims)
