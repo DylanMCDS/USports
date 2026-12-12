@@ -46,3 +46,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797051591 | CS-016 | modo local simulado por defecto; E2E_BASE_URL activa produccion sin mocks | Why: los tests no tocan red
 - 1797051643 | CS-034 | bloqueada por bundle lento; CS-059 regenera worker/example | Why: tuning no crea velocidad
 - 1797052156 | CS-056 | wows 1 grande + 2 apilados; pasos sin tarjetas | Why: DESIGN.md prohíbe filas de cajas iguales
+- 1797052328 | deadline lease/CS-029/1797052323 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
