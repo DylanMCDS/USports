@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797115348
+Updated: 1797115418
 AVAILABLE: CS-054 
 CLAIMED: -
 BLOCKED: CS-053 
@@ -17,11 +17,11 @@ CS-065 | REVIEW | jorge-docs2 | until 1797128988
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797110760 | CS-051 | tokens y códigos solo como hash; cola de turnos en TS con CAS | Why: service role únicamente; tablet sin lectura
 - 1797112642 | deadline decision/CS-053-1797111718/1797112618 | BLOCKED_OTHER_TASK | Option: Montar KioskCapture en una ruta de prueba web/src/app/court/[courtId]/kiosk-capture-lab
 - 1797112845 | CS-064 | follow-up of CS-030 by jorge: Montaje: WORKER_URL en Render y duración del video | Why: same Paths, no scope change
 - 1797112858 | CS-065 | follow-up of CS-031 by jorge: ENTREGA: producción en Render y estado del health | Why: same Paths, no scope change
 - 1797113024 | CS-052 | No puedo hacer done hasta que CS-051 se integre | Why: done exige que CS-051 (b0dfa1e, REVIEW) esté INTEGRATED
+- 1797115418 | plan --amend | Dylan-Martinez/Dylan-Martinez | amended: CS-053 Paths: web/src/components/kiosk-capture/, web/src/components/checkin/CameraStep.tsx, web/tests/kiosk-c
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

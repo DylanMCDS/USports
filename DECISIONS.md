@@ -92,3 +92,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797112845 | CS-064 | follow-up of CS-030 by jorge: Montaje: WORKER_URL en Render y duración del video | Why: same Paths, no scope change
 - 1797112858 | CS-065 | follow-up of CS-031 by jorge: ENTREGA: producción en Render y estado del health | Why: same Paths, no scope change
 - 1797113024 | CS-052 | No puedo hacer done hasta que CS-051 se integre | Why: done exige que CS-051 (b0dfa1e, REVIEW) esté INTEGRATED
+- 1797115418 | plan --amend | Dylan-Martinez/Dylan-Martinez | amended: CS-053 Paths: web/src/components/kiosk-capture/, web/src/components/checkin/CameraStep.tsx, web/tests/kiosk-capture.spec.ts → web/src/components/kiosk-capture/, web/src/components/checkin/CameraStep.tsx, web/tests/kiosk-capture.spec.ts, web/src/app/court/[courtId]/kiosk-capture-lab/page.tsx; | Why: scope or criteria fixed before review

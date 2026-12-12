@@ -89,3 +89,17 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Verify:** `bash -c "test -s README.md && test -s docs/LICENSES.md && test -s docs/ENTREGA.md"`
 - **Next step:** juntar las licencias de `worker/pyproject.toml` y `web/package.json`
 
+## CS-053 · La tablet te toma la foto de cuerpo entero
+
+- **Type:** feature
+- **Priority:** P2
+- **Estimate:** 45 min
+- **Rubric / Spec:** C1 · UTSports US-070
+- **Depends on:** CS-051
+- **Paths:** web/src/components/kiosk-capture/, web/src/components/checkin/CameraStep.tsx, web/tests/kiosk-capture.spec.ts, web/src/app/court/[courtId]/kiosk-capture-lab/page.tsx
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: flow · Hero: la cámara de la tablet con la silueta guía, `CameraStep` (CS-006) se vuelve reutilizable con cualquier destino de subida, y el celular sigue igual (`tests/checkin.spec.ts` en verde)., Cuando llega `photo_requested`, la tablet deja el QR y entra a la sesión de fotos con la cámara frontal: «DIEGO · US-0423 · PONTE DE CUERPO ENTERO», silueta, 3-2-1 y flash. Sube la foto con el token de la tablet., Muestra la foto 2 s («¿Repetir?») y luego la borra de la pantalla. No guarda nada en el dispositivo. Sigue con el siguiente de la fila o regresa al QR., Si la tablet no tiene permiso de cámara, avisa en pantalla y el celular del jugador ofrece usar el suyo.
+- **Tests:** starts_capture_when_player_turn_arrives, uploads_with_tablet_token, clears_photo_from_screen_after_upload, camera_denied_tells_player_to_use_phone
+- **Verify:** `bash -c "cd web && npx playwright test tests/kiosk-capture.spec.ts tests/checkin.spec.ts"`
+- **Next step:** extraer `useCaptureSession(uploadTarget)` de `CameraStep`
+
