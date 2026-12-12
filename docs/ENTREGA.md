@@ -22,13 +22,13 @@ Según `.uak/PROJECT.md` no hay plataforma donde subir nada. Lo que se presenta:
 | Entrega | Dónde | Comprobante |
 |---|---|---|
 | Repositorio | https://github.com/DylanMCDS/USports | El enlace |
-| Web desplegada | https://usports-martinezcastillodylan06-9713.vercel.app (según `docs/DEPLOY.md`) | El enlace; no se volvió a probar al escribir esto |
+| Web desplegada | https://usports-martinezcastillodylan06-9713.vercel.app (según `docs/DEPLOY.md`) | `GET /api/health` el 2026-12-12 12:11 CST: `ok: true`, `env: production`, `commit: 77c7977`. **`WORKER_URL: false`** (sin definir) |
 | Demo en persona | Stand del evento | **Pendiente:** foto o captura |
 
 ## Pendiente (tareas de una persona)
 
 - [ ] Conseguir las reglas oficiales (enlace, correo o foto de la convocatoria) y contrastar la tabla de arriba.
 - [ ] Confirmar con la organización que no hace falta entregar nada en una plataforma.
-- [ ] Abrir la URL de producción y confirmar que responde (`/api/health`).
+- [ ] Definir `WORKER_URL` en la web de producción (hoy falta; sin ella la web no llega al worker) y volver a revisar `/api/health`.
 - [ ] Añadir la foto o captura de la demo presentada.
 - [ ] Decidir la licencia del repo (ver `docs/LICENSES.md`).

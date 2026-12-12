@@ -66,7 +66,7 @@ Material sintético generado por `worker/example/make_synthetic.py` con figuras 
 
 ### `web/public/demo/fixture-court.mp4` y `.webm`
 
-Es el video que usan el modo ejemplo de `/demo` y la vista en vivo de prueba. Son archivos de relleno de unos 5 KB que entraron en el commit `c6844b7`. **Origen sin verificar:** el commit no lo documenta y el repo no trae su generador.
+Es el video que usan el modo ejemplo de `/demo` y la vista en vivo de prueba. Son archivos de relleno de unos 5 KB que entraron en el commit `c6844b7`. **Origen sin confirmar:** probablemente sintético (`fixture-calibration.json` repite las esquinas y medidas de `make_synthetic.py` y está marcado `placeholder: true`), pero el commit no lo documenta y el repo no trae su generador.
 
 ## Servicios externos
 

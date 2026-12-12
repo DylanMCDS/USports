@@ -79,7 +79,7 @@ Set `DEMO_MODE=1` for both the web app and the worker, and upload `worker/exampl
 - the recap comes from a local template instead of Claude;
 - recorded results are marked `demo_data: true`.
 
-Supabase is still required. The example bundle is **synthetic** (drawn figures, no real people), so its numbers are not measured results.
+The web app still needs Supabase in this mode. The example bundle is **synthetic** (drawn figures, no real people), so its numbers are not measured results.
 
 ## Estimated metrics
 
