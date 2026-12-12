@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797051311
+Updated: 1797051314
 AVAILABLE: CS-017 CS-030 CS-031 CS-038 CS-041 CS-046 CS-047 CS-048 CS-049 CS-050 CS-051 CS-052 CS-053 CS-054 CS-055 
 CLAIMED: CS-016 CS-029 CS-037 CS-056 CS-058 
 BLOCKED: CS-034 
@@ -23,11 +23,11 @@ CS-058 | CLAIMED | sebastian-5 | until 1797053048
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797049965 | plan --amend | Dylan-Martinez/Dylan-Martinez | amended: CS-033 Paths: web/src/lib/claude/recorded.ts, web/src/lib/claude/recorded.test.ts, web/src/app/api/avatar/rou
 - 1797050084 | CS-037 | reglas como dataclass BadgeRule con rule en texto | Why: Badge del contrato no admite campo rule
 - 1797050092 | CS-057 | follow-up of CS-044 by dylan-martinez-1: «Estás en cancha»: el acento del título no queda tapado por la escena 3D | Why: same Paths, no scope change
 - 1797050322 | CS-058 | follow-up of CS-025 by sebastian-5: Hero del marcador: «Líder de velocidad» en lugar de «Más rápido ahora» (la inercia del líder no promete el insta
 - 1797050504 | CS-057 | lineHeight inline 1.15 + z-10 (el .num sin capa gana a Tailwind) | Why: acento de Á tapado
+- 1797051314 | CS-059 | follow-up of CS-032 by dylan-2: Bundle de ejemplo demasiado lento: regenerar tracks/video con picos 8-35 km/h, 1-8 m/s y 3 highlights (CS-034) | Why: same P
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

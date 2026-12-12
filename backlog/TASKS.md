@@ -25,3 +25,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:**
   - Hero del marcador: «Líder de velocidad» en lugar de «Más rápido ahora» (la inercia del líder no promete el instante)
 - **Verify:** `bash -c "cd web && npx vitest run src/components/scoreboard && npx playwright test tests/scoreboard.spec.ts"`
+
+## CS-059 · Bundle de ejemplo demasiado lento: regenerar tracks/video con picos 8-35 km/h, 1-8 m/s y 3 highlights (CS-034) (follow-up of CS-032)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** CS-032
+- **Follow-up of:** CS-032
+- **Paths:** worker/example/, worker/tests/test_example_bundle.py
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Bundle de ejemplo demasiado lento: regenerar tracks/video con picos 8-35 km/h, 1-8 m/s y 3 highlights (CS-034)
+- **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_example_bundle.py"`
