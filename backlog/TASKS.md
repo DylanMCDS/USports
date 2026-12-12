@@ -46,3 +46,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Freeze-Allowed:** no
 - **Acceptance:** Con top_speed_kmh, jumps o max_jump_cm en null (contrato de CS-036), el resumen muestra «—» sin unidad y la tarjeta para compartir «—», sin errores de tipos, El código compila igual antes y después de integrar CS-036, para que CS-036 entre sin romper el build
 - **Verify:** `bash -c "cd web && npx next typegen && npx tsc --noEmit && npx playwright test tests/summary-public.spec.ts"`
+
+## CS-061 · a11y: el aria-label de cada jugada de la curva incluye el número visible (label-content-name-mismatch) (follow-up of CS-040)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** CS-040
+- **Follow-up of:** CS-040
+- **Paths:** web/src/components/summary/IntensityChart.tsx, web/src/components/summary/ReelPlayer.tsx, web/tests/summary-intensity.spec.ts
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - a11y: el aria-label de cada jugada de la curva incluye el número visible (label-content-name-mismatch)
+- **Verify:** `bash -c "cd web && npx playwright test tests/summary-intensity.spec.ts"`
