@@ -5,7 +5,7 @@ import { CourtSvg } from "@/components/ui/CourtSvg";
 import { StatTile } from "@/components/ui/StatTile";
 import { DiscoverCta } from "./public";
 import { AvatarHero } from "./AvatarHero";
-import { BadgeIcon } from "./badgeIcons";
+import { BadgeList, CoachTip, SecondaryMetrics } from "./badges";
 import { fmtDuration, publicUrl, type SummaryData, type UnconfirmedData } from "./data";
 import { IntensityChart } from "./IntensityChart";
 import { ReelPlayer, ReelSeekProvider } from "./ReelPlayer";
@@ -159,25 +159,16 @@ export function SummaryView({ data, fixture, render3d, isPublic = false }: { dat
           </Section>
 
           <div className="flex flex-col gap-12">
-            <Section title="Lo que ganaste" data-testid="summary-badges">
-              <ul className="flex flex-wrap gap-3">
-                {recap.badges.map((b) => (
-                  <li key={b.id} className="inline-flex min-h-12 items-center gap-3 rounded-full border border-line-strong bg-surface py-2 pl-3 pr-5 font-bold">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-ink"><BadgeIcon slug={b.emoji_free_icon} /></span>
-                    {b.label}
-                  </li>
-                ))}
-              </ul>
-              <ul className="mt-6 flex flex-col gap-3 text-body text-text-2">
+            <div className="flex flex-col gap-6">
+              <BadgeList badges={recap.badges} />
+              <ul data-testid="summary-bullets" className="flex flex-col gap-3 text-body text-text-2">
                 {recap.bullets.map((b) => <li key={b}>{b}</li>)}
               </ul>
-            </Section>
+            </div>
 
-            {!isPublic && (
-              <Section title="Consejo del coach" data-testid="summary-coach-tip">
-                <p className="max-w-[44ch] text-lead">{recap.coach_tip}</p>
-              </Section>
-            )}
+            {!isPublic && <CoachTip tip={recap.coach_tip} />}
+
+            <SecondaryMetrics avgSpeedKmh={m.avg_speed_kmh} shots={m.shots_estimated} />
           </div>
         </div>
 

@@ -69,3 +69,23 @@ test("public_summary_never_exposes_photo_or_original_video", async ({ page, requ
   await expect(page.getByTestId("summary-stats")).toBeVisible();
   await expect(page.locator('img[src*="selfie"], video[src*="raw"], video[src*="video_path"], [src*="/sign/"]')).toHaveCount(0);
 });
+
+test("summary_mounts_badges_with_tip_and_secondary_metrics", async ({ page }) => {
+  await page.goto("/s/fixture?fixture=1");
+  const badges = page.getByTestId("summary-badges");
+  await expect(badges.getByRole("heading", { name: "Lo que ganaste" })).toBeVisible();
+  await expect(badges.getByRole("listitem")).toHaveCount(3);
+  // los relatos del recap siguen ahí
+  await expect(page.getByTestId("summary-bullets").getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByTestId("summary-coach-tip")).toContainText("Consejo del coach");
+  const secondary = page.getByTestId("summary-secondary");
+  await expect(secondary).toContainText("Velocidad media");
+  await expect(secondary).toContainText("km/h");
+  await expect(secondary).toContainText("Tiros");
+});
+
+test("public_summary_shows_secondary_metrics_without_coach_tip", async ({ page }) => {
+  await page.goto("/s/fixture?fixture=1&public=1");
+  await expect(page.getByTestId("summary-secondary")).toBeVisible();
+  await expect(page.getByTestId("summary-coach-tip")).toHaveCount(0);
+});
