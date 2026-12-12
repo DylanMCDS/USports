@@ -89,3 +89,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797110681 | CS-051 | tokens y códigos solo como hash; cola de turnos en TS con CAS | Why: service role únicamente; tablet sin lectura
 - 1797110760 | CS-051 | tokens y códigos solo como hash; cola de turnos en TS con CAS | Why: service role únicamente; tablet sin lectura
 - 1797112642 | deadline decision/CS-053-1797111718/1797112618 | BLOCKED_OTHER_TASK | Option: Montar KioskCapture en una ruta de prueba web/src/app/court/[courtId]/kiosk-capture-lab/page.tsx (fuera de Paths) para que Playwright pueda probarlo; CS-052 aún no tiene la página de la tablet; Why: tests/kiosk-capture.spec.ts necesita una página que monte el componente; ninguna ruta existente ni de mis Paths lo hace; no money, accounts, publishing or scope expansion.
+- 1797112845 | CS-064 | follow-up of CS-030 by jorge: Montaje: WORKER_URL en Render y duración del video | Why: same Paths, no scope change

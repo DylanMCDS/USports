@@ -84,3 +84,15 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Acceptance:** Vercel Hobby llegó a 100 deploys en 24 h ("api-deployments-free-per-day") y no deja redeployar antes del freeze; la web pasa a Render free como servicio web Node. El worker sigue en Vercel (`usports-worker`)., `render.yaml` (Blueprint) en la raíz: un `type: web`, `runtime: node`, `plan: free`, `rootDir: web`, `buildCommand: npm ci && npm run build`, `startCommand: npm run start`, `healthCheckPath: /api/health`, `autoDeploy` solo desde `main`, y `envVars` con `sync: false` para `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`, `WORKER_URL`, `WORKER_TOKEN`, `NEXT_PUBLIC_SITE_URL` (sin valores: los pone el humano en el panel). Node fijado con `NODE_VERSION` compatible con Next 16., `docs/DEPLOY.md`: sección "Render (plan gratis)" con los pasos del humano: crear la cuenta y conectar GitHub, New → Blueprint con este repo, pegar las 7 variables (la clave secreta de Supabase en `SUPABASE_SERVICE_ROLE_KEY`, no la anon; `WORKER_URL` = URL pública del worker), poner `NEXT_PUBLIC_SITE_URL` = URL `onrender.com` y redeployar, añadir esa URL en Supabase → Authentication → URL Configuration, y comprobar `/api/health`. Avisa que el plan free se duerme tras 15 min: abrir la URL unos minutos antes del pitch., Sin secretos en el repo; no se toca la configuración de Vercel (Vercel sigue como respaldo).
 - **Verify:** `bash -c "grep -q 'rootDir: web' render.yaml && grep -q 'plan: free' render.yaml && grep -q 'healthCheckPath: /api/health' render.yaml && grep -q 'Render' docs/DEPLOY.md && cd web && npm ci && npm run build"`
 - **Next step:** escribir `render.yaml` en la raíz con el servicio web
+
+## CS-064 · Montaje: WORKER_URL en Render y duración del video (follow-up of CS-030)
+
+- **Type:** follow-up
+- **Priority:** P1
+- **Depends on:** CS-030
+- **Follow-up of:** CS-030
+- **Paths:** docs/pitch/
+- **Freeze-Allowed:** no
+- **Acceptance:**
+  - Montaje: WORKER_URL en Render y duración del video
+- **Verify:** `bash -c "test -s docs/pitch/script.md && test -s docs/pitch/montaje.md && test -s docs/pitch/ensayo.md"`
