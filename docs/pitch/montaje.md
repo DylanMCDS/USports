@@ -23,6 +23,6 @@
 
 1. **Demo por subida** (`/demo`): subir `worker/example/photo.jpg` y `worker/example/video.mp4`, ajustar las 4 esquinas y pulsar **Analizar**. No necesita la cámara fija. El worker es el de la Mac por túnel.
 2. **Modo repetición**: la TV reproduce en bucle la última sesión `ready` de la cancha. Mostrar el resumen de esa sesión (`/s/<id>`).
-3. **Video grabado** de CS-017: `docs/demo/usports-demo.mp4`, abierto de antemano en un reproductor local (no depende de red). Nota: la versión actual dura más de lo que pedía CS-017 (60-120 s); si sigue así, cortar al presentar.
+3. **Video grabado** de CS-017: `docs/demo/usports-demo.mp4`, abierto de antemano en un reproductor local (no depende de red). Dura 109.9 s (dentro de los 60-120 s que pedía CS-017).
 
 Pasar al siguiente nivel en cuanto el actual falle una vez: no insistir frente al jurado.
