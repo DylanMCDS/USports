@@ -8,6 +8,8 @@ const PATHS: Record<string, string> = {
   timer: "M12 8v5l3 2M9 3h6M12 5a8 8 0 100 16 8 8 0 000-16z",
   heart: "M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z",
   star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z",
+  route: "M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4zM8 17h7a3 3 0 000-6H9a3 3 0 010-6h7",
+  wind: "M3 8h11a3 3 0 10-3-3M3 12h16a3 3 0 11-3 3M3 16h7",
 };
 
 /** Simple inline icons for the recap badge slugs (`emoji_free_icon`). Unknown slugs fall back to a star. */
