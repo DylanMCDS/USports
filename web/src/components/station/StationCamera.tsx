@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { BottomBar } from "@/components/checkin/ui";
+import { AppShell } from "@/components/ui/AppShell";
+import { StepHeader } from "@/components/ui/StepHeader";
 import { recordSegments, SEGMENT_MS } from "./recorder";
 import { SegmentUploader, type UploadState } from "./uploader";
 
@@ -44,9 +45,12 @@ export default function StationCamera({ courtId, corners }: { courtId: string; c
         setCam("unsupported");
         return;
       }
+      const portrait = window.innerHeight > window.innerWidth;
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          video: portrait
+            ? { facingMode: { ideal: "environment" }, width: { ideal: 720 }, height: { ideal: 1280 } }
+            : { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false,
         });
         if (cancelled) {
@@ -122,19 +126,31 @@ export default function StationCamera({ courtId, corners }: { courtId: string; c
   const points = corners.map((c) => `${c.x},${c.y}`).join(" ");
   const blocked = cam === "denied" || cam === "unavailable" || cam === "unsupported";
 
+  const action = recording ? (
+    <Button variant="ghost" size="lg" full onClick={stop} data-testid="station-stop">
+      Detener
+    </Button>
+  ) : (
+    <Button size="lg" full disabled={cam !== "live" || rejected} onClick={start} data-testid="station-start">
+      Empezar a transmitir
+    </Button>
+  );
+
   return (
-    <main className="flex min-h-dvh flex-col bg-bg text-text" data-testid="station">
-      <div className="mx-auto flex w-full max-w-[960px] flex-1 flex-col gap-4 px-4 pt-6">
-        <header className="flex flex-col gap-2">
-          <h1 className="num text-title font-extrabold uppercase md:text-h2">Cámara de respaldo</h1>
-          <p className="max-w-[56ch] text-body text-text-2">
-            Apunta el celular a la cancha para que el polígono quede sobre las líneas. Déjalo fijo y con la pantalla encendida.
-          </p>
-        </header>
+    <AppShell
+      data-testid="station"
+      noNav
+      header={<StepHeader step={1} total={1} title="Cámara de respaldo" backHref="/" />}
+      action={action}
+    >
+      <div className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 px-4 pb-4 md:px-8">
+        <p className="max-w-[56ch] text-body text-text-2">
+          Apunta el celular a la cancha para que el polígono quede sobre las líneas. Déjalo fijo y con la pantalla encendida.
+        </p>
 
         <div
-          className="relative w-full overflow-hidden rounded-tile border border-line bg-surface"
-          style={{ aspectRatio: aspect }}
+          className="relative mx-auto w-full overflow-hidden rounded-tile border border-line bg-surface"
+          style={{ aspectRatio: aspect, maxHeight: "62dvh", maxWidth: `calc(62dvh * ${aspect})` }}
         >
           <video
             ref={videoRef}
@@ -169,36 +185,24 @@ export default function StationCamera({ courtId, corners }: { courtId: string; c
           )}
         </div>
 
-        <section aria-label="Estado de la subida" className="flex flex-col gap-3" data-testid="station-status" data-phase={upload.phase}>
-          <div className="flex flex-wrap items-center gap-3">
+        <section aria-label="Estado de la subida" className="flex flex-col gap-2" data-testid="station-status" data-phase={upload.phase}>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {status}
-            <span className="num text-lead font-bold" data-testid="station-latency">
-              {upload.latencyMs === null ? "Latencia —" : `Latencia ${seconds(upload.latencyMs)}`}
+            <span className="text-body text-text" data-testid="station-latency">
+              {upload.latencyMs === null ? "Esperando el primer tramo" : `Latencia ${seconds(upload.latencyMs)}`}
             </span>
-            <span className="num text-body text-text-2" data-testid="station-count">
-              {upload.uploaded} {upload.uploaded === 1 ? "tramo subido" : "tramos subidos"}
-            </span>
+            {upload.uploaded > 0 && (
+              <span className="text-body text-text-2" data-testid="station-count">
+                {upload.uploaded} {upload.uploaded === 1 ? "tramo subido" : "tramos subidos"}
+              </span>
+            )}
           </div>
-          {upload.dropped > 0 && (
-            <p className="text-body text-text-2">Se omitieron {upload.dropped} tramos por falta de red.</p>
-          )}
+          {upload.dropped > 0 && <p className="text-body text-text-2">Se omitieron {upload.dropped} tramos por falta de red.</p>}
           <p className="text-body text-text-2" data-testid="station-privacy">
             El video no se guarda: cada tramo se borra en cuanto se analiza.
           </p>
         </section>
       </div>
-
-      <BottomBar>
-        {recording ? (
-          <Button variant="ghost" size="lg" full onClick={stop} data-testid="station-stop">
-            Detener
-          </Button>
-        ) : (
-          <Button size="lg" full disabled={cam !== "live" || rejected} onClick={start} data-testid="station-start">
-            Empezar a transmitir
-          </Button>
-        )}
-      </BottomBar>
-    </main>
+    </AppShell>
   );
 }
