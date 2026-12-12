@@ -56,3 +56,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797053048 | deadline lease/CS-058/1797053048 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797053060 | CS-029 | linea base al abrir; imagen PNG con reduced motion | Why: evitar repetir llegadas al recargar la TV
 - 1797054181 | CS-061 | follow-up of CS-040 by sebastian-4: a11y: el aria-label de cada jugada de la curva incluye el número visible (label-content-name-mismatch) | Why: same Paths, no scope change
+- 1797054311 | CS-061 | prefijo 'N. ' en el aria-label | Why: WCAG 2.5.3 label-in-name
