@@ -98,3 +98,10 @@ export function subscribeCourtEvents(
     if (timer) clearTimeout(timer);
   };
 }
+
+/** URL pública de `avatar_png_path` (bucket `avatars`, lectura pública por URL). */
+export function avatarPublicUrl(avatarPngPath: string, supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""): string {
+  const base = supabaseUrl.replace(/\/+$/, "");
+  const path = avatarPngPath.split("/").map(encodeURIComponent).join("/");
+  return `${base}/storage/v1/object/public/avatars/${path}`;
+}
