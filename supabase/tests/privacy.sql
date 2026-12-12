@@ -45,12 +45,12 @@ begin
 
   -- 7. court_events solo devuelve campos públicos del jugador: nunca fotos, video ni id interno.
   select pg_get_functiondef('public.court_events(text,bigint)'::regprocedure) into def;
-  assert def !~* '(selfie_path|video_path|tracks_path|player_id)', 'court_events no expone columnas privadas';
+  assert def !~* '(selfie_path|video_path|tracks_path)' and def !~* '''player_id''', 'court_events no expone columnas privadas';
   assert def ~ 'avatar_png_path', 'court_events sigue entregando el avatar listo';
 
   -- 8. get_shared_session: una sola sesión lista, del jugador dueño; nada privado.
   select pg_get_functiondef('public.get_shared_session(uuid)'::regprocedure) into def;
-  assert def !~* '(selfie_path|video_path|tracks_path|player_id|''error'')', 'get_shared_session no expone datos privados';
+  assert def !~* '(selfie_path|video_path|tracks_path)' and def !~* '''(player_id|error)''', 'get_shared_session no expone datos privados';
   assert def ~ 's\.id = p_id' and def ~ 'p\.id = s\.player_id', 'get_shared_session une la sesión con su propio jugador';
   assert def ~ 'status = ''ready''', 'get_shared_session solo entrega sesiones listas';
 end $$;
