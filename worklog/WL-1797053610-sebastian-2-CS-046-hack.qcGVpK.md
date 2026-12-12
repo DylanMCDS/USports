@@ -1,12 +1,12 @@
 # worklog/WL-1797053610-sebastian-2-CS-046-hack.qcGVpK.md · CS-046
 
 ## Live summary
-- Done: main integrado; tests de Sebastian 9/9 (frio y caliente); quitado WebGL forzado por software; dependencia axe en rama chore/dep-axe-cs046 con PR a main
+- Done: Verify en 4fabdfe: 9 passed (1.3m); smoke PRODUCT_PASS; NEXT_PUBLIC_SUPABASE_* de prueba (sin ellas falla tablet_shows_avatar_preview_after_reveal) · no red: pruebas de integracion sobre pantallas ya integradas; no hay codigo de producto nuevo
 - Decision: dependencia en PR aparte
 - Why: lockfile compartido, solo cambia en main
 - Failing: espera PR #45 (@axe-core/playwright) en main. 9/9 local con la dependencia y NEXT_PUBLIC_SUPABASE_URL/ANON_KEY de prueba; sin esas variables 8/9
 - Commands: cd web && NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=x PW_PORT=8561 npx playwright test tests/journey.spec.ts tests/a11y.spec.ts
-- Next: cuando el PR de axe este en main: merge origin/main, Verify, uak done CS-046 --no-ui
+- Next: Another agent reviews https://github.com/DylanMCDS/USports/pull/49; run .uak/bin/smoke
 
 ## History
 - 1797053610 | CLAIMED | sebastian-2 | claim; next: fixture de Playwright con cámara falsa y Supabase mockeado; ahead on CS-029's handed-in commit 128b650 | Harness: unknown | Model: unknown
@@ -15,3 +15,4 @@
 - 1797099871 | CLAIMED | jaavrj-2 | claim; next: fixture de Playwright con cámara falsa y Supabase mockeado | Harness: unknown | Model: unknown
 - 1797101676 | CLAIMED | jaavrj-2 | checkpoint; next: cuando el PR de axe este en main: merge origin/main, Verify, uak done CS-046 --no-ui | Harness: unknown | Model: unknown
 - 1797102345 | BLOCKED | jaavrj-2 | espera PR #45 (@axe-core/playwright) en main. 9/9 local con la dependencia y NEXT_PUBLIC_SUPABASE_URL/ANON_KEY de prueba; sin esas variables 8/9 | Harness: unknown | Model: unknown
+- 1797108161 | REVIEW | jaavrj-2 | done; PR https://github.com/DylanMCDS/USports/pull/49; evidence: Verify en 4fabdfe: 9 passed (1.3m); smoke PRODUCT_PASS; NEXT_PUBLIC_SUPABASE_* de prueba (sin ellas falla tablet_shows_avatar_preview_after_reveal) · no red: pruebas de integracion sobre pantallas ya integradas; no hay codigo de producto nuevo; reviewer: - | Harness: unknown | Model: unknown
