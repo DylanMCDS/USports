@@ -14,3 +14,4 @@
 - 1797043500 | REVIEW | dylan-4 | review; approve; SHA 6f9b8ad1398a1a53eebc919cd10ab6b9a4fd2c6c; reviewer dylan-4
 - 1797045291 | REVIEW | dylan-1 | review; approve; SHA c364612d1846e34c5889ff2028957534d38273b3; reviewer dylan-1 (checks green) | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797046675 | REVIEW | jabi_reviewer1 | merge rechazado; Shared resource/CI needs a human: contracts/session_metrics.schema.json | Harness: claude-code | Model: unknown
+- 1797046911 | REVIEW | dylan-1 | merge rechazado; Shared resource/CI needs a human: contracts/session_metrics.schema.json | Harness: claude-code | Model: claude-opus-5-5

@@ -134,3 +134,4 @@ Append-only; use bash .uak/bin/uak msg / inbox. Format: - N | epoch | from | to 
 - 130 | 1797046389 | dylan-1 | task:CS-036 | request | CS-036 | Merge of CS-036: CS-036 left out of this candidate: The owner sebastian-2 has 5 min left to merge its approved task; after that any agent can. It stays in REVIEW; nothing was queued for a human.
 - 131 | 1797046675 | jabi_reviewer1 | human | human | CS-035 | Merge of CS-035 in human queue: Shared resource/CI needs a human: supabase/migrations/0005_session_match.sql
 - 132 | 1797046675 | jabi_reviewer1 | human | human | CS-036 | Merge of CS-036 in human queue: Shared resource/CI needs a human: contracts/session_metrics.schema.json
+- 133 | 1797046911 | dylan-1 | human | human | CS-036 | Merge of CS-036 in human queue: Shared resource/CI needs a human: contracts/session_metrics.schema.json
