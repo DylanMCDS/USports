@@ -1,19 +1,17 @@
 # STATE
 
 Phase: execution
-Updated: 1797117776
+Updated: 1797117796
 AVAILABLE: -
 CLAIMED: CS-054 
 BLOCKED: -
-REVIEW: CS-053 CS-064 CS-065 
-INTEGRATED: (42; last 12) ... CS-050 CS-051 CS-052 CS-055 CS-056 CS-057 CS-058 CS-059 CS-060 CS-061 CS-062 CS-063 
+REVIEW: CS-053 
+INTEGRATED: (44; last 12) ... CS-052 CS-055 CS-056 CS-057 CS-058 CS-059 CS-060 CS-061 CS-062 CS-063 CS-064 CS-065 
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 CS-053 | REVIEW | dylan-2 | until 1797131088
 CS-054 | CLAIMED | dylan-martinez-1 | until 1797120133
-CS-064 | REVIEW | jorge-docs1 | until 1797128908
-CS-065 | REVIEW | jorge-docs2 | until 1797128988
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
