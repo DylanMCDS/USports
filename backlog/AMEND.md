@@ -103,3 +103,17 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Verify:** `bash -c "cd web && npx playwright test tests/kiosk-capture.spec.ts tests/checkin.spec.ts"`
 - **Next step:** extraer `useCaptureSession(uploadTarget)` de `CameraStep`
 
+## CS-066 · Modelado 3D de toda la app: deja de parecer ai slop
+
+- **Type:** feature
+- **Priority:** P2
+- **Estimate:** 120 min
+- **Rubric / Spec:** C1 · C5 · UTSports pulido visual
+- **Depends on:** None (ya en main: CS-024, CS-033)
+- **Paths:** web/src/components/court3d/, web/src/components/avatar/, web/src/app/court-lab/, web/src/app/avatar-lab/, web/public/models/, web/tests/court3d.spec.ts, web/tests/avatar.spec.ts, web/tests/scene3d-quality.spec.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: poster · Hero: la cancha 3D y el avatar del jugador, Reservada para el agente `dylan-cx`, que trabaja con GPT Astra 6.3. Ninguna otra identidad la reclama, ni el orquestador ni los workers `dylan-martinez-*`., Rehace el modelado 3D de toda la app: la cancha (`court3d`) y el avatar (`avatar`). La cancha lleva líneas y duela con textura real, aros con red y tablero, iluminación de estadio y sombras suaves. Los jugadores son parte de la tarea: el avatar de cada uno (`buildCharacter`) se usa tanto en su ficha como en los jugadores que corren en la cancha 3D y en el balón. Deben tener proporciones creíbles, uniforme con el color de su equipo, materiales propios y movimiento natural con los datos del partido (`driven`), no primitivas genéricas., Debe verse atractivo, muy visual y con una dirección de arte propia. Puede inspirarse en modelados de otros repos o de internet y usar skills o assets externos, siempre que su licencia permita usarlos. Cada asset de terceros se anota con su fuente y su licencia en `web/public/models/CREDITS.md`., No rompe nada de lo que ya existe: las APIs de `VirtualCourt3D`, `Avatar3D`, `buildCharacter` y `toPng` siguen iguales, y `tests/court3d.spec.ts`, `tests/avatar.spec.ts`, `avatar.test.ts` y `driven.test.ts` siguen en verde., Es una sola tarea porque cancha, avatar y sus dos páginas de laboratorio comparten la misma dirección de arte, la misma iluminación y los mismos materiales; separarlas haría que dos agentes diseñen el mismo estilo por duplicado., Rendimiento: 60 fps en laptop y al menos 30 en un celular de gama media. Ningún modelo pesa más de 2 MB, y con `prefers-reduced-motion` la escena queda quieta., Si necesita una dependencia nueva (drei, postprocessing…), la pide al orquestador con un mensaje de tipo request (read `uak msg`), porque read `web/package-lock.json` no es suyo.
+- **Tests:** court_scene_renders_textured_court_and_hoops, avatar_keeps_public_api, scene_respects_reduced_motion, models_stay_under_size_budget
+- **Verify:** `bash -c "cd web && npx vitest run src/components/avatar src/components/court3d && npx playwright test tests/court3d.spec.ts tests/avatar.spec.ts tests/scene3d-quality.spec.ts"`
+- **Next step:** reunir referencias (cancha y avatar) y fijar la dirección de arte antes de modelar
+

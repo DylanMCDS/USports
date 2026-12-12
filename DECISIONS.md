@@ -96,3 +96,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797116426 | CS-053 | Env Supabase falso solo al correr Verify; getUserMedia rechazado en el test de permiso denegado | Why: worktree sin .env.local; launchOptions no va en describe
 - 1797118539 | plan | Dylan-Martinez/Dylan-Martinez | tasks added: CS-066 CS-067 | Why: backlog without PR (Plan-Channel: claims)
 - 1797119319 | CS-066 | Geometría y textura propias, sin descargas. Reloj independiente de imagen. | Why: Conservar API, repetición y accesibilidad
+- 1797119351 | plan --amend | Dylan-Martinez/Dylan-Martinez | amended: CS-066 | Why: scope or criteria fixed before review
