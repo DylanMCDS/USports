@@ -1,9 +1,9 @@
 # STATE
 
 Phase: execution
-Updated: 1797099360
-AVAILABLE: CS-030 CS-051 CS-052 CS-053 CS-054 
-CLAIMED: CS-049 CS-050 CS-055 CS-058 CS-063 
+Updated: 1797099404
+AVAILABLE: CS-030 CS-051 CS-052 CS-053 CS-054 CS-063 
+CLAIMED: CS-049 CS-050 CS-055 CS-058 
 BLOCKED: CS-017 CS-046 
 REVIEW: CS-031 CS-048 
 INTEGRATED: (30; last 12) ... CS-041 CS-042 CS-043 CS-044 CS-045 CS-047 CS-056 CS-057 CS-059 CS-060 CS-061 CS-062 
@@ -18,7 +18,6 @@ CS-049 | CLAIMED | dylan-martinez-1 | until 1797100995
 CS-050 | CLAIMED | dylan-martinez-2 | until 1797101203
 CS-055 | CLAIMED | dylan-martinez-3 | until 1797101109
 CS-058 | CLAIMED | sebastian-5 | until 1797053048 (EXPIRED: release --expired --read-summary TOKEN)
-CS-063 | CLAIMED | yorch12-2 | until 1797102060
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
