@@ -70,4 +70,4 @@ Es el video que usan el modo ejemplo de `/demo` y la vista en vivo de prueba. So
 
 ## Servicios externos
 
-La Claude API (Anthropic), Supabase y Vercel se usan como servicios, bajo sus propios términos.
+La Claude API (Anthropic), Supabase y Render se usan como servicios, bajo sus propios términos.
