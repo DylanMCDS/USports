@@ -85,3 +85,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797106428 | deadline lease/CS-058/1797106200 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797106467 | CS-017 | build.sh con titulos por PNG (Pillow) si ffmpeg no trae drawtext | Why: ffmpeg local sin drawtext
 - 1797106731 | CS-058 | Cambio de prueba autorizado por JaavRJ en el chat | Why: El ticket cambia el texto
+- 1797107054 | CS-030 | ensayo queda pendiente: requiere celular real tras el freeze | Why: no inventar tiempos
