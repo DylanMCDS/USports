@@ -340,3 +340,4 @@ Append-only; use bash .uak/bin/uak msg / inbox. Format: - N | epoch | from | to 
 - 336 | 1797112494 | dylan-martinez-1 | human | human | CS-051 | Merge of CS-051 in human queue: Shared resource/CI needs a human: supabase/migrations/0007_photo_turns.sql
 - 337 | 1797112731 | dylan-3 | all | contract | - | Despliegue: la web está en Render (https://usports-m0gs.onrender.com), el worker en la Mac con túnel. Vercel ya no se usa: no lo cites como producción. Ver lección #9.
 - 338 | 1797112967 | yorch12-1 | human | human | CS-051 | Merge of CS-051 in human queue: Shared resource/CI needs a human: supabase/migrations/0007_photo_turns.sql
+- 339 | 1797113449 | Dylan-Martinez | agent:dylan-1,agent:dylan-2 | integrated | CS-051 | CS-051 integrated in main (d670a46e93156ea7a2f9bac8471d472053b8e345), recorded by Dylan-Martinez. If you depend on it: git fetch origin && git merge --no-edit origin/main (affects: CS-052 dylan-1, CS-053 dylan-2)
