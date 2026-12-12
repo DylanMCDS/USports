@@ -18,7 +18,12 @@ test.use({
   },
 });
 
-const SHOTS = path.resolve(__dirname, "../../docs/shots/CS-006");
+// Por defecto las capturas van a test-results/ (ignorado): si cada corrida reescribiera los PNG versionados de
+// docs/shots/, el merge gate vería archivos modificados y mandaría el PR a la cola humana.
+// Para actualizar las capturas del repo: SHOTS_DIR=docs/shots/CS-006 npx playwright test tests/checkin.spec.ts
+const SHOTS = process.env.SHOTS_DIR
+  ? path.resolve(__dirname, "../..", process.env.SHOTS_DIR)
+  : path.resolve(__dirname, "../test-results/shots/CS-006");
 const UID = "11111111-2222-4333-8444-555555555555";
 const SESSION_ID = "99999999-aaaa-4bbb-8ccc-dddddddddddd";
 const CODE = "US-K7M2";
