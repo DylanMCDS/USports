@@ -27,5 +27,7 @@ test("shows_discover_usports_call_to_action", async ({ page }) => {
 test("owner_view_keeps_private_sections", async ({ page }) => {
   await page.goto("/s/fixture?fixture=1");
   await expect(page.getByTestId("summary-coach-tip")).toBeVisible();
+  // El mismo testid que la vista pública espera en 0: así esa aserción nunca pasa en vacío.
+  await expect(page.getByTestId("summary-intensity")).toBeVisible();
   await expect(page.getByRole("link", { name: /Descubre USports y juega/i })).toHaveCount(0);
 });
