@@ -32,7 +32,8 @@ test("null_metric_shows_not_measured", async ({ page }) => {
   await expect(stat(page, "top-speed")).toContainText("no medido");
   await expect(stat(page, "jumps").getByTestId("stat-value")).toHaveText("—");
   await expect(stat(page, "jumps")).toContainText("no medido");
-  // lo que sí se midió sigue siendo número
+  // lo que sí se midió sigue siendo número (cuenta hacia arriba al entrar en pantalla)
+  await stat(page, "sprints").scrollIntoViewIfNeeded();
   await expect(stat(page, "sprints").getByTestId("stat-value")).toHaveText("14");
 });
 
