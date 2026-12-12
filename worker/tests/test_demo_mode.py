@@ -70,3 +70,23 @@ def test_demo_stages_swaps_track_and_recap_when_on():
     assert by["track"].fn is stage_from_bundle
     assert by["recap"].fn is not None and by["recap"].fn is not STAGES[6].fn
     assert [s.name for s in stages] == [s.name for s in STAGES]
+
+
+def test_get_deps_registers_demo_stages_only_with_demo_mode(monkeypatch):
+    from usports import routes
+
+    def names(demo):
+        monkeypatch.setenv("DEMO_MODE", "1" if demo else "0")
+        from usports import settings as st
+        st.get_settings.cache_clear()
+        routes.get_deps.cache_clear()
+        monkeypatch.setattr(routes, "get_storage", lambda: object())
+        return {s.name: s.fn for s in routes.get_deps().stages}
+
+    try:
+        off, on = names(False), names(True)
+    finally:
+        from usports import settings as st
+        st.get_settings.cache_clear()
+        routes.get_deps.cache_clear()
+    assert off["track"] is None and on["track"] is stage_from_bundle

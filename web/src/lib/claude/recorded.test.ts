@@ -5,8 +5,9 @@ import path from "node:path";
 import sharp from "sharp";
 
 const getUser = vi.fn();
+const download = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { getUser } }) }));
-vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ storage: { from: () => ({ download: vi.fn() }) } }) }));
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ storage: { from: () => ({ download }) } }) }));
 
 import { POST } from "@/app/api/avatar/route";
 import { setClaudeClientFactory } from "./client";
@@ -85,5 +86,21 @@ describe("recorded", () => {
     expect(create).toHaveBeenCalledTimes(1);
     expect((await res.json()).avatar_spec.signature).toBe("Foto nueva");
     expect(recordedAvatarFor(sha(otherJpeg))).toBeNull();
+  });
+
+  it("demo_mode_recognizes_example_photo_sent_by_selfie_path", async () => {
+    vi.stubEnv("DEMO_MODE", "1");
+    const create = liveClaude(RECORDED_AVATAR_SPEC);
+    download.mockResolvedValue({ data: new Blob([new Uint8Array(examplePhoto)]), error: null });
+    const req = (p: string) =>
+      new Request("http://x/api/avatar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ selfie_path: p }) });
+    const res = await POST(req("uid-1/selfie.jpg"));
+    expect(res.status).toBe(200);
+    expect((await res.json()).demo_data).toBe(true);
+    expect(create).not.toHaveBeenCalled();
+    // ruta ajena: la puerta no la responde con la grabación
+    download.mockClear();
+    const foreign = await POST(req("otro/selfie.jpg"));
+    expect(foreign.status).toBe(403);
   });
 });
