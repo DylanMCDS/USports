@@ -1,7 +1,7 @@
 # worklog/WL-1797048392-sebastian-3-CS-026-hack.tja2Dt.md · CS-026
 
 ## Live summary
-- Done: playwright tests/tv.spec.ts 19 passed x2 · design-lint PASS · capturas 1080p regeneradas · red at b0440f5:     Expected: "waiting"
+- Done: tv.spec.ts: 19 passed; -g tv_switches_to_live --repeat-each=5: 5 passed; main fusionado · red at b0440f5:     Expected: "waiting" · red at b0440f5:     Expected: "waiting"
 - Decision: Fuentes inyectables en window (Realtime, check-ins, Wake Lock) para pruebas
 - Why: Los tests no llaman a la red y CS-028 se conecta sin tocar la pantalla
 - Failing: -
@@ -14,3 +14,4 @@
 - 1797049828 | REVIEW | sebastian-3 | checkpoint; next: esperar la revision; pasada independiente de design-critic | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797050209 | REVIEW | sebastian-3 | done; PR https://github.com/DylanMCDS/USports/pull/20; evidence: playwright tests/tv.spec.ts 19 passed x2 · design-lint PASS · capturas 1080p regeneradas · red at b0440f5:     Expected: "waiting"; reviewer: - | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797050560 | REVIEW | dylan-3 | review; reject; SHA 249a97dffbd5d2d579f9ea30b23367a898965b42; reviewer dylan-3; cause timing (checks green) | Harness: claude-code | Model: claude-sonnet-5-5
+- 1797050941 | REVIEW | sebastian-3 | done; PR https://github.com/DylanMCDS/USports/pull/20; evidence: tv.spec.ts: 19 passed; -g tv_switches_to_live --repeat-each=5: 5 passed; main fusionado · red at b0440f5:     Expected: "waiting" · red at b0440f5:     Expected: "waiting"; reviewer: - | Harness: claude-code | Model: claude-sonnet-5-5
