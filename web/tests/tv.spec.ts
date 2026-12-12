@@ -220,6 +220,29 @@ test("checked_in_player_replaces_guest_avatar", async ({ page }) => {
   await page.screenshot({ path: "test-results/tv-checkin.png" });
 });
 
+test("tv_labels_show_speed_only_for_the_fastest_player", async ({ page }) => {
+  await setup(page);
+  await expect(page.getByTestId("tv")).toHaveAttribute("data-mode", "replay", { timeout: 30_000 });
+  await expect(page.getByTestId("court3d-label")).toHaveCount(4);
+  await page.waitForTimeout(1200);
+  const speeds = await page.getByTestId("court3d-label").evaluateAll((els) =>
+    els.map((el) => ({ fastest: el.getAttribute("data-fastest"), shown: getComputedStyle(el.children[1]).display !== "none" })),
+  );
+  expect(speeds.filter((s) => s.shown).length).toBeLessThanOrEqual(1);
+  for (const s of speeds) if (s.fastest === "false") expect(s.shown).toBe(false);
+});
+
+test("tv_fullscreen_button_hides_after_first_touch", async ({ page }) => {
+  await setup(page);
+  await expect(page.getByTestId("tv-fullscreen")).toBeVisible();
+  // aunque el navegador rechace la pantalla completa, el botón no se queda sobre la imagen
+  await page.evaluate(() => {
+    document.documentElement.requestFullscreen = () => Promise.reject(new Error("rechazado"));
+  });
+  await page.mouse.click(300, 600);
+  await expect(page.getByTestId("tv-fullscreen")).toHaveCount(0);
+});
+
 test("tv_kiosk_hides_cursor_and_requests_wake_lock", async ({ page }) => {
   await setup(page);
   await expect(page.getByTestId("tv")).toHaveAttribute("data-mode", "replay", { timeout: 30_000 });
