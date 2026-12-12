@@ -4,7 +4,7 @@ import { loadSummary } from "@/components/summary/data";
 import { SummaryView } from "@/components/summary/SummaryView";
 import Avatar3D from "@/components/avatar/Avatar3D";
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ fixture?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ fixture?: string; public?: string }> };
 
 const base = () =>
   new URL(
@@ -30,7 +30,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function SummaryPage({ params, searchParams }: Props) {
   const { id } = await params;
-  const fixture = (await searchParams).fixture === "1";
+  const sp = await searchParams;
+  const fixture = sp.fixture === "1";
+  const isPublic = sp.public === "1"; // CS-038 lo sustituye por la decisión real de dueño
   const data = await loadSummary(id, fixture);
   if (!data) notFound();
   const spec = data.player.avatarSpec;
@@ -38,6 +40,7 @@ export default async function SummaryPage({ params, searchParams }: Props) {
     <SummaryView
       data={data}
       fixture={fixture}
+      isPublic={isPublic}
       render3d={spec ? <Avatar3D spec={spec} pose="celebrate" /> : undefined}
     />
   );
