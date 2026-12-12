@@ -6,7 +6,7 @@
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `bash -c "cd worker && uv run pytest -q tests/test_contracts.py tests/test_metrics.py && cd ../web && npx vitest run src/lib/contracts.test.ts"`
-- Next: Humano: Shared resource/CI needs a human: contracts/session_metrics.schema.json
+- Next: Integrated in main: e2cd863a989cf8545fbcd0a60348cd5565780125 (recorded by dylan-1)
 
 ## History
 - 1797043097 | CLAIMED | sebastian-2 | claim; next: fixture `session_metrics_unmeasured.json`
@@ -16,3 +16,4 @@
 - 1797046675 | REVIEW | jabi_reviewer1 | merge rechazado; Shared resource/CI needs a human: contracts/session_metrics.schema.json | Harness: claude-code | Model: unknown
 - 1797046911 | REVIEW | dylan-1 | merge rechazado; Shared resource/CI needs a human: contracts/session_metrics.schema.json | Harness: claude-code | Model: claude-opus-5-5
 - 1797052278 | REVIEW | Dylan-Martinez | handover; sebastian-2 → dylan-martinez-1 by Dylan-Martinez | Harness: claude-code | Model: claude-opus-5-5
+- 1797052765 | INTEGRATED | dylan-1 | integrate; recorded by dylan-1; PR https://github.com/DylanMCDS/USports/pull/14; merged e2cd863a989cf8545fbcd0a60348cd5565780125; proof ancestry; outside the gate, approval dylan-1@c364612; unreviewed | Harness: unknown | Model: unknown
