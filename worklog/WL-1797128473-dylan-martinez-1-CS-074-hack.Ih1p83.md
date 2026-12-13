@@ -6,7 +6,7 @@
 - Why: compatibilidad con TVs/workers viejos
 - Failing: ninguno
 - Commands: Verify exit 0; worker pytest 239 passed
-- Next: Humano: Shared resource/CI needs a human: contracts/court_scene.schema.json
+- Next: Integrated in main: 571a86e86cd3f250e647ba6b2d1ba228cdd36d98 (recorded by Dylan-Martinez)
 
 ## History
 - 1797128473 | CLAIMED | dylan-martinez-1 | claim; next: agregar el campo al esquema JSON y correr `schema-sync`.; lessons shown #9,#8,#3 | Harness: unknown | Model: unknown
@@ -17,3 +17,4 @@
 - 1797129816 | REVIEW | dylan-martinez-1 | heartbeat; lease until 1797144216 | Harness: claude-code | Model: unknown
 - 1797130280 | REVIEW | dylan-martinez-1 | merge rechazado; Could not clone the current base | Harness: claude-code | Model: unknown
 - 1797131590 | REVIEW | dylan-martinez-1 | merge rechazado; Shared resource/CI needs a human: contracts/court_scene.schema.json | Harness: claude-code | Model: claude-sonnet-5-5
+- 1797131899 | INTEGRATED | Dylan-Martinez | integrate; recorded by Dylan-Martinez; PR https://github.com/DylanMCDS/USports/pull/70; merged 571a86e86cd3f250e647ba6b2d1ba228cdd36d98; proof ancestry | Harness: claude-code | Model: unknown
