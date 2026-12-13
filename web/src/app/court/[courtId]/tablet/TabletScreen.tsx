@@ -5,6 +5,7 @@
  * La captura de foto (CS-053) se monta en `capture` cuando exista.
  */
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
 import ArrivalsQueue from "@/components/arrivals/ArrivalsQueue";
 
 export const TOKEN_KEY = "usports.tablet.token";
@@ -94,8 +95,8 @@ function PairForm({ courtId, onPaired }: { courtId: string; onPaired: (token: st
     }
   };
   return (
-    <form onSubmit={submit} className="flex w-full max-w-md flex-col gap-4 text-center">
-      <h1 className="num text-h1 font-extrabold uppercase">Empareja esta tablet</h1>
+    <form onSubmit={submit} className="flex w-full max-w-md flex-col gap-5 text-center">
+      <h1 className="num text-h1 font-extrabold uppercase md:text-hero">Empareja esta tablet</h1>
       <p className="text-text-2">Escribe el código de un solo uso que te dio el organizador.</p>
       <input
         data-testid="pair-code"
@@ -105,12 +106,12 @@ function PairForm({ courtId, onPaired }: { courtId: string; onPaired: (token: st
         autoCapitalize="characters"
         aria-label="Código de emparejamiento"
         placeholder="XXXX-XXXX"
-        className="num rounded-sheet border border-line bg-surface px-4 py-3 text-center text-h2 tracking-widest"
+        className="num mt-3 min-w-0 rounded-control border border-line-strong bg-surface px-3 py-5 text-center text-h2 tracking-widest placeholder:text-text-2 focus:border-glow"
       />
-      {error && <p role="alert" className="text-caption text-text-2">{error}</p>}
-      <button type="submit" disabled={busy || code.trim().length < 8} className="rounded-sheet bg-accent px-4 py-3 font-bold text-bg disabled:opacity-50">
+      {error && <p role="alert" className="text-body text-bad">{error}</p>}
+      <Button type="submit" size="lg" disabled={busy || code.trim().length < 8}>
         {busy ? "Emparejando…" : "Emparejar"}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -140,7 +141,7 @@ export default function TabletScreen({ courtId, url, svg, capture }: { courtId: 
         className="breathe absolute inset-0 -z-10"
         style={{ background: "radial-gradient(ellipse 60% 55% at 50% 42%, color-mix(in srgb, var(--glow) 24%, transparent), transparent 70%)" }} // design-lint: ok — foco de luz de la firma, igual que /qr y /tv
       />
-      {token === undefined ? null : token === null ? (
+      {token === undefined ? <p role="status" className="text-lead text-text-2">Preparando la tablet…</p> : token === null ? (
         <PairForm courtId={courtId} onPaired={paired} />
       ) : (
         <>
@@ -149,7 +150,7 @@ export default function TabletScreen({ courtId, url, svg, capture }: { courtId: 
             data-testid="qr-code"
             role="img"
             aria-label="Código QR para hacer check-in en esta cancha"
-            className="rise w-[min(78vw,62dvh)] rounded-sheet bg-[#F4F1EA] p-4 shadow-[0_0_80px_-10px_color-mix(in_srgb,var(--glow)_55%,transparent)] [&>svg]:h-auto [&>svg]:w-full" // design-lint: ok — fondo y brillo del QR, igual que /qr (mismo valor que --text)
+            className="rise w-[min(78vw,62dvh)] rounded-sheet bg-text p-4 shadow-[0_0_80px_-10px_color-mix(in_srgb,var(--glow)_55%,transparent)] [&>svg]:h-auto [&>svg]:w-full" // design-lint: ok — fondo y brillo del QR, igual que /qr (mismo valor que --text)
             dangerouslySetInnerHTML={{ __html: svg }}
           />
           <p className="text-lead text-text-2">Apunta la cámara de tu celular. Tu avatar te espera.</p>

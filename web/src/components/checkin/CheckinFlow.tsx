@@ -77,6 +77,10 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
     }
   }, []);
   const [step, setStep] = useState<Step>("boot");
+  // Carga el módulo 3D mientras se encuadra la foto para evitar un hueco al revelarla.
+  useEffect(() => {
+    if (step === "camera") void import("@/components/avatar/AvatarReveal").catch(() => {});
+  }, [step]);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [player, setPlayer] = useState<Player | null>(null);
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
@@ -229,7 +233,7 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
     <AppShell noNav header={header} data-testid="checkin-flow">
       {step === "boot" && (
         <div data-testid="step-boot" role="status" className="flex flex-1 flex-col items-center justify-center gap-3 text-text-2">
-          <Spinner className="h-8 w-8" />
+          <Spinner className="h-10 w-10 text-glow" />
           <p className="text-body">Preparando tu ID de jugador…</p>
         </div>
       )}
@@ -238,8 +242,8 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
 
       {step === "review" && photo && (
         <div data-testid="step-review" className="flex flex-1 flex-col">
-          <div className="px-4 pb-2">
-            <h1 className="num text-title font-extrabold uppercase">¿Te ves de pies a cabeza?</h1>
+          <div className="mx-auto w-full max-w-[560px] px-4 pb-4 text-center">
+            <h1 className="num text-title font-extrabold uppercase md:text-h2">¿Te ves de pies a cabeza?</h1>
             <p className="text-body text-text-2">Se tiene que ver tu atuendo completo para armar tu avatar.</p>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- blob local, no optimizable */}
@@ -254,7 +258,7 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
       {step === "analyzing" && (
         <div data-testid="step-analyzing" role="status" className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
           {phase === "upload" && <Spinner className="h-10 w-10 text-accent" />}
-          <h1 className="num text-title font-extrabold uppercase">{phase === "upload" ? "Subiendo tu foto" : "Leyendo tu estilo"}</h1>
+          <h1 className="num text-title font-extrabold uppercase md:text-h2">{phase === "upload" ? "Subiendo tu foto" : "Leyendo tu estilo"}</h1>
           <p className="max-w-[32ch] text-body text-text-2">{phase === "upload" ? "Un momento, va directo y seguro." : "Leemos tu atuendo para vestir a tu avatar. Tarda unos segundos."}</p>
           {phase === "analyze" && <StyleReadSkeleton />}
         </div>
@@ -285,8 +289,8 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
 
       {step === "error" && failure && (
         <div data-testid="step-error" className="flex flex-1 flex-col">
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-            <h1 className="num text-title font-extrabold uppercase">{failure.halfBody ? "Necesitamos verte completo" : "Algo no salió bien"}</h1>
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+            <h1 className="num text-title font-extrabold uppercase md:text-h2">{failure.halfBody ? "Necesitamos verte completo" : "Algo no salió bien"}</h1>
             <p role="alert" className="max-w-[34ch] text-body text-text-2">{failure.message}</p>
           </div>
           <BottomBar>

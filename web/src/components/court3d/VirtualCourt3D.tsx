@@ -335,9 +335,12 @@ function World({ scene, t, reduced, playing, mode, rootRef, labelsRef, fadeRef, 
     }
     if (fadeRef.current) fadeRef.current.style.opacity = String(0.85 * fadeK);
 
+    const aspect = size.width / size.height;
     if (st.active === "fixed") {
       desired.look.set(span / 2, 0, COURT.width / 2);
-      desired.pos.set(span / 2, 15, COURT.width / 2 + 25);
+      // Reserva espacio para los dos postes incluso con el marcador a un lado.
+      const distance = Math.max(29, 7 + (span / 2 + 1.4) / (aspect * Math.tan(17 * Math.PI / 180)));
+      desired.pos.set(span / 2, distance * 0.515, COURT.width / 2 + distance * 0.857);
       st.snap = true;
     } else if (st.active === "detail") {
       const hp = (b?.holder != null ? pos.get(b.holder) : undefined) ?? fp ?? com;
@@ -350,7 +353,6 @@ function World({ scene, t, reduced, playing, mode, rootRef, labelsRef, fadeRef, 
       desired.pos.set(desired.look.x, 10, desired.look.z + 18);
     }
     // En vertical, mirar desde la línea de fondo permite ver ambos aros.
-    const aspect = size.width / size.height;
     if (aspect < 1.15 && st.active !== "detail") {
       const distance = Math.max(span * 1.51, 28 / aspect + span * 0.23);
       const center = span / 2;

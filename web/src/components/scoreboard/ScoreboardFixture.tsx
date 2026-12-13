@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { VirtualCourt3D } from "@/components/court3d";
+import { LazyScene } from "@/components/landing/LazyScene";
 import { buildScene, demoScene } from "./fixture";
 import { Scoreboard, type ScoreboardStatus } from "./Scoreboard";
 
@@ -31,7 +33,15 @@ export function ScoreboardFixture({ state = "play", t: t0 = 0, paused = false, j
 
   const status: ScoreboardStatus = state === "loading" ? "loading" : state === "lost" ? "lost" : "live";
   return (
-    <main className="flex h-dvh justify-end overflow-hidden bg-bg">
+    <main className="flex h-dvh justify-center overflow-hidden bg-bg">
+      {state === "play" && (
+        <section aria-label="Cancha de muestra" className="relative hidden min-w-0 flex-1 lg:block">
+          <LazyScene className="h-full">
+            <VirtualCourt3D scene={scene} t={t} playing={false} cameraMode="fixed" />
+          </LazyScene>
+          <p className="absolute top-6 left-6 text-lead font-bold">Partido de muestra</p>
+        </section>
+      )}
       <Scoreboard scene={state === "loading" ? null : scene} t={t} status={status} joinUrl={joinUrl} />
     </main>
   );

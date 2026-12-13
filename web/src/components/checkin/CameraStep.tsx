@@ -56,9 +56,9 @@ export default function CameraStep({ onPhoto }: { onPhoto: (photo: Blob) => void
     return (
       <div data-testid="step-camera" className="flex flex-1 flex-col">
         <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-          <Silhouette className="h-40 opacity-70" />
+          <Silhouette className="h-40 text-glow" />
           <div data-testid="camera-denied" className="flex max-w-[34ch] flex-col gap-2">
-            <h1 className="num text-title font-extrabold uppercase">No pudimos abrir la cámara</h1>
+            <h1 className="num mb-2 text-title font-extrabold uppercase md:text-h2">No pudimos abrir la cámara</h1>
             <p className="text-body text-text-2">{help}</p>
             {fileError && <p role="alert" className="text-body text-bad">{fileError}</p>}
           </div>
@@ -77,11 +77,11 @@ export default function CameraStep({ onPhoto }: { onPhoto: (photo: Blob) => void
   const live = cam.kind === "live";
   return (
     <div data-testid="step-camera" className="flex flex-1 flex-col">
-      <div className="px-4 pb-2">
-        <h1 className="num text-title font-extrabold uppercase">Foto de cuerpo entero</h1>
+      <div className="mx-auto w-full max-w-[560px] px-4 pb-4 text-center">
+        <h1 className="num mb-2 text-title font-extrabold uppercase md:text-h2">Foto de cuerpo entero</h1>
         <p className="text-body text-text-2">De pies a cabeza, con buena luz. Nosotros contamos 3, 2, 1.</p>
       </div>
-      <div className="relative mx-auto overflow-hidden rounded-sheet border border-line-strong bg-surface" style={{ aspectRatio: "3 / 4", width: "min(calc(100% - 32px), calc(58dvh * 0.75))" }} data-testid="camera-frame">
+      <div className="capture-frame relative mx-auto overflow-hidden rounded-sheet border border-line-strong bg-surface" style={{ aspectRatio: "3 / 4", width: "min(calc(100% - 32px), calc(58dvh * 0.75))" }} data-testid="camera-frame">
         <video
           ref={videoRef}
           data-testid="camera-video"

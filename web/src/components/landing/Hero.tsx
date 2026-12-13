@@ -7,23 +7,23 @@ import { EXAMPLE_HREF } from "./links";
 export function Hero({ example }: { example: LandingExample }) {
   const m = example.metrics;
   return (
-    <section className="grid gap-6 py-6 md:grid-cols-[minmax(0,1fr)_650px] md:items-center md:gap-12 md:py-8">
-      <div className="flex flex-col gap-6">
-        <h1 className="num rise text-h1 font-extrabold uppercase">
+    <section className="grid items-center gap-4 py-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-8 lg:py-8">
+      <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
+        <h1 className="num rise text-h1 md:text-hero xl:text-mega font-extrabold uppercase">
           Tu cancha.
           <br />
           Tu <span className="text-accent">avatar.</span>
           <br />
           Tus números.
         </h1>
-        <p data-testid="landing-idea" className="rise max-w-[44ch] text-lead text-text-2" style={{ animationDelay: "120ms" }}>
+        <p data-testid="landing-idea" className="rise max-w-[35ch] text-body lg:text-lead text-text-2" style={{ animationDelay: "120ms" }}>
           Juegas como siempre. Una cámara te ve, te convierte en avatar y te manda el partido en números.
         </p>
-        <div className="rise flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "220ms" }}>
-          <Button href="/demo" size="lg" full className="sm:w-auto">
+        <div className="rise flex flex-wrap gap-3" style={{ animationDelay: "220ms" }}>
+          <Button href="/demo" size="lg" className="flex-1 whitespace-nowrap !px-4 !text-body lg:flex-none lg:!px-7 lg:!text-lead">
             Probar demo
           </Button>
-          <Button href={EXAMPLE_HREF} variant="ghost" size="lg" full className="sm:w-auto">
+          <Button href={EXAMPLE_HREF} variant="ghost" size="lg" className="flex-1 whitespace-nowrap !px-4 !text-body lg:flex-none lg:!px-7 lg:!text-lead">
             Usar ejemplo
           </Button>
         </div>

@@ -120,7 +120,7 @@ export function Scoreboard({ scene, t, status = "live", joinUrl, avatarUrls = {}
     <section
       data-testid="scoreboard"
       aria-label="Marcador"
-      className={clsx("relative flex h-full max-h-[1080px] w-full max-w-[400px] shrink-0 flex-col overflow-hidden bg-surface text-text", className)}
+      className={clsx("broadcast-panel relative flex h-full max-h-[1080px] w-full max-w-[400px] shrink-0 flex-col overflow-hidden bg-surface text-text", className)}
     >
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-6 py-4 text-lead">
         <span className="flex items-center gap-2 font-bold">
@@ -150,24 +150,24 @@ export function Scoreboard({ scene, t, status = "live", joinUrl, avatarUrls = {}
           <p className="text-lead text-text-2">Tu avatar aparece aquí en segundos.</p>
         </div>
       ) : (
-        <div className={clsx("flex min-h-0 flex-1 flex-col", status === "lost" && "opacity-60")}>
-          <div data-testid="scoreboard-hero" className="flex shrink-0 flex-col gap-4 border-b border-line px-6 pb-6 pt-5">
+        <div className={clsx("flex min-h-0 flex-1 flex-col", status === "lost" && "grayscale")}>
+          <div data-testid="scoreboard-hero" className="speed-leader flex shrink-0 flex-col gap-4 border-b border-line px-6 pb-6 pt-5">
             <p className="text-lead font-bold text-text-2">Líder de velocidad</p>
             <div className="flex items-center gap-4">
               <Avatar src={avatarUrls[leader.trackId]} label={leader.label} />
               <span className="num text-h2 font-extrabold">{leader.label}</span>
             </div>
             <p className="flex items-baseline gap-3">
-              <CountingNumber key={leader.trackId} testId="hero-speed" value={leader.speedKmh} className="num text-mega font-extrabold" />
+              <CountingNumber key={leader.trackId} testId="hero-speed" value={leader.speedKmh} className="num text-mega font-extrabold text-glow" />
               <span className="font-body text-[48px] leading-none font-bold text-text-2">
                 km/h
               </span>
             </p>
           </div>
 
-          <ol aria-label="Ranking por velocidad máxima" className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <ol aria-label="Ranking por velocidad máxima" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             {rows.map((r) => (
-              <li key={r.trackId} data-testid="scoreboard-row" className="flex flex-col gap-1 border-b border-line px-6 py-3">
+              <li key={r.trackId} data-testid="scoreboard-row" className="flex flex-1 flex-col justify-center gap-1 border-b border-line px-6 py-3">
                 <div className="flex items-center justify-between gap-3">
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="num truncate text-title font-bold">{r.label}</span>
@@ -192,7 +192,7 @@ export function Scoreboard({ scene, t, status = "live", joinUrl, avatarUrls = {}
           data-testid="scoreboard-ticker"
           role="status"
           aria-live="polite"
-          className="rise shrink-0 border-t border-line bg-bg px-6 py-4 text-title font-bold text-glow"
+          className="score-ticker rise shrink-0 border-t border-line bg-bg px-6 py-4 text-title font-bold text-glow"
         >
           {event.text}
         </p>

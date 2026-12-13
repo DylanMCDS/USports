@@ -29,7 +29,7 @@ const AvatarReveal = dynamic(() => import("@/components/avatar/AvatarReveal"), {
 type Step = "photo" | "video" | "calibrate" | "process";
 const STEP_NUMBER: Record<Step, number> = { photo: 1, video: 2, calibrate: 3, process: 3 };
 const EXAMPLE_VIDEO = "/demo/fixture-court.mp4";
-const FIELD = "block w-full cursor-pointer rounded-tile border border-dashed border-line-strong bg-surface p-6 text-center text-body text-text-2 transition-colors duration-[160ms] hover:border-text focus-within:outline focus-within:outline-2 focus-within:outline-[var(--focus)]";
+const FIELD = "block w-full cursor-pointer rounded-tile border border-dashed border-line-strong bg-surface p-6 text-center text-body text-text transition-colors duration-[160ms] hover:border-text focus-within:outline focus-within:outline-2 focus-within:outline-[var(--focus)]";
 
 const msg = (e: unknown, fallback: string) => (e instanceof StepError ? e.message : fallback);
 
@@ -177,7 +177,7 @@ export default function DemoFlow() {
         )}
 
         {step === "photo" && (
-          <section data-testid="demo-step-photo" className="grid gap-8 md:grid-cols-2 md:items-center">
+          <section data-testid="demo-step-photo" className="grid gap-8 md:min-h-[60svh] md:grid-cols-2 md:items-center md:gap-16">
             {spec && player ? (
               <div data-testid="demo-reveal" className="relative h-[60dvh] min-h-[420px] overflow-hidden rounded-sheet border border-line bg-surface">
                 <AvatarReveal spec={spec} playerCode={player.player_code} />
@@ -201,7 +201,14 @@ export default function DemoFlow() {
                     {busy === "photo" ? (
                       <span role="status" className="flex items-center justify-center gap-3"><Spinner className="h-5 w-5 text-accent" /> Armando tu avatar…</span>
                     ) : (
-                      <span>Elegir foto</span>
+                      <span className="flex flex-col items-center gap-3 py-4 font-bold">
+                        <svg aria-hidden viewBox="0 0 48 48" className="size-12 text-glow" stroke="currentColor" strokeWidth="2" fill="none" strokeLinejoin="round">
+                          <path d="M5 14h10l4-6h10l4 6h10v26H5z" />
+                          <circle cx="24" cy="26" r="9" />
+                          <path d="M35 19h4" />
+                        </svg>
+                        Elegir foto
+                      </span>
                     )}
                     <input
                       data-testid="photo-input"
