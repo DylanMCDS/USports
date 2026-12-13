@@ -3,6 +3,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797124360	hook-digest	-	0	-	16527	-	claude-code
 1797124669	next	-	0	-	19699	-	claude-code
 1797124682	status	-	0	-	8302	-	claude-code
@@ -34,3 +35,14 @@
 1797128294	wait	CS-077	0	-	6054	seebaastiaan-1	claude-code
 1797128353	merge	CS-077	0	-	51599	seebaastiaan-1	claude-code
 1797128405	integrate	CS-077	0	-	14544	seebaastiaan-1	claude-code
+1797173643	hook-digest	-	0	-	11759	-	claude-code
+1797173752	status	CS-067	0	-	12138	-	claude-code
+1797173761	status	CS-078	1	-	2895	-	claude-code
+1797173796	status	-	0	-	9713	-	claude-code
+1797173874	plan	CS-079	0	-	10643	sebastian-6	claude-code
+1797173904	plan	-	0	-	18285	Seebaastiaan	claude-code
+1797173922	claim	CS-079	3	shared-unowned	10841	seebaastiaan-1	claude-code
+1797173985	plan	-	0	-	14220	Seebaastiaan	claude-code
+1797174014	claim	CS-079	0	-	23028	seebaastiaan-1	claude-code
+1797174018	inbox	-	0	-	3974	seebaastiaan-1	claude-code
+1797174042	msg	-	0	-	12355	seebaastiaan-1	claude-code
