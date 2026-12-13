@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import logging
+
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from . import appearance, guest_avatar
 from .contracts import AvatarSpec, Tracks
 from .identify import _crop, score_track
+
+log = logging.getLogger(__name__)
 
 SAMPLES_PER_TRACK = 8
 MIN_MATCH_SCORE = 0.5
@@ -50,6 +54,8 @@ def _match(sigs: dict[int, appearance.Signature], players: list[dict]) -> dict[i
     """Asignación óptima jugador↔track (cada uno a lo más una vez) con umbral mínimo de puntaje."""
     tids = sorted(sigs)
     if not tids or not players:
+        for tid in tids:  # sin check-ins elegibles leídos
+            log.info("match track=%s puntajes=- mejor=- paso=no asignado=-", tid)
         return {}
     score = np.zeros((len(players), len(tids)))
     for i, pl in enumerate(players):
@@ -59,7 +65,15 @@ def _match(sigs: dict[int, appearance.Signature], players: list[dict]) -> dict[i
         for j, tid in enumerate(tids):
             score[i, j] = score_track(sigs[tid], selfie_sig, spec)
     rows, cols = linear_sum_assignment(-score)
-    return {tids[j]: players[i] for i, j in zip(rows, cols) if score[i, j] >= MIN_MATCH_SCORE}
+    matched = {tids[j]: players[i] for i, j in zip(rows, cols) if score[i, j] >= MIN_MATCH_SCORE}
+    for j, tid in enumerate(tids):
+        scores = ",".join(f"{pl.get('player_code')}:{score[i, j]:.3f}" for i, pl in enumerate(players))
+        best = float(score[:, j].max())
+        log.info(
+            "match track=%s puntajes=%s mejor=%.3f paso=%s asignado=%s",
+            tid, scores, best, "si" if best >= MIN_MATCH_SCORE else "no", matched.get(tid, {}).get("player_code") or "-",
+        )
+    return matched
 
 
 def build(tracks: Tracks, checked_in_players: list[dict], frames) -> list[dict]:
