@@ -107,3 +107,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797124817 | CS-068 | latched = tids en búfer ∩ confirmados; rematch cada 5 chunks | Why: CS-068
 - 1797125019 | plan --amend | YORCH12/YORCH12 | amended: CS-076 | Why: scope or criteria fixed before review
 - 1797125157 | CS-070 | regla solo por frames (spec) | Why: el cabezal va 2 s atras
+- 1797125759 | deadline lease/CS-067/1797125724 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
