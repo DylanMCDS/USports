@@ -4,7 +4,7 @@
  */
 import type { AvatarSpec } from "@/lib/contracts";
 import { randomSpec } from "@/components/avatar/spec-mapping";
-import { bodyCenter, toCoco17, type Landmark } from "./landmarks";
+import { bodyCenter, dedupe, toCoco17, trustedBody, type Landmark } from "./landmarks";
 import { lift, liftScale, type LiftedPose } from "./lift";
 import { placeOnCourt, STAGE } from "./mirror";
 import { Tracker } from "./tracker";
@@ -58,11 +58,9 @@ export class MirrorEngine {
     t: number,
     { aspect, img = null, colors }: { aspect: number; img?: Img | null; colors?: { top?: string; bottom?: string }[] },
   ) {
-    const found = detected
-      .map((lm, i) => {
-        const kp = toCoco17(lm);
-        return { kp, i, c: bodyCenter(kp) };
-      })
+    const kps = detected.map((lm) => trustedBody(toCoco17(lm)));
+    const found = dedupe(kps)
+      .map((i) => ({ kp: kps[i], i, c: bodyCenter(kps[i]) }))
       .filter((e): e is typeof e & { c: { x: number; y: number } } => e.c !== null);
     const { ids, dropped } = this.tracker.update(
       found.map((e) => e.c),
