@@ -117,3 +117,17 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Verify:** `bash -c "cd web && npx vitest run src/components/avatar src/components/court3d && npx playwright test tests/court3d.spec.ts tests/avatar.spec.ts tests/scene3d-quality.spec.ts"`
 - **Next step:** reunir referencias (cancha y avatar) y fijar la dirección de arte antes de modelar
 
+
+## CS-067 · Pulido de diseño en toda la app
+
+- **Type:** feature
+- **Priority:** P2
+- **Estimate:** 120 min
+- **Rubric / Spec:** C1 · C5 · UTSports pulido visual
+- **Depends on:** CS-066, CS-054
+- **Paths:** web/src/app/, web/src/components/, web/tests/design-polish.spec.ts, web/tests/privacy.spec.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: detail · Hero: la pantalla principal de cada flujo, Reservada para el agente `dylan-cx`, que trabaja con GPT Astra 6.3. Ninguna otra identidad la reclama, ni el orquestador ni los workers `dylan-martinez-*`., Pasa de pulido por todas las pantallas (landing, check-in, cancha, TV, marcador, resumen, kiosk): jerarquía, espaciado, tipografía, color, estados vacíos, de carga y de error, y microinteracciones. Debe sentirse una sola app con identidad propia, no una plantilla., Sigue read `web/DESIGN.md` y sus tokens. Si un token debe cambiar, lo pide al orquestador con un mensaje de tipo request (read `uak msg`), porque read `web/DESIGN.md` no es suyo. Puede usar skills, componentes o referencias de otros repos o de internet, con licencia compatible., No rompe nada: no cambia rutas, props públicas, textos que los tests buscan ni lógica de datos, y toda la suite actual de Playwright y vitest sigue en verde., Accesibilidad: contraste AA, foco visible y `prefers-reduced-motion` respetado. Deja capturas a 1280 y 390 de cada pantalla.
+- **Tests:** every_screen_keeps_its_route_and_copy, focus_is_visible_on_interactive_elements, motion_respects_reduced_motion
+- **Verify:** `bash -c "cd web && npx vitest run && npx playwright test"`
+- **Next step:** auditar cada pantalla contra `DESIGN.md` y hacer una lista priorizada de arreglos
