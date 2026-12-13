@@ -115,3 +115,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797128953 | CS-074 | se manda junto con players[]; sin campo la TV usa false | Why: compatibilidad con TVs/workers viejos
 - 1797133377 | CS-067 | App sin dependencias nuevas. Suite local con dos workers, pruebas aditivas para privacidad y cierre asíncrono de cámara. | Why: Conservar datos y contratos; evitar recortes, superposiciones y carreras de captura.
 - 1797133803 | CS-067 | Marcador sincronizado con el fotograma fijo en repetición con movimiento reducido. | Why: La etiqueta 3D marcaba 13.6 y el panel seguía el reloj. Prueba reproducida en rojo antes del ajuste.
+- 1797140479 | CS-078 | apply compensa 2*spineFwd en brazos/cabeza; IK exacto en marco de columna | Why: mantener golden de poseTarget y overlayDribble sin tocar driven.ts
