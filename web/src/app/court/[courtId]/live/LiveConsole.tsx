@@ -64,12 +64,12 @@ export function LiveConsole({ state }: { state: LiveState }) {
       </div>
 
       {s ? (
-        <StatTile live size="lg" label="Velocidad ahora" value={s.targetVisible ? s.speedKmh : 0} unit="km/h" decimals={1} note="estimado por visión" data-testid="live-speed" />
+        <StatTile live className="!rounded-none border-y border-line !px-0 !py-5 [&_.num]:text-glow" size="lg" label="Velocidad ahora" value={s.targetVisible ? s.speedKmh : 0} unit="km/h" decimals={1} note="estimado por visión" data-testid="live-speed" />
       ) : (
         <Skeleton shape="tile" className="h-40" />
       )}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 [&>div]:!p-0">
         {s ? (
           <>
             <StatTile live label="Velocidad máx." value={s.topSpeedKmh} unit="km/h" decimals={1} />
@@ -88,15 +88,15 @@ export function LiveConsole({ state }: { state: LiveState }) {
           <h2 className="text-lead font-bold">Tu rastro</h2>
           <span className="text-caption text-text-2">últimos 2 s</span>
         </div>
-        <CourtMinimap court={s?.court ?? null} trail={s?.trail ?? []} others={s?.others} className="rounded-tile bg-bg p-3" />
+        <CourtMinimap court={s?.court ?? null} trail={s?.trail ?? []} others={s?.others} className="bg-bg p-3" />
       </section>
     </div>
   );
 
   return (
     <AppShell alwaysNav aside={aside} data-testid="live-console">
-      <div className="flex flex-1 flex-col gap-4 lg:p-8 lg:pb-8">
-        <div className="relative lg:overflow-hidden lg:rounded-sheet lg:border lg:border-line lg:shadow-[var(--shadow)]">
+      <div className="flex flex-1 flex-col gap-5 pt-4 lg:p-8">
+        <div className="relative lg:overflow-hidden lg:rounded-control">
           <TrackedVideo
             sources={state.sources}
             tracks={state.tracks}
@@ -109,7 +109,7 @@ export function LiveConsole({ state }: { state: LiveState }) {
             label="Video de la cancha con el jugador resaltado"
           />
         </div>
-        <div className="flex items-center justify-between gap-3 px-4 lg:px-0">
+        <div className="order-first flex items-center justify-between gap-3 px-4 lg:px-0">
           <h1 className="num text-title font-extrabold uppercase md:text-h2">Cancha en vivo</h1>
           {state.fixture && <Badge>Vista de prueba</Badge>}
         </div>

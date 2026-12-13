@@ -25,7 +25,7 @@ export default async function CourtQrPage({ params }: PageProps<"/court/[courtId
   const url = `${await origin()}/c/${courtId}`;
   const svg = await QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0B0D10", light: "#F4F1EA" } }); // design-lint: ok — la librería del QR exige hex (tokens --bg y --text)
   return (
-    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center gap-8 overflow-hidden bg-bg px-6 py-12 text-center">
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center gap-6 overflow-hidden bg-bg px-6 py-6 text-center">
       {/* foco de luz sobre el QR */}
       <div
         aria-hidden
@@ -48,11 +48,11 @@ export default async function CourtQrPage({ params }: PageProps<"/court/[courtId
         data-testid="qr-code"
         role="img"
         aria-label="Código QR para hacer check-in en esta cancha"
-        className="rise w-[min(78vw,62dvh)] rounded-sheet bg-[#F4F1EA] p-4 shadow-[0_0_80px_-10px_color-mix(in_srgb,var(--glow)_55%,transparent)] [&>svg]:h-auto [&>svg]:w-full"
+        className="rise w-[min(78vw,62dvh)] rounded-sheet bg-text p-4 [&>svg]:h-auto [&>svg]:w-full"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
       <p className="text-lead text-text-2">Apunta la cámara de tu celular. Tu avatar te espera.</p>
-      <p data-testid="qr-url" className="text-caption text-text-2">{url}</p>
+      <p data-testid="qr-url" className="max-w-full break-all text-body text-text-2">{url}</p>
       <ArrivalsQueue courtId={courtId} qr={<div className="[&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />} />
     </main>
   );

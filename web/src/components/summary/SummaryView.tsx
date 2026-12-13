@@ -47,7 +47,7 @@ function Source({ id, source, className, children }: { id: string; source: strin
   return (
     <div data-testid={`stat-${id}`} tabIndex={0} aria-describedby={tipId} className={`group relative rounded-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${className ?? ""}`}>
       {children}
-      <span id={tipId} role="tooltip" className="pointer-events-none absolute inset-x-2 bottom-full z-10 mb-2 hidden rounded-tile bg-surface-2 p-3 text-caption text-text shadow-lg group-hover:block group-focus-within:block">
+      <span id={tipId} role="tooltip" className="pointer-events-none absolute inset-x-2 bottom-full z-10 mb-2 hidden rounded-tile bg-surface p-3 text-caption text-text shadow-lg group-hover:block group-focus-within:block">
         Fuente: {source}
       </span>
     </div>
@@ -93,13 +93,13 @@ export function SummaryView({ data, fixture, render3d, isPublic = false }: { dat
       <PageLayout className="pb-16">
         <ReelSeekProvider>
         {/* Hero: avatar celebrating + title + the one number that matters */}
-        <section className="grid items-center gap-6 pt-6 md:gap-12 md:pt-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <section className="grid items-center gap-4 pt-4 md:gap-10 md:pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <AvatarHero avatarUrl={publicUrl("avatars", player.avatarPngPath)} name={player.displayName} render3d={render3d} />
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3">
-              <p className="text-body font-bold text-accent">{player.displayName}</p>
+              <p className="text-lead font-bold text-glow">{player.displayName}</p>
               <h1 className="num text-h1 font-extrabold uppercase md:text-hero">{recap.title}</h1>
-              <p className="max-w-[48ch] text-lead text-text">{recap.headline}</p>
+              <p className="max-w-[42ch] text-body text-text md:text-lead">{recap.headline}</p>
               {data.match?.confirmed && data.match.reason && (
                 <p data-testid="match-reason" className="text-body text-text-2">{data.match.reason}</p>
               )}
@@ -109,7 +109,7 @@ export function SummaryView({ data, fixture, render3d, isPublic = false }: { dat
         </section>
 
         {/* Stats: one lead figure, four supporting */}
-        <section data-testid="summary-stats" aria-label="Tus números" className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+        <section data-testid="summary-stats" aria-label="Tus números" className="mt-8 grid grid-cols-2 gap-3 border-t border-line pt-5 md:grid-cols-4 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
           <Source id="distance" source="posición proyectada en la cancha, 10 fps" className="col-span-2 md:col-span-4 lg:col-span-1">
             <StatTile className="h-full" size="lg" label="Distancia" value={m.distance_m / 1000} decimals={1} unit="km" note="estimado por visión" />
           </Source>

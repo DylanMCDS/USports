@@ -175,7 +175,7 @@ export default function StationCamera({ courtId, corners }: { courtId: string; c
             />
           </svg>
           {blocked && (
-            <p role="alert" className="absolute inset-0 flex items-center justify-center p-6 text-center text-lead">
+            <p role="alert" className="absolute inset-0 flex items-center justify-center overflow-auto bg-surface p-5 text-center text-body text-balance md:text-lead">
               {cam === "denied"
                 ? "Necesitamos permiso para usar la cámara. Actívalo en los ajustes del navegador y recarga."
                 : cam === "unsupported"

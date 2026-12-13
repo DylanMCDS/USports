@@ -11,12 +11,12 @@ import type { AvatarSpec } from "@/lib/contracts";
  */
 export function HeroStage({ spec, children }: { spec: AvatarSpec; children?: ReactNode }) {
   return (
-    <div className="relative mx-auto h-96 w-full max-w-[650px] md:h-150 max-md:max-h-[45vh]" data-testid="hero-stage">
+    <div className="relative mx-auto flex h-[clamp(360px,49svh,500px)] w-full max-w-[650px] flex-col md:h-[min(78svh,680px)] md:min-h-[440px]" data-testid="hero-stage">
       <div
-        className="absolute inset-0"
+        className="relative min-h-0 flex-1"
         style={{
-          maskImage: "linear-gradient(to bottom, black 78%, transparent 100%)", // design-lint: ok · máscara de desvanecido, no relleno
-          WebkitMaskImage: "linear-gradient(to bottom, black 78%, transparent 100%)", // design-lint: ok
+          maskImage: "linear-gradient(to bottom, black 91%, transparent 100%)", // design-lint: ok · máscara de desvanecido, no relleno
+          WebkitMaskImage: "linear-gradient(to bottom, black 91%, transparent 100%)", // design-lint: ok
         }}
       >
         <LazyScene fallback={<AvatarStage className="absolute inset-0 !max-w-none" />} className="h-full w-full" rootMargin="0px">
@@ -25,7 +25,7 @@ export function HeroStage({ spec, children }: { spec: AvatarSpec; children?: Rea
           </div>
         </LazyScene>
       </div>
-      {children && <div className="absolute inset-x-0 bottom-0 px-4 pb-4">{children}</div>}
+      {children && <div className="border-t border-line pt-3 md:px-3">{children}</div>}
     </div>
   );
 }

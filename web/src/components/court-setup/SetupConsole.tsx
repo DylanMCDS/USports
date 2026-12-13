@@ -16,7 +16,7 @@ function CameraPanel({ camera }: { camera: CameraStatus | null }) {
   if (!camera) {
     return (
       <section aria-labelledby="cam-h">
-        <h2 id="cam-h" className="font-display text-lead font-bold">Cámara fija</h2>
+        <h2 id="cam-h" className="num text-title font-bold">Cámara fija</h2>
         <p data-testid="camera-empty" className="mt-2 text-body text-text-2">
           Esta cancha todavía no tiene cámara fija. Configura la fuente en el equipo de la cancha; mientras tanto puedes usar la estación de respaldo.
         </p>
@@ -25,7 +25,7 @@ function CameraPanel({ camera }: { camera: CameraStatus | null }) {
   }
   return (
     <section aria-labelledby="cam-h">
-      <h2 id="cam-h" className="font-display text-lead font-bold">Cámara fija</h2>
+      <h2 id="cam-h" className="num text-title font-bold">Cámara fija</h2>
       <div data-testid="camera-status" className="mt-2 flex flex-wrap items-center gap-3">
         <Badge tone={camera.connected ? "ok" : "bad"}>{camera.connected ? "Conectada" : "Sin señal"}</Badge>
         <span className="num text-body text-text-2">{camera.fps.toFixed(1)} fps</span>
@@ -112,7 +112,7 @@ export function SetupConsole({ state }: { state: SetupState }) {
     return (
       <AppShell alwaysNav>
         <Title />
-        <p role="alert" data-testid="setup-error" className="mx-4 rounded-tile border border-bad p-4 text-body md:mx-8">{state.message}</p>
+        <p role="alert" data-testid="setup-error" className="mx-4 max-w-[52ch] rounded-control bg-surface p-5 text-body text-text md:mx-8">{state.message}</p>
       </AppShell>
     );
   }
@@ -121,7 +121,7 @@ export function SetupConsole({ state }: { state: SetupState }) {
     <AppShell
       alwaysNav
       aside={
-        <div className="grid content-start gap-6">
+        <div className="grid content-start gap-8">
           <CameraPanel camera={data.camera} />
           <TabletPanel courtId={data.courtId} />
         </div>

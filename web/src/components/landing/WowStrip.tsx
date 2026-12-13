@@ -19,12 +19,12 @@ export function WowStrip({ example }: { example: LandingExample }) {
       <div data-testid={w.id} className={`${height} overflow-hidden rounded-tile border border-line bg-surface`}>
         {w.node}
       </div>
-      <h3 className="num text-lead font-extrabold uppercase">{w.title}</h3>
+      <h3 className="num text-title font-extrabold uppercase">{w.title}</h3>
       <p className="max-w-[48ch] text-body text-text-2">{w.text}</p>
     </article>
   );
   return (
-    <section aria-labelledby="wows-title" className="flex flex-col gap-8 py-12">
+    <section aria-labelledby="wows-title" className="flex flex-col gap-8 border-t border-line py-12">
       <h2 id="wows-title" className="num text-h2 font-extrabold uppercase">
         Así se ve tu partido
       </h2>

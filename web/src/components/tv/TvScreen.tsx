@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CourtScene } from "@/lib/contracts/court_scene";
 import { VirtualCourt3D } from "@/components/court3d";
 import { Scoreboard } from "@/components/scoreboard/Scoreboard";
+import { useReducedMotionPref } from "@/components/ui/useReducedMotion";
 import { ArrivalCard, type ArrivalProps } from "./ArrivalCard";
 import { addChunk, emptyLive, liveScene, newestT, nextPlayhead, type LiveBuffer } from "./liveBuffer";
 import { applyOverrides, resolveCheckinTrack, type RosterOverrides } from "./roster";
@@ -53,16 +54,16 @@ function Qr({ svg, large }: { svg: string; large: boolean }) {
       data-size={large ? "large" : "small"}
       className={clsx(
         "relative flex items-center gap-5 rounded-tile border border-line bg-surface/90",
-        large ? "flex-col px-6 py-6 text-center lg:px-8 lg:py-8" : "p-4",
+        large ? "flex-col px-6 py-6 text-center lg:px-8 lg:py-8" : "p-4 max-lg:gap-2 max-lg:p-2",
       )}
     >
       <div
         role="img"
         aria-label="Código QR para hacer check-in en esta cancha"
-        className={clsx("shrink-0 rounded-control bg-text p-2 [&>svg]:h-full [&>svg]:w-full", large ? "h-50 w-50 lg:h-64 lg:w-64" : "h-26 w-26 lg:h-33 lg:w-33")}
+        className={clsx("shrink-0 rounded-control bg-text p-2 [&>svg]:h-full [&>svg]:w-full", large ? "h-50 w-50 lg:h-64 lg:w-64" : "h-20 w-20 lg:h-33 lg:w-33")}
         dangerouslySetInnerHTML={{ __html: svg }}
       />
-      <p className={clsx("num font-extrabold uppercase", large ? "max-w-[380px] text-h2" : "max-w-[190px] text-lead leading-tight lg:text-title")}>
+      <p className={clsx("num font-extrabold uppercase", large ? "max-w-[380px] text-h2" : "max-w-[190px] text-lead leading-tight max-lg:hidden lg:text-title")}>
         Escanea y entra a la cancha
       </p>
       {large && <p className="text-lead text-text-2">Apunta la cámara de tu celular. Tu avatar te espera.</p>}
@@ -215,7 +216,9 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
   const scene = useMemo(() => applyOverrides(baseScene, overrides), [baseScene, overrides]);
 
   const [replayT, setReplayT] = useState(0);
-  const t = live ? (playhead ?? 0) : replayT;
+  const reduced = useReducedMotionPref();
+  // En repetición con movimiento reducido la cancha muestra el primer fotograma.
+  const t = live ? (playhead ?? 0) : reduced ? 0 : replayT;
   const newest = newestT(buf);
 
   const modeText =
@@ -241,7 +244,7 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
             (el marcador lateral lista a todos) y el resto queda con su nombre, más compacto. */}
       <section
         aria-label="Cancha virtual"
-        className="relative min-w-0 shrink-0 max-lg:h-[62dvh] lg:flex-1 [&_[data-testid=court3d-label][data-fastest=false]>span:nth-child(2)]:hidden"
+        className="relative min-w-0 shrink-0 max-lg:h-[62dvh] max-lg:min-h-[440px] lg:flex-1 [&_[data-testid=court3d-label][data-fastest=false]>span:nth-child(2)]:hidden"
       >
         <VirtualCourt3D
           scene={scene}
@@ -251,10 +254,10 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
           onTime={setReplayT}
         />
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-6 p-8">
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-6 p-8 max-lg:gap-2 max-lg:p-3">
           <p
             data-testid="tv-mode"
-            className="flex items-center gap-3 rounded-control bg-bg/80 px-5 py-3 text-title font-bold"
+            className="flex items-center gap-3 rounded-control bg-bg/80 px-5 py-3 text-title max-lg:px-3 max-lg:py-2 max-lg:text-lead font-bold"
           >
             {state.mode === "live" && <span aria-hidden className="breathe h-4 w-4 rounded-full bg-bad" />}
             {modeText}
@@ -279,7 +282,7 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
           </div>
         )}
         {state.mode !== "waiting" && (
-          <div className="absolute bottom-8 left-8">
+          <div className="absolute bottom-8 left-8 max-lg:bottom-4 max-lg:left-4">
             <Qr svg={qrSvg} large={false} />
           </div>
         )}
@@ -291,7 +294,7 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
         )}
 
         {state.mode === "live" && (
-          <p className="absolute bottom-8 right-8 max-w-[420px] rounded-control bg-bg/80 px-4 py-2 text-right text-lead text-text-2">
+          <p className="absolute bottom-8 right-8 max-w-[420px] max-xl:bottom-24 max-xl:right-4 max-xl:max-w-[45%] max-xl:!text-body rounded-control bg-bg/80 px-4 py-2 text-right text-lead text-text-2">
             En vivo: solo posiciones y poses, no se guarda video.
           </p>
         )}
@@ -304,7 +307,7 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
               e.stopPropagation();
               void enter();
             }}
-            className="absolute right-8 top-28 min-h-11 max-lg:bottom-4 max-lg:right-4 max-lg:top-auto cursor-pointer rounded-control border border-line-strong bg-surface px-5 text-lead font-bold text-text"
+            className="absolute right-8 top-28 min-h-11 max-lg:bottom-4 max-lg:right-4 max-lg:top-auto max-lg:!text-body max-lg:px-3 cursor-pointer rounded-control border border-line-strong bg-surface px-5 text-lead font-bold text-text"
           >
             Pantalla completa
           </button>
@@ -324,7 +327,7 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
           </div>
         </aside>
       ) : (
-        <div className="flex justify-center max-lg:h-220 lg:contents">
+        <div className="flex shrink-0 justify-center max-lg:h-220 lg:contents">
           <Scoreboard
             scene={booted ? scene : null}
             t={t}

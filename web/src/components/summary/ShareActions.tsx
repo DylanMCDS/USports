@@ -77,7 +77,7 @@ export function ShareActions({ id, title, fixture }: { id: string; title: string
             role="radio"
             aria-checked={format === f}
             onClick={() => setFormat(f)}
-            className={`min-h-10 rounded-[6px] px-4 text-body font-bold transition-colors duration-[160ms] ${format === f ? "bg-text text-bg" : "text-text-2"}`}
+            className={`min-h-11 rounded-control px-4 text-body font-bold transition-colors duration-[160ms] ${format === f ? "bg-text text-bg" : "text-text-2"}`}
           >
             {label}
           </button>

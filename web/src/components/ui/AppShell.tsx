@@ -12,7 +12,7 @@ export function NavBar({ playerCode, responsive = true, className }: { playerCod
         className,
       )}
     >
-      <Link href="/" className="num flex items-center gap-2 text-title font-extrabold tracking-tight" aria-label="USports, inicio">
+      <Link href="/" className="num flex min-h-11 items-center gap-2 text-title font-extrabold tracking-tight" aria-label="USports, inicio">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
           <circle cx="12" cy="12" r="10" fill="var(--accent)" />
           <path d="M12 2v20M2 12h20M5 5c4 3 4 11 0 14M19 5c-4 3-4 11 0 14" stroke="var(--accent-ink)" strokeWidth="1.4" />

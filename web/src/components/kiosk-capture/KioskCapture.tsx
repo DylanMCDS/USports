@@ -175,11 +175,11 @@ function Session({
   }
 
   return (
-    <main data-testid="kiosk-session" className="fixed inset-0 z-50 flex flex-col items-center gap-3 bg-bg px-6 py-4">
-      <h1 data-testid="kiosk-title" className="num text-center text-h2 font-extrabold uppercase">{title}</h1>
+    <main data-testid="kiosk-session" className="fixed inset-0 z-50 flex flex-col items-center gap-4 bg-bg px-4 py-4 md:px-6">
+      <h1 data-testid="kiosk-title" className="num text-center text-title md:text-h2 font-extrabold uppercase">{title}</h1>
       <div
         data-testid="camera-frame"
-        className="relative overflow-hidden rounded-sheet border border-line-strong bg-surface"
+        className="capture-frame relative overflow-hidden rounded-sheet border border-line-strong bg-surface"
         style={{ aspectRatio: "1 / 1", height: "min(calc(100dvh - 96px), 100%)", maxWidth: "100%" }}
       >
         <video

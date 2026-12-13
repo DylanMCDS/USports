@@ -17,6 +17,31 @@ function routes(dir: string): string[] {
 const PUBLIC_ROUTES = ["health", "share/[id]", "court/[courtId]/scene", "demo/tracks"];
 const PRIVATE_ROUTES = ["avatar", "demo/process"]; // requieren sesión de jugador o token
 
+// El estado publica solo disponibilidad. Las demás rutas requieren rol de
+// organizador, sesión, código de emparejamiento o token de dispositivo.
+PUBLIC_ROUTES.push("kiosk/[courtId]/status");
+PRIVATE_ROUTES.push(
+  "court/[courtId]/calibration",
+  "kiosk/[courtId]/heartbeat",
+  "kiosk/[courtId]/pairing-code",
+  "kiosk/[courtId]/photo",
+  "kiosk/pair",
+  "kiosk/turn",
+);
+
+test("kiosk_and_calibration_require_authorization", async ({ request }) => {
+  const calibration = await request.put("/api/court/demo-court/calibration", { data: {} });
+  expect(calibration.status()).toBe(401);
+  const pair = await request.post("/api/kiosk/pair", { data: {} });
+  expect(pair.status()).toBe(400);
+  for (const route of ["demo-court/pairing-code", "demo-court/heartbeat", "demo-court/photo", "turn"]) {
+    const response = await request.post("/api/kiosk/" + route, { data: { court_id: "demo-court" } });
+    // Sin almacén configurado el dispositivo tampoco puede autenticarse.
+    expect([401, 503], route).toContain(response.status());
+    expect(Object.keys(await response.json()), route).toEqual(["error"]);
+  }
+});
+
 const migrations = () =>
   readdirSync(path.join(ROOT, "supabase", "migrations"))
     .sort()
