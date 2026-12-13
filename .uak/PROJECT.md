@@ -9,7 +9,7 @@
 | Event / challenge | Utopia · se presenta en persona (sin URL ni plataforma de entrega) |
 | Start | 2026-12-11 10:50 America/Mexico_City |
 | Official deadline | 2026-12-12 23:59 America/Mexico_City · entrega: demo en persona (repo DylanMCDS/USports, web en Render https://usports-m0gs.onrender.com, worker en la Mac con túnel; Vercel ya no se usa) |
-| Freeze | sáb 2026-12-12 24:00 CDMX (`Freeze-Epoch: 1797141600`) · esqueleto andando: vie 12:50 · video plan B v1: sáb 05:24 |
+| Freeze | dom 2026-12-13 12:00 CDMX (`Freeze-Epoch: 1797184800`) · esqueleto andando: vie 12:50 · video plan B v1: sáb 05:24 |
 | Clean rehearsal / plan B | sáb 21:59 |
 | Internal submission | sáb 22:59 |
 | Humans | Dylan, Javier (JaavRJ), Sebastián, Jorge · sin roles fijos · presentan en persona todo el equipo |
@@ -42,7 +42,7 @@ Autonomy: yes
 Auto-Merge: yes
 Review-Mode: claims
 Plan-Channel: claims
-Freeze-Epoch: 1797141600
+Freeze-Epoch: 1797184800
 Lease-Seconds: 2700
 Review-Lease-Seconds: 14400
 Events-Per-Session: 100
