@@ -3,6 +3,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797119628	msg	-	143	-	720000	dylan-2	claude-code
 1797119648	hook-digest	-	130	-	60000	-	claude-code
 1797119687	status	CS-053	0	-	89000	dylan-2	claude-code
@@ -109,3 +110,26 @@
 1797125364	status	-	0	-	97000	-	claude-code
 1797125393	status	-	0	-	92000	-	claude-code
 1797125451	merge	CS-068	0	-	452000	dylan-1	claude-code
+1797125402	wait	CS-068	4	-	557000	dylan-martinez-1	claude-code
+1797125491	hook-digest	-	0	-	45000	-	claude-code
+1797125520	inbox	-	0	-	346000	dylan-1	claude-code
+1797125499	next	-	0	-	123000	dylan-1	claude-code
+1797125622	next	-	0	-	24000	dylan-2	claude-code
+1797125500	next	-	0	-	151000	dylan-martinez-1	claude-code
+1797125614	review	CS-076	143	-	158000	dylan-3	claude-code
+1797125649	next	-	0	-	29000	dylan-1	claude-code
+1797125658	status	CS-069	0	-	24000	dylan-martinez-1	claude-code
+1797125684	claim	CS-069	130	-	4000	dylan-martinez-1	claude-code
+1797125689	review	CS-073	0	-	21000	dylan-4	claude-code
+1797125684	hook-digest	-	130	-	60000	-	claude-code
+1797125716	status	CS-073	0	-	36000	dylan-4	claude-code
+1797125741	review	CS-076	143	-	122000	dylan-3	claude-code
+1797125759	status	CS-073	0	-	31000	dylan-4	claude-code
+1797125794	hook-digest	-	0	-	58000	-	claude-code
+1797125804	status	-	0	-	51000	-	claude-code
+1797125861	review	CS-073	0	-	65000	dylan-4	claude-code
+1797125889	status	-	0	-	42000	-	claude-code
+1797125927	status	CS-069	0	-	28000	-	claude-code
+1797125962	hook-digest	-	0	-	25000	-	claude-code
+1797126022	wait	-	0	-	375000	dylan-1	claude-code
+1797126061	review	CS-069	3	review-locked	151000	dylan-4	claude-code
