@@ -127,5 +127,6 @@ export const CourtSceneChunkSchema = z.strictObject({
   frames: z.array(SceneFrameSchema).min(1),
   players: z.array(ScenePlayerSchema).optional(),
   totals: z.array(SceneTotalSchema).optional(),
+  half_court: z.boolean().optional(),
 });
 export type CourtSceneChunk = z.infer<typeof CourtSceneChunkSchema>;

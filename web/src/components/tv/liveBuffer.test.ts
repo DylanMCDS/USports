@@ -44,3 +44,19 @@ test("live_roster_updates_identity_of_same_track", () => {
   expect(ids(buf.players)).toEqual([1, 2]);
   expect(buf.players.find((p) => p.track_id === 1)?.display_name).toBe("Ana");
 });
+
+test("live_scene_uses_half_court_from_chunk", () => {
+  const withHalf = (half?: boolean) =>
+    ({ ...chunk(0, 0, 1, [1], [player(1)]), ...(half === undefined ? {} : { half_court: half }) }) as CourtSceneChunk;
+  let buf = addChunk(emptyLive("c"), withHalf(true));
+  expect(liveScene(buf).half_court).toBe(true);
+  buf = addChunk(buf, chunk(1, 1.5, 2, [1])); // chunk sin el campo no lo borra
+  expect(liveScene(buf).half_court).toBe(true);
+  buf = addChunk(buf, withHalfAt(2.5, false));
+  expect(liveScene(buf).half_court).toBe(false);
+  expect(liveScene(addChunk(emptyLive("c"), chunk(0, 0, 1, [1], [player(1)]))).half_court).toBe(false); // viejo: false
+});
+
+function withHalfAt(from: number, half: boolean): CourtSceneChunk {
+  return { ...chunk(3, from, from + 0.5, [1]), half_court: half } as CourtSceneChunk;
+}
