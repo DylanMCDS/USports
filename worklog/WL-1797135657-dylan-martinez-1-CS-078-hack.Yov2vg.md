@@ -1,0 +1,12 @@
+# worklog/WL-1797135657-dylan-martinez-1-CS-078-hack.Yov2vg.md · CS-078
+
+## Live summary
+- Done: Claim created; implementation pending
+- Decision: Own branch and worktree
+- Why: Parallel work without touching the main checkout
+- Failing: No validation run yet
+- Commands: `bash -c "cd web && npx vitest run src/components/avatar/ && npx playwright test tests/avatar.spec.ts tests/body-choice.spec.ts"`
+- Next: portar el prototipo aprobado (`bodies.ts` con el rig de cada cuerpo y `poseTarget(pose, t, rig)`)
+
+## History
+- 1797135657 | CLAIMED | dylan-martinez-1 | claim; next: portar el prototipo aprobado (`bodies.ts` con el rig de cada cuerpo y `poseTarget(pose, t, rig)`); lessons shown #9,#8,#4 | Harness: unknown | Model: unknown
