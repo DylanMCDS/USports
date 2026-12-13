@@ -1,103 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { Button } from "@/components/ui/Button";
-import { useReducedMotionPref } from "@/components/ui/useReducedMotion";
+import { useCaptureSession } from "@/components/kiosk-capture/useCaptureSession";
 import { toJpeg } from "./image";
 import { BottomBar, Silhouette } from "./ui";
 
-type Facing = "environment" | "user";
-type Cam = { kind: "starting" } | { kind: "live" } | { kind: "denied" } | { kind: "unavailable" } | { kind: "unsupported" };
-
-const FRAME_ASPECT = 3 / 4;
 const MAX_FILE_BYTES = 10 * 1024 * 1024; // límite del bucket selfies
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function CameraStep({ onPhoto }: { onPhoto: (photo: Blob) => void }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const alive = useRef(true);
-  const reduced = useReducedMotionPref();
-  const [facing, setFacing] = useState<Facing>("environment");
-  const [attempt, setAttempt] = useState(0);
-  const [cam, setCam] = useState<Cam>({ kind: "starting" });
-  const [count, setCount] = useState<number | null>(null);
-  const [flash, setFlash] = useState(false);
-  const [fileError, setFileError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
-
-  // abre la cámara; al salir (o cambiar de cámara) apaga las pistas
-  useEffect(() => {
-    let stream: MediaStream | null = null;
-    let cancelled = false;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reinicia el estado al pedir la cámara de nuevo
-    setCam({ kind: "starting" });
-    (async () => {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setCam({ kind: "unsupported" });
-        return;
-      }
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 1920 } },
-          audio: false,
-        });
-        if (cancelled) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        const v = videoRef.current;
-        if (v) {
-          v.srcObject = stream;
-          await v.play().catch(() => undefined);
-        }
-        setCam({ kind: "live" });
-      } catch (e) {
-        if (cancelled) return;
-        const name = e instanceof DOMException ? e.name : "";
-        setCam({ kind: name === "NotAllowedError" || name === "SecurityError" ? "denied" : "unavailable" });
-      }
-    })();
-    return () => {
-      cancelled = true;
-      stream?.getTracks().forEach((t) => t.stop());
-    };
-  }, [facing, attempt]);
-
-  const shoot = useCallback(async () => {
-    const v = videoRef.current;
-    if (!v || busy) return;
-    setBusy(true);
-    for (const n of [3, 2, 1]) {
-      if (!alive.current) return;
-      setCount(n);
-      await sleep(reduced ? 700 : 900);
-    }
-    if (!alive.current) return;
-    setCount(null);
-    try {
-      const blob = await toJpeg(v, { aspect: FRAME_ASPECT, maxEdge: 1600 });
-      if (!reduced) {
-        setFlash(true);
-        await sleep(180);
-      }
-      if (alive.current) onPhoto(blob);
-    } catch {
-      if (alive.current) setFileError("No pudimos tomar la foto. Intenta de nuevo o sube una desde tu galería.");
-    } finally {
-      if (alive.current) {
-        setFlash(false);
-        setBusy(false);
-      }
-    }
-  }, [busy, onPhoto, reduced]);
+  const { videoRef, facing, setFacing, cam, retryCamera, count, flash, busy, error: fileError, setError: setFileError, shoot } =
+    useCaptureSession(onPhoto, "environment");
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
@@ -153,7 +67,7 @@ export default function CameraStep({ onPhoto }: { onPhoto: (photo: Blob) => void
           {fileInput}
           <Button size="lg" full onClick={() => fileRef.current?.click()}>Subir una foto</Button>
           {cam.kind === "denied" && (
-            <Button variant="ghost" full onClick={() => setAttempt((a) => a + 1)}>Reintentar con la cámara</Button>
+            <Button variant="ghost" full onClick={() => retryCamera()}>Reintentar con la cámara</Button>
           )}
         </BottomBar>
       </div>
