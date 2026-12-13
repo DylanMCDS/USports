@@ -77,8 +77,11 @@ const mid = (a: V2, b: V2): V2 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const dist = (a: V2, b: V2) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const norm3 = (v: V3) => Math.hypot(v[0], v[1], v[2]);
 
-/** Vector (lateral, abajo, profundidad) en metros de un hueso de longitud real `length`. profundidad >= 0. */
-function bone(a: V2, b: V2, length: number, s: number): V3 {
+/**
+ * Vector (lateral, abajo, profundidad) en metros de un hueso de longitud real `length`. profundidad >= 0; con `flat`
+ * es 0: la pose se lee solo en el plano de la imagen.
+ */
+function bone(a: V2, b: V2, length: number, s: number, flat = false): V3 {
   let lat = (b[0] - a[0]) / s;
   let down = (b[1] - a[1]) / s;
   let p = Math.hypot(lat, down);
@@ -87,7 +90,7 @@ function bone(a: V2, b: V2, length: number, s: number): V3 {
     down = (down * length) / p;
     p = length;
   }
-  return [lat, down, Math.sqrt(Math.max(length * length - p * p, 0))];
+  return [lat, down, flat ? 0 : Math.sqrt(Math.max(length * length - p * p, 0))];
 }
 
 function angle(u: V3, v: V3) {
@@ -130,12 +133,13 @@ export function liftScale(kp: Coco17, aspect = 16 / 9) {
 
 /**
  * COCO-17 normalizado → ángulos de `Joints` (claves de `CourtPose`). `prev` = pose anterior de la misma persona:
- * suaviza y la conserva donde el keypoint no es confiable.
+ * suaviza y la conserva donde el keypoint no es confiable. `flat`: sin profundidad adivinada (el espejo); el worker no
+ * la usa, así que la paridad con Python es sin `flat`.
  */
 export function lift(
   kp: Coco17 | null,
   prev: LiftedPose | null,
-  { aspect = 16 / 9, pitchCos = 1 }: { aspect?: number; pitchCos?: number } = {},
+  { aspect = 16 / 9, pitchCos = 1, flat = false }: { aspect?: number; pitchCos?: number; flat?: boolean } = {},
 ): LiftedPose {
   const smooth = !!prev && Object.keys(prev).length > 0;
   const base: LiftedPose = { ...REST };
@@ -161,8 +165,8 @@ export function lift(
   }
   for (const [side, sh, el, wr] of [["L", 5, 7, 9], ["R", 6, 8, 10]] as const) {
     if (outSign[side] !== undefined && ok(sh, el, wr)) {
-      const up = bone(pt(sh), pt(el), UPPER, s);
-      const fore = bone(pt(el), pt(wr), FORE, s);
+      const up = bone(pt(sh), pt(el), UPPER, s, flat);
+      const fore = bone(pt(el), pt(wr), FORE, s, flat);
       const [fwd, abd] = limb(up, outSign[side]!);
       put(`sh${side}Fwd`, fwd);
       put(`sh${side}Abd`, abd);
@@ -179,8 +183,8 @@ export function lift(
   }
   for (const [side, hp, kn, an] of [["L", 11, 13, 15], ["R", 12, 14, 16]] as const) {
     if (hipSign[side] !== undefined && ok(hp, kn, an)) {
-      const th = bone(pt(hp), pt(kn), THIGH, s);
-      const sh = bone(pt(kn), pt(an), SHIN, s);
+      const th = bone(pt(hp), pt(kn), THIGH, s, flat);
+      const sh = bone(pt(kn), pt(an), SHIN, s, flat);
       const [fwd, abd] = limb(th, hipSign[side]!);
       put(`hip${side}Fwd`, fwd);
       put(`hip${side}Abd`, abd);
@@ -193,7 +197,7 @@ export function lift(
   }
 
   if (ok(5, 6, 11, 12)) {
-    const tv = bone(mid(pt(11), pt(12)), mid(pt(5), pt(6)), TORSO, s); // de la cadera al hombro: "abajo" es negativo
+    const tv = bone(mid(pt(11), pt(12)), mid(pt(5), pt(6)), TORSO, s, flat); // de la cadera al hombro: "abajo" es negativo
     put("spineFwd", Math.atan2(tv[2], -tv[1]));
     const shV: V2 = [pt(6)[0] - pt(5)[0], pt(6)[1] - pt(5)[1]];
     const hpV: V2 = [pt(12)[0] - pt(11)[0], pt(12)[1] - pt(11)[1]];

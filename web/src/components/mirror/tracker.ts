@@ -1,6 +1,7 @@
 /**
  * Ids estables por persona entre cuadros de detección: asignación voraz por el centro más cercano (coordenadas
- * normalizadas de la imagen). Quien no aparece por `dropAfterS` se da por ido; si vuelve, es una persona nueva.
+ * normalizadas de la imagen); lo que queda sin pareja toma a la persona sin ver más cercana, a cualquier distancia.
+ * Quien no aparece por `dropAfterS` se da por ido; si vuelve después, es una persona nueva.
  */
 export interface Pt {
   x: number;
@@ -19,7 +20,7 @@ export class Tracker {
   private readonly maxDist: number;
   private readonly dropAfterS: number;
 
-  constructor({ maxDist = 0.2, dropAfterS = 1.5 }: { maxDist?: number; dropAfterS?: number } = {}) {
+  constructor({ maxDist = 0.2, dropAfterS = 2 }: { maxDist?: number; dropAfterS?: number } = {}) {
     this.maxDist = maxDist;
     this.dropAfterS = dropAfterS;
   }
@@ -39,6 +40,23 @@ export class Tracker {
     const ids: number[] = Array(centers.length).fill(0);
     const usedTrack = new Set<number>();
     for (const [, i, j] of pairs) {
+      if (ids[i] || usedTrack.has(j)) continue;
+      ids[i] = this.tracks[j].id;
+      usedTrack.add(j);
+      this.tracks[j].at = centers[i];
+      this.tracks[j].seen = t;
+    }
+    // Lejos de todo pero hay personas sin ver este cuadro: es una de ellas (se movió rápido o su centro brincó al
+    // perder las caderas). Solo hay id nuevo cuando hay más detecciones que personas.
+    const late: [number, number, number][] = [];
+    centers.forEach((c, i) => {
+      if (ids[i]) return;
+      this.tracks.forEach((tr, j) => {
+        if (!usedTrack.has(j)) late.push([Math.hypot(c.x - tr.at.x, c.y - tr.at.y), i, j]);
+      });
+    });
+    late.sort((a, b) => a[0] - b[0]);
+    for (const [, i, j] of late) {
       if (ids[i] || usedTrack.has(j)) continue;
       ids[i] = this.tracks[j].id;
       usedTrack.add(j);

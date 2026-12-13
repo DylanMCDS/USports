@@ -9,17 +9,11 @@ import type { LiftedPose } from "./lift";
  * escena (mirando hacia -x). Por eso la derecha de la pantalla es -z.
  */
 export const STAGE = {
-  /** x de la fila de avatares para una persona a la distancia de referencia */
+  /** x de la fila de avatares (todos en la misma, sin profundidad) */
   lineX: 5.8,
-  xMin: 3.2,
-  xMax: 9.5,
   /** metros de cancha que cubre el ancho de la imagen */
   span: 11,
   zMargin: 1.2,
-  /** metros por cada factor e de tamaño (más grande en la imagen = más cerca de la cámara) */
-  depthGain: 3.5,
-  /** escala (alto de imagen por metro) de una persona de cuerpo entero a 2-3 m de una webcam */
-  refScale: 0.42,
   camera: { position: [14.5, 2.3, COURT.width / 2] as const, target: [4.6, 1.0, COURT.width / 2] as const, fov: 40 },
   /** el personaje mira a +Z por defecto: lo giramos para que mire a +X, hacia la cámara */
   facing: Math.PI / 2,
@@ -76,12 +70,11 @@ export function frameStage(
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
 /**
- * Lugar en la cancha de una persona: `screenX` es su x en la imagen ya en espejo (0 = izquierda de la pantalla) y
- * `size` su escala relativa a `STAGE.refScale` (1 = distancia de referencia).
+ * Lugar en la cancha de una persona: `screenX` es su x en la imagen ya en espejo (0 = izquierda de la pantalla). Sin
+ * profundidad: todos se paran en la misma fila (`STAGE.lineX`), acercarse a la cámara no los mueve.
  */
-export function placeOnCourt(screenX: number, size: number): { x: number; z: number } {
+export function placeOnCourt(screenX: number): { x: number; z: number } {
   const zc = COURT.width / 2;
   const z = clamp(zc - (screenX - 0.5) * STAGE.span, STAGE.zMargin, COURT.width - STAGE.zMargin);
-  const x = clamp(STAGE.lineX + STAGE.depthGain * Math.log(Math.max(size, 1e-3)), STAGE.xMin, STAGE.xMax);
-  return { x, z };
+  return { x: STAGE.lineX, z };
 }
