@@ -140,6 +140,7 @@ interface Slot {
 interface WorldProps {
   scene: CourtScene;
   t?: number;
+  reduced: boolean;
   playing: boolean;
   mode: CameraMode;
   rootRef: React.RefObject<HTMLDivElement | null>;
@@ -149,7 +150,7 @@ interface WorldProps {
   onReady?: () => void;
 }
 
-function World({ scene, t, playing, mode, rootRef, labelsRef, fadeRef, onTime, onReady }: WorldProps) {
+function World({ scene, t, reduced, playing, mode, rootRef, labelsRef, fadeRef, onTime, onReady }: WorldProps) {
   const { size } = useThree();
   const tokens = useMemo(() => readTokens(), []);
   const { camera, scene: three } = useThree();
@@ -220,6 +221,9 @@ function World({ scene, t, playing, mode, rootRef, labelsRef, fadeRef, onTime, o
     desired: { pos: new THREE.Vector3(), look: new THREE.Vector3() },
     tmp: new THREE.Vector3(),
   });
+  // Temperaturas de los focos del estadio en WebGL.
+  const skylight = "#bccae0"; // design-lint: ok · relleno frío
+  const keyLight = "#fff1dd"; // design-lint: ok · reflector cálido
   const accentHex = useMemo(() => new THREE.Color(tokens.accent).getHexString(), [tokens]);
 
   useFrame((_, rawDt) => {
@@ -235,7 +239,9 @@ function World({ scene, t, playing, mode, rootRef, labelsRef, fadeRef, onTime, o
       st.clock += dt;
       if (st.clock > dur) st.clock = scene.mode === "replay" ? 0 : dur;
     }
-    const now = st.clock;
+    // El transporte sigue activo. En movimiento reducido solo cambia la
+    // imagen al seleccionar explícitamente un instante.
+    const now = reduced ? (t ?? 0) : st.clock;
 
     // jugadores
     const speeds: [number, number][] = [];
@@ -256,7 +262,7 @@ function World({ scene, t, playing, mode, rootRef, labelsRef, fadeRef, onTime, o
         // el personaje mira a +Z; heading 0 = +X del contrato
         s.char.root.rotation.y = Math.PI / 2 - smp.heading;
         s.char.setJoints(smp.joints, smp.ball);
-        s.char.update(dt);
+        s.char.update(reduced ? 0 : dt);
       }
       speeds.push([p.track_id, smp.speedKmh]);
       pos.set(p.track_id, { x: smp.x, y: smp.y });
@@ -343,6 +349,14 @@ function World({ scene, t, playing, mode, rootRef, labelsRef, fadeRef, onTime, o
       desired.look.set(THREE.MathUtils.clamp(com.x, lo, hi), 0.8, COURT.width / 2 + (com.y - COURT.width / 2) * 0.25);
       desired.pos.set(desired.look.x, 10, desired.look.z + 18);
     }
+    // En vertical, mirar desde la línea de fondo permite ver ambos aros.
+    const aspect = size.width / size.height;
+    if (aspect < 1.15 && st.active !== "detail") {
+      const distance = Math.max(span * 1.51, 28 / aspect + span * 0.23);
+      const center = span / 2;
+      desired.look.set(center, 0, COURT.width / 2);
+      desired.pos.set(center + distance * 0.55, distance * 0.835, COURT.width / 2);
+    }
     if (st.snap) {
       camera.position.copy(desired.pos);
       st.target.copy(desired.look);
@@ -385,12 +399,12 @@ function World({ scene, t, playing, mode, rootRef, labelsRef, fadeRef, onTime, o
       }
       const r = rootRef.current;
       if (r) {
-        r.setAttribute("data-t", now.toFixed(2));
+        r.setAttribute("data-t", st.clock.toFixed(2));
         r.setAttribute("data-camera", camera.position.toArray().map((v) => v.toFixed(2)).join(","));
         r.setAttribute("data-camera-mode", st.active);
         r.setAttribute("data-fastest-track", fastest === null ? "" : String(fastest));
       }
-      onTime?.(now);
+      onTime?.(st.clock);
     }
     if (st.wall - st.lastAccent >= 0.5 || st.lastAccent < 0) {
       st.lastAccent = st.wall;
@@ -410,8 +424,9 @@ function World({ scene, t, playing, mode, rootRef, labelsRef, fadeRef, onTime, o
   return (
     <>
       <fog attach="fog" args={[tokens.bg, 32, 70]} />
-      <hemisphereLight args={[tokens.glow, tokens.bg, 0.9]} />
-      <directionalLight position={[8, 14, 12]} intensity={1.6} color={tokens.glow} />
+      <hemisphereLight args={[skylight, tokens.bg, 1.25]} />
+      <directionalLight position={[-6, 15, 7]} intensity={1.95} color={keyLight} />
+      <directionalLight position={[4, 9, -8]} intensity={1.25} color={tokens.glow} />
       <CourtMesh tokens={tokens} halfCourt={scene.half_court} />
       {players.map((p) => (
         <group
@@ -468,6 +483,7 @@ export default function VirtualCourt3D({
           scene={scene}
           t={t}
           playing={playing}
+          reduced={reduced}
           mode={mode}
           rootRef={root}
           labelsRef={labels}
@@ -503,10 +519,10 @@ export default function VirtualCourt3D({
               willChange: "transform",
             }}
           >
-            <span data-track-name style={{ fontSize: 21, fontWeight: 700, letterSpacing: "0.02em" }}>
+            <span data-track-name style={{ fontSize: "clamp(12px, 1.25vw, 18px)", fontWeight: 700, letterSpacing: "0.02em" }}>
               {names.get(p.track_id)}
             </span>
-            <span style={{ fontSize: 38, fontWeight: 800 }}>
+            <span style={{ fontSize: "clamp(17px, 2vw, 30px)", fontWeight: 800 }}>
               <span
                 ref={(el) => {
                   labelSlot(p.track_id).speed = el;
@@ -514,7 +530,7 @@ export default function VirtualCourt3D({
               >
                 0.0
               </span>
-              <span style={{ fontFamily: "var(--font-body)", fontSize: 21, fontWeight: 500, marginLeft: 4 }}>km/h</span>
+              <span style={{ fontFamily: "var(--font-body)", fontSize: "0.53em", fontWeight: 500, marginLeft: 4 }}>km/h</span>
             </span>
           </div>
         ))}

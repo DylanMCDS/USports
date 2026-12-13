@@ -70,7 +70,7 @@ function makeToon(color: string, group: MatGroup, rim: RimUniforms, extra?: THRE
         "#include <emissivemap_fragment>",
         `#include <emissivemap_fragment>
         float rimF = pow(1.0 - saturate(dot(normalize(normal), normalize(vViewPosition))), 2.6);
-        totalEmissiveRadiance += uRimColor * rimF * uRimK;`,
+        totalEmissiveRadiance += uRimColor * rimF * uRimK * (0.25 + 0.75 * smoothstep(-0.5, 0.6, normal.x + normal.y));`,
       );
   };
   m.customProgramCacheKey = () => "usports-toon-rim";
@@ -114,6 +114,20 @@ function interp(table: [number, number][], y: number) {
   return table[table.length - 1][1];
 }
 
+// Radios por sección desde la articulación proximal. El perfil posterior
+// se desplaza para marcar gemelos y tríceps sin superponer esferas.
+function muscle(length: number, scale: number, profile: [number, number, number][]) {
+  const points = profile.map(([t, r]) => new THREE.Vector2(r * scale, -length * t)).reverse();
+  const geo = new THREE.LatheGeometry(points, 16);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const index = profile.length - 1 - (i % profile.length);
+    pos.setZ(i, pos.getZ(i) * 1.06 + profile[index][2] * scale);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
 /** Torso: lathe con perfil en V (cintura -> pecho -> hombros -> cuello). u=.25 frente. */
 function torsoGeometry(d: AvatarDescriptor, grow = 0) {
   const sh = d.body.shoulder / 0.215;
@@ -135,7 +149,17 @@ function torsoGeometry(d: AvatarDescriptor, grow = 0) {
     const y = -0.06 + (0.645 * i) / n;
     pts.push(new THREE.Vector2(interp(table, y) + grow, y));
   }
-  return new THREE.LatheGeometry(pts, 44, -Math.PI / 2, Math.PI * 2);
+  const shirt = new THREE.LatheGeometry(pts, 44, -Math.PI / 2, Math.PI * 2);
+  const pos = shirt.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const angle = Math.atan2(x, z);
+    const drape = Math.exp(-(((y - 0.07) / 0.16) ** 2));
+    const fold = 1 + drape * (0.026 * Math.cos(9 * angle + y * 5) + 0.018 * Math.sin(17 * angle));
+    pos.setXYZ(i, x * fold, y, z * fold);
+  }
+  shirt.computeVertexNormals();
+  return shirt;
 }
 
 function hipGeometry(d: AvatarDescriptor, long: boolean) {
@@ -283,14 +307,19 @@ function buildTemplate(spec: AvatarSpec, opts: BuildOptions): Template {
     spine.add(sh);
     const delt = add(sh, mesh(sphere(0.066 * L * (d.top.sleeves === "none" ? 1 : 1.06), 1, 1.05, 1), sleeveColor));
     delt.position.y = -0.01;
-    add(sh, mesh(tube(0.056 * L, 0.046 * L, ARM.upper), skin, "upperArm"));
+    add(sh, mesh(muscle(ARM.upper, L, [
+      [0, .062, 0], [.16, .069, 0], [.32, .057, -.004], [.55, .061, .005],
+      [.74, .056, .004], [.92, .044, -.003], [1, .044, 0],
+    ]), skin, "upperArm"));
     const elbow = grp(side === 1 ? "elbowL" : "elbowR");
     elbow.position.y = -ARM.upper;
     elbow.rotation.order = "XYZ";
     sh.add(elbow);
     const longSleeve = d.top.sleeves === "long";
     add(elbow, mesh(sphere(0.047 * L), longSleeve ? topM : skin));
-    add(elbow, mesh(tube(0.045 * L, 0.036 * L, ARM.fore), skin, "forearm"));
+    add(elbow, mesh(muscle(ARM.fore, L, [
+      [0, .044, 0], [.18, .052, .004], [.34, .049, .006], [.72, .034, .003], [1, .03, 0],
+    ]), skin, "forearm"));
     const baggy = d.top.hood ? 1.18 : 1;
     if (d.top.sleeves !== "none") {
       const len = d.top.sleeves === "short" ? 0.19 : ARM.upper - 0.01;
@@ -334,15 +363,16 @@ function buildTemplate(spec: AvatarSpec, opts: BuildOptions): Template {
     hip.rotation.order = "ZXY";
     hip.position.set(side * 0.098 * (0.9 + 0.1 * L), -0.0, 0);
     pelvis.add(hip);
-    add(hip, mesh(sphere(0.082 * L), skin));
+    add(hip, mesh(sphere(0.082 * L), botM));
     add(hip, mesh(tube(0.083 * L, 0.06 * L, DIM.thigh), skin, "thigh"));
     const knee = grp(side === 1 ? "kneeL" : "kneeR");
     knee.position.y = -DIM.thigh;
     hip.add(knee);
     add(knee, mesh(sphere(0.06 * L), skin));
-    add(knee, mesh(tube(0.057 * L, 0.04 * L, DIM.shin), skin, "shin"));
-    const calf = add(knee, mesh(sphere(0.052 * L, 1, 1.9, 1.05), skin, "calf"));
-    calf.position.set(0, -0.14, -0.012);
+    add(knee, mesh(muscle(DIM.shin, L, [
+      [0, .055, 0], [.1, .055, -.004], [.29, .061, -.011], [.4, .059, -.013],
+      [.66, .043, -.008], [.9, .035, 0], [1, .039, 0],
+    ]), skin, "shin"));
     const ankle = grp(side === 1 ? "ankleL" : "ankleR");
     ankle.position.y = -DIM.shin;
     knee.add(ankle);
@@ -431,6 +461,24 @@ export function sharedTemplateCount() {
   return templateCache.size;
 }
 
+// Contrapposto solo para el retrato. La repetición conserva las articulaciones
+// capturadas y la cinemática base mantiene sus apoyos en el piso.
+function portraitPose(pose: Pose, t: number) {
+  const target = poseTarget(pose, t);
+  if (pose === "idle") {
+    const j = target.joints;
+    j.yaw -= 0.36;
+    j.spineTwist += 0.14;
+    j.headYaw += 0.23;
+    j.shRFwd -= 0.34;
+    j.shRAbd += 0.13;
+    j.elR += 0.55;
+    j.hipLFwd += 0.13;
+    j.hipRFwd -= 0.13;
+  }
+  return target;
+}
+
 export function buildCharacter(spec: AvatarSpec, opts: BuildOptions = {}): Character {
   const shared = opts.shared === true;
   const key = shared ? JSON.stringify([spec, opts.ballColor ?? null]) : "";
@@ -514,12 +562,19 @@ export function buildCharacter(spec: AvatarSpec, opts: BuildOptions = {}): Chara
     },
     update(dt) {
       clock += dt;
+      if (driven && dt === 0) {
+        // Fotograma fijo de la repetición, sin interpolación ni giro de balón.
+        Object.assign(cur, drivenJ);
+        ballVis = drivenBall ? 1 : 0;
+        apply(cur, drivenBall, 0);
+        return;
+      }
       if (driven) {
         blendJoints(cur, drivenJ, Math.min(dt, 0.1));
         apply(cur, drivenBall, dt);
         return;
       }
-      const tgt = poseTarget(pose, clock);
+      const tgt = portraitPose(pose, clock);
       blendJoints(cur, tgt.joints, Math.min(dt, 0.1));
       apply(cur, tgt.ball, dt);
     },
@@ -527,7 +582,7 @@ export function buildCharacter(spec: AvatarSpec, opts: BuildOptions = {}): Chara
       pose = p;
       driven = false;
       clock = t;
-      const tgt = poseTarget(p, t);
+      const tgt = portraitPose(p, t);
       for (const k of JOINT_KEYS) cur[k] = tgt.joints[k];
       ballVis = tgt.ball ? 1 : 0;
       apply(cur, tgt.ball, 0.016);
@@ -593,7 +648,13 @@ function buildHead(head: THREE.Group, d: AvatarDescriptor, k: HeadKit) {
   const { add, skin, skinDark, hairM, eyeM, white, mouthM, M } = k;
   const { cy, rx, ry, rz } = HEAD;
   add(head, mesh(sphere(1, rx, ry, rz, 28, 20), skin, "skull")).position.y = cy;
-  add(head, mesh(sphere(1, rx * 0.86, 0.085, rz * 0.9, 24, 14), skin, "jaw")).position.set(0, 0.062, 0.012);
+  const jaw = add(head, mesh(new THREE.LatheGeometry([
+    new THREE.Vector2(0, -.01), new THREE.Vector2(.052, .002),
+    new THREE.Vector2(.086, .04), new THREE.Vector2(.102, .093),
+    new THREE.Vector2(.098, .15),
+  ], 24), skin, "jaw"));
+  jaw.position.z = .013;
+  jaw.scale.z = .97;
   for (const s of [-1, 1]) {
     add(head, mesh(sphere(0.026, 0.55, 1, 0.8), skin, "ear")).position.set(s * (rx + 0.002), cy - 0.004, -0.005);
     // ojos
@@ -601,11 +662,11 @@ function buildHead(head: THREE.Group, d: AvatarDescriptor, k: HeadKit) {
     add(head, mesh(sphere(0.0115, 1, 1.25, 0.6, 12, 10), eyeM)).position.set(s * 0.039, cy + 0.011, rz - 0.006);
     const brow = add(head, mesh(rbox(0.046, 0.009, 0.012, 0.004), d.hair.hidden ? skinDark : hairM, "brow"));
     brow.position.set(s * 0.04, cy + 0.054, rz - 0.01);
-    brow.rotation.z = s * -0.12;
+    brow.rotation.z = s * 0.16;
   }
   add(head, mesh(sphere(0.017, 0.9, 1.1, 1), skinDark)).position.set(0, cy - 0.03, rz + 0.001);
   const mouth = add(head, mesh(rbox(0.04, 0.007, 0.01, 0.003), mouthM));
-  mouth.position.set(0, cy - 0.074, rz - 0.018);
+  mouth.position.set(0, cy - 0.074, rz - 0.009);
 
   // pelo
   const hair = grp(`hair-${d.hair.style}`);
@@ -627,7 +688,7 @@ function buildHead(head: THREE.Group, d: AvatarDescriptor, k: HeadKit) {
       cap(1.0, Math.PI * 0.56, 0.004, -0.004);
       break;
     case "short": {
-      cap(1.045, Math.PI * 0.62, 0.012, -0.012);
+      cap(1.045, Math.PI * 0.48, 0.012, -0.012);
       const fr = add(hair, mesh(rbox(0.15, 0.03, 0.05, 0.015), hairM));
       fr.position.set(0, cy + 0.088, rz - 0.032);
       fr.rotation.x = 0.35;
@@ -738,7 +799,7 @@ function buildHand(hand: THREE.Group, skin: THREE.Material, L: number, add: Head
   const th = add(hand, mesh(new THREE.CapsuleGeometry(0.012 * L, 0.034, 4, 8), skin, "thumb"));
   th.position.set(0.036 * L, -0.055, 0.016);
   th.rotation.set(0.5, 0, 0.6);
-  hand.scale.set(1, 1, 1);
+  hand.scale.x = hand.name === "handL" ? -1 : 1;
 }
 
 function buildShoe(
