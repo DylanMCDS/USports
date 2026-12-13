@@ -18,6 +18,11 @@ export const CONFIRM_FRAMES = 10;
 /** Puntos COCO con buena confianza (hombros incluidos) para contar como persona. */
 const MIN_POINTS = 6;
 const GOOD_CONF = 0.5;
+/**
+ * Zona muerta lateral (fracción del ancho de la imagen): tambalearse o mover los brazos no desplaza al avatar; el
+ * ancla solo se arrastra cuando el centro se sale de ella, así que un paso de verdad sí lo mueve.
+ */
+const SWAY = 0.05;
 /** Dos detecciones con el centro a menos de esto (alto de imagen) son la misma persona. */
 const SAME_PERSON = 0.06;
 
@@ -33,6 +38,8 @@ export interface MirrorPerson {
   filter: PoseFilter;
   /** cuadros en que se ha visto */
   hits: number;
+  /** x del centro en la imagen, con zona muerta (`SWAY`) */
+  anchorX: number;
   target: { x: number; z: number };
   spec: AvatarSpec | null;
   votes: { top: Rgb[]; bottom: Rgb[]; frames: number };
@@ -99,13 +106,15 @@ export class MirrorEngine {
       // sin profundidad: la pose se lee en el plano de la imagen (flat) y todos en la misma fila de la cancha
       const raw = lift(e.kp, p?.raw ?? null, { aspect, flat: true });
       if (!p) {
-        p = { id, pose: raw, raw, filter: new PoseFilter(), hits: 0, target: { x: STAGE.lineX, z: 7.5 }, spec: null, votes: { top: [], bottom: [], frames: 0 } };
+        p = { id, pose: raw, raw, filter: new PoseFilter(), hits: 0, anchorX: e.c.x, target: { x: STAGE.lineX, z: 7.5 }, spec: null, votes: { top: [], bottom: [], frames: 0 } };
         this.people.set(id, p);
       }
       p.raw = raw;
       p.pose = p.filter.filter(raw, t);
       // la imagen se muestra en espejo: su x en pantalla es 1 - x de la cámara
-      p.target = placeOnCourt(1 - e.c.x);
+      const off = e.c.x - p.anchorX;
+      if (Math.abs(off) > SWAY) p.anchorX += off - Math.sign(off) * SWAY;
+      p.target = placeOnCourt(1 - p.anchorX);
 
       p.hits++;
       if (p.spec || p.hits < CONFIRM_FRAMES) return;

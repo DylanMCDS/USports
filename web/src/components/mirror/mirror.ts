@@ -12,7 +12,7 @@ export const STAGE = {
   /** x de la fila de avatares (todos en la misma, sin profundidad) */
   lineX: 5.8,
   /** metros de cancha que cubre el ancho de la imagen */
-  span: 11,
+  span: 8,
   zMargin: 1.2,
   camera: { position: [14.5, 2.3, COURT.width / 2] as const, target: [4.6, 1.0, COURT.width / 2] as const, fov: 40 },
   /** el personaje mira a +Z por defecto: lo giramos para que mire a +X, hacia la cámara */

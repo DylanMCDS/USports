@@ -194,6 +194,21 @@ describe("engine", () => {
     expect(e.visibleCount()).toBe(1);
   });
 
+  it("engine_ignores_small_sway_but_follows_steps", () => {
+    const e = new MirrorEngine();
+    // se tambalea ±3% del ancho de la imagen: el avatar no se desplaza
+    const zs: number[] = [];
+    for (let i = 0; i < 60; i++) {
+      e.ingest([person(0.5 + (i % 2 ? 0.03 : -0.03))], i / 20, { aspect: 16 / 9, colors });
+      if (i >= 2) zs.push([...e.people.values()][0].target.z);
+    }
+    expect(Math.max(...zs) - Math.min(...zs)).toBeLessThan(1e-6);
+    const z0 = zs[zs.length - 1];
+    // da un paso de verdad hacia un lado: el avatar lo sigue
+    for (let i = 60; i < 80; i++) e.ingest([person(0.75)], i / 20, { aspect: 16 / 9, colors });
+    expect(Math.abs([...e.people.values()][0].target.z - z0)).toBeGreaterThan(1);
+  });
+
   it("engine_shows_avatar_only_after_confirmed", () => {
     const e = new MirrorEngine();
     for (let i = 0; i < 4; i++) e.ingest([person(0.4)], i / 20, { aspect: 16 / 9, colors });
