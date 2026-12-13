@@ -1,5 +1,6 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797119628	msg	-	143	-	720000	dylan-2	claude-code
 1797119648	hook-digest	-	130	-	60000	-	claude-code
 1797119687	status	CS-053	0	-	89000	dylan-2	claude-code
@@ -56,3 +57,40 @@
 1797121404	hook-digest	-	0	-	53000	-	claude-code
 1797121438	wait	CS-054	0	-	287000	dylan-martinez-1	claude-code
 1797121412	review	CS-054	3	review-locked	124000	dylan-4	claude-code
+1797121535	hook-inbox	-	130	-	29000	dylan-martinez-1	claude-code
+1797121564	hook-away	-	130	-	20000	dylan-martinez-1	claude-code
+1797121519	hook-inbox	-	0	-	86000	dylan-martinez-1	claude-code
+1797121731	merge	CS-054	0	-	395000	dylan-martinez-1	claude-code
+1797121948	integrate	CS-054	0	-	75000	Dylan-Martinez	claude-code
+1797121895	land	CS-054	0	-	128000	Dylan-Martinez	claude-code
+1797122063	next	-	0	-	5000	dylan-cx	codex
+1797122072	claim	CS-067	0	-	5000	dylan-cx	codex
+1797122077	inbox	-	0	-	2000	dylan-cx	codex
+1797124827	map	-	0	-	0	dylan-cx	codex
+1797122028	next	-	0	-	89000	dylan-martinez-1	claude-code
+1797124827	red	CS-067	0	-	3000	dylan-cx	codex
+1797122429	extend	CS-067	0	-	8000	dylan-cx	codex
+1797122472	checkpoint	CS-067	0	-	7000	dylan-cx	codex
+1797122497	extend	CS-067	0	-	8000	dylan-cx	codex
+1797123024	heartbeat	CS-067	0	-	4000	dylan-cx	codex
+1797123039	extend	CS-067	0	-	5000	dylan-cx	codex
+1797123131	msg	-	0	-	5000	dylan-cx	codex
+1797123646	status	-	0	-	43000	-	claude-code
+1797123690	pace	-	0	-	0	-	claude-code
+1797123739	status	-	0	-	15000	-	claude-code
+1797123755	pace	-	0	-	1000	-	claude-code
+1797124116	pace	-	0	-	0	-	claude-code
+1797124117	next	-	0	-	14000	dylan-martinez-1	claude-code
+1797124100	next	-	0	-	73000	dylan-1	claude-code
+1797124173	next	-	0	-	15000	dylan-2	claude-code
+1797124130	next	-	0	-	62000	dylan-martinez-2	claude-code
+1797124192	next	-	0	-	65000	dylan-martinez-3	claude-code
+1797124198	status	CS-068	0	-	100000	dylan-1	other
+1797124263	status	CS-076	0	-	131000	dylan-martinez-1	claude-code
+1797124373	hook-digest	-	130	-	59000	-	claude-code
+1797124432	status	-	0	-	227000	-	claude-code
+1797124681	hook-digest	-	130	-	60000	-	claude-code
+1797124413	claim	CS-076	3	already-claimed	338000	dylan-martinez-1	claude-code
+1797124788	review	CS-072	130	-	389000	dylan-3	claude-code
+1797124736	review	CS-072	130	-	241000	dylan-3	claude-code
+1797124765	next	-	0	-	44000	dylan-martinez-1	claude-code
