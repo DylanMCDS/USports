@@ -111,3 +111,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797126158 | CS-075 | esperar merge de CS-069 antes de uak done | Why: done lo exige: CS-075 se apoya en 14012e8
 - 1797126329 | plan | Seebaastiaan/Seebaastiaan | tasks added: CS-077 CS-078 | Why: backlog without PR (Plan-Channel: claims)
 - 1797126791 | CS-070 | sin cambio de forma | Why: solo semantica del roster
+- 1797127438 | CS-077 | body opcional, sin default en el contrato; el renderer usa blocky | Why: specs viejas siguen válidas y Claude no elige el cuerpo
