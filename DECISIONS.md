@@ -101,3 +101,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797122429 | extend CS-067 | dylan-cx | +web/tests/privacy.spec.ts | Why: Verify completo detectó siete rutas de tablet y calibración en main sin clasificar en privacy.spec.ts:28. Agregar sus clasificaciones y cobertura sin quitar aserciones ni tocar rutas.
 - 1797122472 | CS-067 | Reutilizar el kit y la escena de muestra. Extensión de privacidad concedida. | Why: Corregir recortes y cubrir las siete rutas que faltaban en el inventario.
 - 1797122497 | extend CS-067 | dylan-cx | +web/playwright.config.ts | Why: La suite de 128 pruebas arranca cinco Chromium simultáneos con WebGL por software. Expiran el revelado, el reloj y las capturas. Limitar a dos workers sin omitir pruebas ni ampliar tiempos.
+- 1797122658 | plan | JaavRJ/JaavRJ | tasks added: CS-068 CS-069 CS-070 CS-071 CS-072 CS-073 CS-074 CS-075 CS-076 | Why: backlog without PR (Plan-Channel: claims)

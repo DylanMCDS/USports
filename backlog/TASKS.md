@@ -135,3 +135,127 @@ Append-only; added to .uak/TASKS.md from main. Why: adding tasks never waits for
 - **Tests:** every_screen_keeps_its_route_and_copy, focus_is_visible_on_interactive_elements, motion_respects_reduced_motion
 - **Verify:** `bash -c "cd web && npx vitest run && npx playwright test"`
 - **Next step:** auditar cada pantalla contra `DESIGN.md` y hacer una lista priorizada de arreglos
+## CS-068 · En vivo: el jugador confirmado no parpadea y su código se libera al perder el track
+
+- **Type:** fix
+- **Priority:** P0
+- **Estimate:** 60 min
+- **Rubric / Spec:** C2, C4 (prueba en vivo 2026-12-12)
+- **Depends on:** CS-027 (en main)
+- **Paths:** worker/usports/live.py, worker/usports/scene.py, worker/tests/test_live_stability.py
+- **Freeze-Allowed:** yes
+- **Reviewer:** Opus (pipeline en vivo)
+- **Acceptance:** Causa 1 (comprobada con tracker falso): `build_scene` vuelve a exigir `CONFIRM_S` = 2 s dentro de la cancha en cada ventana, sobre el búfer de 3 s y sin memoria. Con stride 8 hay ~3.75 muestras/s, así que un track confirmado se cae en cuanto la detección baja de ~70 %. Simulación: 60 % de detección → jugador en el 48 % de los chunks; 70 % → 61 %. La prueba dio 54 %., La entrada no cambia: un track nuevo solo sale después de ≥ 2 s dentro. `CONFIRM_S` y `test_scene.py:107` («1 s no se confirma») quedan intactos., Memoria: `build_scene` acepta un kwarg `keep_tids` (por defecto vacío, así el replay queda idéntico). A esos tids no se les exige `CONFIRM_S`, pero sí al menos una muestra en el búfer. `LiveWorker` guarda los tids ya confirmados y los pasa en cada ventana. Un tid se suelta cuando pasa más de `BUFFER_S` sin detecciones., Con 60 % de detección constante, después de confirmarse el jugador aparece en ≥ 95 % de los chunks., Causa 3 (comprobada): `_identities` nunca suelta un track muerto, así que después de un cambio de id el `continue` de `live.py:248-249` deja sin identidad al track nuevo del mismo `player_code`. La escena lo manda como `default_guest` sin `display_name`, y el marcador muestra «Jugador {track_id}». Ahora un track sin detecciones por más de `BUFFER_S` sale de `_identities` y su código queda libre. Un track nuevo que el roster empareja con ese código lo recibe., Invitados: cada 5 chunks, si hay check-ins elegibles sin track asignado, el roster se vuelve a correr sobre los tracks invitados, aunque no haya tids nuevos. Un invitado puede subir a registrado, nunca al revés. No se baja `MIN_MATCH_SCORE` (CS-035)., Sin red y sin video a disco. `test_live.py`, `test_scene.py` y `test_presence.py` siguen en verde.
+- **Tests:** confirmed_track_survives_60pct_detection, new_track_still_needs_two_seconds, latched_track_released_after_buffer_without_detections, lost_track_releases_player_code, guest_track_rematched_periodically
+- **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_live_stability.py tests/test_live.py tests/test_scene.py tests/test_presence.py"`
+- **Next step:** escribir los tests con `FakeTracker`, `FakeClock`, `camera` y `person` de `tests/test_live.py`, usando un tracker que devuelve [] con probabilidad fija y `random.Random(semilla)`. Luego `uak red CS-068`.
+## CS-069 · En vivo: si ByteTrack cambia el id, el track nuevo hereda al jugador perdido
+
+- **Type:** fix
+- **Priority:** P1
+- **Estimate:** 60 min
+- **Rubric / Spec:** C2, C4 (prueba en vivo 2026-12-12)
+- **Depends on:** CS-068 (mismo archivo `live.py`: va después, nunca en paralelo)
+- **Paths:** worker/usports/live.py, worker/tests/test_live_reid.py
+- **Freeze-Allowed:** yes
+- **Reviewer:** Opus (pipeline en vivo)
+- **Acceptance:** Hoy, cuando ByteTrack cambia el id, el avatar desaparece, el jugador espera otros 2 s para confirmarse y vuelve con otro nombre. `live.py` dice «sin stitch_ids» a propósito. Esta tarea cambia esa regla de forma explícita y la deja escrita en el docstring., Alias: el tid crudo nuevo se publica con el `track_id` del track perdido, y hereda su identidad y su confirmación sin esperar 2 s, si se cumple todo esto:, aparece a lo más `REID_S` = 2.0 s después de la última detección de un track confirmado que ya no se ve;, su punto de pies (centro inferior del bbox, normalizado) queda a ≤ `REID_DIST` = 0.10 del último punto de ese track;, es el único candidato., Si dos tracks perdidos quedan dentro del umbral (dos personas que se cruzan), no se une nada: sale un track nuevo., Un track nuevo lejos, o que aparece después de `REID_S`, es otra persona. Recibe su propio «Jugador N» o pasa por el roster., El alias se aplica en `_track`, antes de guardar en el búfer, así la escena, el roster y la presencia (CS-049) ven un solo id., `test_keeps_track_ids_across_windows` y el resto de `test_live.py` siguen en verde.
+- **Tests:** id_switch_keeps_same_scene_track_id, id_switch_keeps_registered_identity, id_switch_skips_confirmation_wait, far_or_late_new_track_is_new_player, ambiguous_crossing_does_not_stitch
+- **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_live_reid.py tests/test_live_stability.py tests/test_live.py tests/test_presence.py"`
+- **Next step:** tracker falso que cambia el tid de 7 a 8 en la llamada N, en la misma posición, y escribir los tests.
+## CS-070 · TV en vivo: el roster se fusiona, no se reemplaza
+
+- **Type:** fix
+- **Priority:** P0
+- **Estimate:** 40 min
+- **Rubric / Spec:** C2 (prueba en vivo 2026-12-12)
+- **Depends on:** CS-026 (en main)
+- **Paths:** web/src/components/tv/liveBuffer.ts, web/src/components/tv/liveBuffer.test.ts
+- **Freeze-Allowed:** yes
+- **Acceptance:** Hoy, cuando un track deja de estar confirmado, el worker manda `players: []` (o una lista sin ese track). `addChunk` reemplaza el roster, y `liveScene` filtra TODOS los frames del búfer contra el roster actual. Como el cabezal va 2 s atrás, el avatar desaparece unos 2 s antes de que se acaben sus datos., `addChunk` fusiona `players` por `track_id`: lo nuevo gana y los que faltan se conservan., Un jugador sale del roster solo cuando no aparece en ningún frame de los últimos `ROSTER_KEEP_S` = 3 s, contados desde `newestT`., `liveScene` muestra en el cabezal los frames de un jugador que ya no viene en el último `players[]`, siempre que esos frames lo traigan., Un chunk sin `players` sigue sin borrar el roster (`live_buffer_merges_chunks_drops_duplicates_and_keeps_roster`)., Los frames con tracks que nunca estuvieron en el roster siguen filtrados, igual que hoy., `tests/tv.spec.ts` sigue en verde.
+- **Tests:** live_roster_keeps_player_dropped_from_latest_players, live_roster_drops_player_absent_for_three_seconds, live_roster_updates_identity_of_same_track
+- **Verify:** `bash -c "cd web && npx vitest run src/components/tv/liveBuffer.test.ts && npx playwright test tests/tv.spec.ts"`
+- **Next step:** test con dos chunks, el segundo con `players: []`, y comprobar que `liveScene` todavía trae al jugador en los frames del primero.
+## CS-071 · Mismo nombre en la etiqueta 3D y en el marcador
+
+- **Type:** fix
+- **Priority:** P1
+- **Estimate:** 30 min
+- **Rubric / Spec:** C2, DESIGN (nunca el id crudo del track)
+- **Depends on:** —
+- **Paths:** web/src/components/scoreboard/leaderboard.ts, web/src/components/court3d/labels.ts, web/src/components/scoreboard/labels.test.ts
+- **Freeze-Allowed:** yes
+- **Acceptance:** Hoy cada vista nombra distinto al mismo jugador:, `court3d/labels.ts` usa `player_code` o «Jugador N», numerando solo a los invitados., `scoreboard/leaderboard.ts:73` usa `player_code ?? display_name ?? «Jugador {trackId}»`., Un track sin identidad aparece en el marcador como «Jugador 23» (el id crudo) mientras la etiqueta 3D dice «Jugador 1»., Ahora una sola función decide el nombre visible y la usan las dos vistas. Para todo jugador de la escena, `playerLabel(scene, tid)` es igual a `playerLabels(scene.players).get(tid)`., Un invitado nunca se muestra con su `track_id` crudo. `tests/court3d.spec.ts:74-78` sigue en verde., Un registrado se muestra con su `player_code`, como hoy.
+- **Tests:** scoreboard_and_3d_label_agree, guest_without_display_name_never_shows_raw_track_id
+- **Verify:** `bash -c "cd web && npx vitest run src/components/scoreboard/labels.test.ts src/components/scoreboard/leaderboard.test.ts && npx playwright test tests/court3d.spec.ts"`
+- **Next step:** que `playerLabel` de `leaderboard.ts` delegue en `playerLabels`.
+## CS-072 · Bitácora del vivo: qué detectó, qué publicó y quién es cada track
+
+- **Type:** chore
+- **Priority:** P0
+- **Estimate:** 30 min
+- **Rubric / Spec:** C4 (diagnóstico de la prueba en vivo 2026-12-12)
+- **Depends on:** —
+- **Paths:** worker/scripts/court_live.py, worker/usports/roster.py, worker/tests/test_court_live_log.py
+- **Freeze-Allowed:** yes
+- **Acceptance:** Hoy la línea por chunk solo cuenta `len(frames[0].players)` y no dice qué vio el tracker ni qué identidad se asignó. Los logs de Render no muestran identidades., Cada chunk deja una línea con:, `jugadores` = tids distintos en TODOS los cuadros del chunk;, `detectados` = por tid crudo, cuántas veces salió en los cuadros trackeados de la ventana sobre cuántos se trackearon (p. ej. `7:9/11`);, `publicados` = tids del chunk;, `identidad` por tid publicado: `player_code`, «Jugador N» o `sin-identidad`;, `stride` y `latencia`., `roster._match` registra en `log.info` (logger `usports.roster`), para cada track, el mejor puntaje contra cada check-in elegible y si pasó `MIN_MATCH_SCORE`. Así se ve si el registrado quedó como invitado por puntaje bajo, por no tener check-in leído o por el código atado a otro track. Su resultado no cambia y `test_roster.py` sigue en verde., Lo demás solo lee el estado del `LiveWorker` (búfer e identidades) y no cambia read `live.py`. No guarda imágenes ni nada en disco, y funciona igual con `--dry-run`., El formato es estable y fácil de buscar con `grep` (una línea, `clave=valor`).
+- **Tests:** log_line_counts_players_across_all_frames, log_line_lists_raw_detections_and_identities, log_line_marks_track_without_identity, roster_logs_match_scores_per_track
+- **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_court_live_log.py tests/test_court_live_source.py tests/test_roster.py"`
+- **Next step:** dar a `LoggingPublisher` una referencia al `LiveWorker` (se asigna después de crearlo en `main`) y escribir los tests con `MemoryPublisher`.
+## CS-073 · En vivo: solo check-ins recientes y calibración revisada al arrancar
+
+- **Type:** fix
+- **Priority:** P1
+- **Estimate:** 40 min
+- **Rubric / Spec:** C2, C4 (prueba en vivo 2026-12-12)
+- **Depends on:** CS-072 (mismo archivo `court_live.py`: va después)
+- **Paths:** worker/scripts/court_live.py, worker/usports/court.py, worker/tests/test_court_live_checks.py
+- **Reads:** web/src/components/checkin/api.ts
+- **Freeze-Allowed:** yes
+- **Acceptance:** Hoy `checkin_reader` lee TODAS las sesiones `checked_in`/`recording` de la cancha, sin límite de tiempo, así que las sesiones abandonadas de pruebas anteriores compiten en el emparejamiento por ropa. Ahora solo lee las de las últimas 3 h (`started_at >= ahora - 3 h`), la misma ventana que `findActiveSession` en la web (`RESUME_WINDOW_MS`)., Ya no se repite un jugador: si un `player_code` trae varias sesiones activas, sale una vez., Nueva función `court.check_calibration(cal) -> list[str]`, que devuelve avisos en español y nunca lanza. Avisa si:, las 4 esquinas no forman un cuadrilátero convexo;, el orden no es baseline_left, baseline_right, halfline_right, halfline_left (en la imagen, la línea de fondo queda abajo y la izquierda a la izquierda);, algún lado mide menos de 3 % de la imagen;, la calibración es `placeholder`., `court_live.py` escribe esos avisos al arrancar con `log.warning`, junto con el ancho y el largo en metros que va a usar. Sigue corriendo: es un aviso, no un bloqueo., Sin red en los tests: un cliente falso de Supabase que registra los filtros que recibe.
+- **Tests:** checkin_reader_filters_last_three_hours, checkin_reader_dedupes_player_code, check_calibration_flags_wrong_corner_order, check_calibration_flags_non_convex_or_tiny, court_live_logs_calibration_warnings_at_start
+- **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_court_live_checks.py tests/test_court_live_log.py tests/test_court_live_source.py tests/test_scene.py"`
+- **Next step:** cliente falso con `.table().select().eq().in_().gte().execute()` y luego los tests.
+## CS-074 · La TV en vivo dibuja media cancha cuando la calibración es de media cancha
+
+- **Type:** fix
+- **Priority:** P2
+- **Estimate:** 45 min
+- **Rubric / Spec:** C2 (prueba en vivo 2026-12-12) · cambio de contrato `court_scene_chunk`
+- **Depends on:** CS-069, CS-070 (tocan `live.py` y `liveBuffer.ts`: va después de ambas)
+- **Paths:** contracts/court_scene.schema.json, worker/usports/contracts.py, worker/usports/live.py, web/src/lib/contracts/court_scene.ts, web/src/components/tv/liveBuffer.ts, worker/tests/test_live_half_court.py, web/src/components/tv/liveBuffer.test.ts
+- **Freeze-Allowed:** no
+- **Reviewer:** Opus (contrato)
+- **Acceptance:** Hoy `liveScene` fija `half_court: false`, así que una calibración de media cancha (o la zona chica de la demo) se dibuja en una cancha completa de 28×15., `court_scene_chunk` gana un campo opcional `half_court: boolean`, sincronizado en el esquema JSON, `contracts.py` y `court_scene.ts` (`schema-sync.test.ts` en verde)., El worker lo manda junto con `players[]`, con el valor de `scene.half_court`., La TV lo guarda en el búfer y `liveScene` lo usa. Sin el campo, se queda en `false`, como hoy, así que las TVs y los workers viejos siguen funcionando., Antes de publicar se avisa con read `uak msg impact:CS-074 --kind contract`. Es una sola tarea a propósito: un campo de contrato tiene que cambiar a la vez en el esquema, el worker y la web, o `schema-sync` falla., Cómo ubicar la zona de demo dentro de la cancha (esquina o desplazada bajo el aro) es una decisión humana pendiente y queda FUERA de esta tarea.
+- **Tests:** chunk_carries_half_court_from_scene, chunk_without_half_court_still_validates, live_scene_uses_half_court_from_chunk
+- **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_live_half_court.py tests/test_live.py tests/test_contracts.py && cd ../web && npx vitest run src/components/tv/liveBuffer.test.ts src/lib/contracts/schema-sync.test.ts"`
+- **Next step:** agregar el campo al esquema JSON y correr `schema-sync`.
+## CS-075 · Regresión del vivo: una persona, detección imperfecta y cambio de id, de punta a punta
+
+- **Type:** chore
+- **Priority:** P1
+- **Estimate:** 30 min
+- **Rubric / Spec:** C4 (prueba en vivo 2026-12-12)
+- **Depends on:** CS-068, CS-069
+- **Paths:** worker/tests/test_live_regression.py
+- **Reads:** worker/usports/live.py, worker/usports/scene.py, worker/tests/test_live.py
+- **Freeze-Allowed:** yes
+- **Acceptance:** Es un test que reproduce la prueba real, sin red ni modelos. Corre el `LiveWorker` con `build_scene` y un roster falso que reconoce al jugador registrado por color, y usa:, una persona registrada, quieta y caminando dentro de la cancha;, 3.75 cuadros trackeados por segundo durante 120 s;, detección del 65 % con semilla fija;, un cambio de id de ByteTrack a los 40 s y otro a los 80 s., Pasa si:, tras la primera confirmación, el jugador sale en ≥ 90 % de los chunks;, todos los chunks lo publican con un solo `track_id` y el mismo `player_code`;, ningún jugador queda sin identidad;, `players[]` nunca llega vacío mientras la persona está dentro., Hoy (main en 8ca84c7) este test falla, con ~54 % de chunks y la identidad perdida tras el primer cambio. Se registra como evidencia con read `uak red`.
+- **Tests:** live_regression_one_player_65pct_with_two_id_switches
+- **Verify:** `bash -c "cd worker && uv run pytest -q tests/test_live_regression.py"`
+- **Next step:** reusar `FakeClock`, `camera` y `person` de `tests/test_live.py`, con un tracker que pierde cuadros y cambia el tid.
+## CS-076 · Guía de la prueba en vivo: montaje, calibración real, bitácora y criterio de aprobado
+
+- **Type:** docs
+- **Priority:** P1
+- **Estimate:** 25 min
+- **Rubric / Spec:** C4, C5 (prueba en vivo 2026-12-12)
+- **Depends on:** CS-072
+- **Paths:** docs/LIVE.md
+- **Reads:** worker/scripts/court_live.py, worker/usports/live.py, worker/usports/court.py
+- **Freeze-Allowed:** yes
+- **Test-First:** no (solo documentación)
+- **Acceptance:** `docs/LIVE.md` gana una sección «Prueba en vivo» con:, **Dónde correrlo:** en la Mac (MPS) da más cuadros. En una laptop con solo CPU no subas `--imgsz` (sube el stride y el tracker ve menos cuadros). Si el stride llega a 8, prueba `--imgsz 480`., **Cámara:** índice de DroidCam y resolución, y que solo un programa a la vez puede usar la cámara., **Calibración:** medir el área con cinta, nunca medidas supuestas. Las esquinas van en el orden baseline_left, baseline_right, halfline_right, halfline_left. El margen de 1.5 m de `Court.inside` ya está incluido., **Antes de empezar:** cerrar las sesiones viejas de la cancha y hacer un solo check-in por QR., **Cómo leer la bitácora de CS-072:** `detectados`, `publicados`, `identidad` y los puntajes de `usports.roster`., **Criterio de aprobado:** el jugador sale en ≥ 90 % de los chunks mientras está dentro, con un solo nombre, igual en la etiqueta 3D y en el marcador., **Qué revisar en la consola de la TV:** los mensajes `chunk` con su `seq`, y `players`., Sin datos inventados: los números son los umbrales del código (`CONFIRM_S`, `BUFFER_S`, `MAX_STRIDE`), citados por nombre.
+- **Tests:** —
+- **Verify:** `bash -c "grep -q '## Prueba en vivo' docs/LIVE.md && grep -q 'imgsz' docs/LIVE.md && grep -q 'baseline_left' docs/LIVE.md && grep -q '90 %' docs/LIVE.md"`
+- **Next step:** leer la sección actual de `docs/LIVE.md` y añadir la nueva al final.
