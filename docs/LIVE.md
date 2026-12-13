@@ -117,17 +117,25 @@ Guion para probar con una persona real antes de la demo.
 ### Calibración
 
 1. Mide el área con cinta. Nunca uses medidas supuestas.
-2. Guarda `width_m` y `length_m` medidos en `courts.calibration` de la cancha. La página de ajustes no los pide:
-   conserva los guardados y, si no hay, usa 15 × 14 m.
-3. En `/court/demo-court/setup` marca las esquinas en este orden: `baseline_left`, `baseline_right`,
-   `halfline_right`, `halfline_left`.
-4. No agregues margen: `Court.inside` ya acepta 1.5 m por fuera.
-5. Reinicia el worker: lee la calibración solo al arrancar.
+2. Con la cuenta del organizador, abre `/court/demo-court/setup`, marca las esquinas en este orden y guarda:
+   `baseline_left`, `baseline_right`, `halfline_right`, `halfline_left`.
+3. La página no pide medidas y, si la cancha no tenía, guarda 15 × 14 m. Ponlas en el editor SQL de Supabase:
+
+   ```sql
+   update public.courts
+   set calibration = calibration || jsonb_build_object('width_m', <ancho_medido>, 'length_m', <largo_medido>)
+   where id = 'demo-court' and calibration is not null;
+   select calibration from public.courts where id = 'demo-court';
+   ```
+
+4. Si vuelves a marcar esquinas, recarga antes la página: así conserva las medidas guardadas.
+5. No agregues margen: `Court.inside` ya acepta 1.5 m por fuera.
+6. Reinicia el worker: lee la calibración solo al arrancar.
 
 ### Antes de empezar
 
-1. Cierra las sesiones viejas de la cancha. El worker lee todas las `checked_in`/`recording`, sin límite de tiempo,
-   y compiten en el emparejamiento por ropa. En el editor SQL de Supabase (afecta todas las activas de esa cancha):
+1. Cierra las sesiones viejas de la cancha. Las que sigan `checked_in`/`recording` compiten en el emparejamiento
+   por ropa. En el editor SQL de Supabase (afecta todas las activas de esa cancha):
 
    ```sql
    update public.sessions set status = 'failed', ended_at = now()
@@ -173,10 +181,16 @@ grep -c ' chunk seq=' ~/usports-live.log                      # chunks
 grep ' chunk seq=' ~/usports-live.log | grep -c ':USP-0001'   # chunks con el jugador
 ```
 
+Para ver con qué nombres salió cada track (debe ser uno solo):
+
+```bash
+grep -o 'identidad=[^ ]*' ~/usports-live.log | sort | uniq -c
+```
+
 Cuenta solo el tramo en que estuvo dentro (desde su primera aparición hasta que sale).
 
 ### Qué revisar en la TV
 
 La TV no escribe nada en la consola. Abre las herramientas del navegador → Red → WS → Mensajes y busca los
 mensajes `chunk`: `seq` debe crecer de 1 en 1 y `players` debe traer al jugador (llega al cambiar alguien y cada
-5 chunks).
+`PLAYERS_EVERY` chunks).
