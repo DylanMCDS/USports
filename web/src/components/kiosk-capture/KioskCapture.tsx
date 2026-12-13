@@ -4,11 +4,11 @@
  * `photo_requested` toma la pantalla: cámara frontal, silueta, 3-2-1 y flash; sube la foto con el token de la
  * tablet, la muestra 2 s («¿Repetir?») y la borra. No guarda nada en el dispositivo: la foto vive solo en memoria.
  */
-import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Silhouette } from "@/components/checkin/ui";
 import type { FetchCourtEvents } from "@/lib/court-events";
-import { subscribePhotoEvents, type PhotoEvent } from "./events";
+import { rpcPhotoEvents, subscribePhotoEvents, type PhotoEvent } from "./events";
 import { uploadTabletPhoto, type UploadPhoto } from "./upload";
 import { useCaptureSession } from "./useCaptureSession";
 
@@ -31,7 +31,8 @@ export default function KioskCapture({
   courtId,
   token,
   children,
-  fetchEvents,
+  fetchEvents: fetchEventsProp,
+  supabase,
   upload = uploadTabletPhoto,
 }: {
   courtId: string;
@@ -39,8 +40,13 @@ export default function KioskCapture({
   /** Lo que se ve en reposo (el QR). */
   children: ReactNode;
   fetchEvents?: FetchCourtEvents;
+  /** Credenciales explícitas (ruta de prueba); si faltan, se leen de NEXT_PUBLIC_SUPABASE_*. */
+  supabase?: { url: string; anonKey: string };
   upload?: UploadPhoto;
 }) {
+  const url = supabase?.url;
+  const anonKey = supabase?.anonKey;
+  const fetchEvents = useMemo(() => fetchEventsProp ?? (url && anonKey ? rpcPhotoEvents({ url, anonKey }) : undefined), [fetchEventsProp, url, anonKey]);
   const [turns, dispatch] = useReducer(queue, [] as Turn[]);
 
   useEffect(
