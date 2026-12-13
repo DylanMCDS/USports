@@ -3,6 +3,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797114391	status	-	0	-	6000	-	claude-code
 1797123178	graph	-	0	-	1000	-	claude-code
 1797114442	claim	CS-064	0	-	9000	jorge-docs1	claude-code
@@ -70,3 +71,11 @@
 1797125829	red	CS-069	0	-	14000	yorch12-2	claude-code
 1797125780	msg	-	0	-	11000	yorch12-2	claude-code
 1797125798	done	CS-069	0	-	25000	yorch12-2	claude-code
+1797126099	merge	CS-073	0	-	86000	yorch12-1	claude-code
+1797126138	wait	CS-069	0	-	322000	yorch12-2	claude-code
+1797126267	merge	CS-069	0	-	84000	yorch12-2	claude-code
+1797126563	merge	CS-076	3	-	24000	yorch12-1	claude-code
+1797126685	merge	CS-076	0	-	90000	yorch12-3	claude-code
+1797126735	status	-	0	-	7000	-	claude-code
+1797126753	status	CS-077	0	-	8000	yorch12-1	claude-code
+1797126761	claim	CS-077	3	shared-unowned	6000	yorch12-1	claude-code
