@@ -2,19 +2,31 @@
 
 Scan a QR code, become a 3D avatar, play pickup basketball and get a Strava-style recap of your game, plus a live virtual court for the TV.
 
-| Landing | Check-in reveal |
+| Landing (`/`) | Check-in: avatar reveal (`/c/[courtId]`) |
 |---|---|
-| ![Landing page](docs/shots/CS-056/landing-hero-1280x720.png) | <img src="docs/shots/CS-006/06-revelado.png" alt="Avatar reveal on a phone" width="260"> |
+| ![Portada de USports: titular "Tu cancha. Tu avatar. Tus números." y un avatar 3D bajo un reflector](docs/screenshots/landing.png) | <img src="docs/screenshots/revelado-movil.png" alt="Revelado del avatar en un celular: avatar 3D con el código de jugador US-K7M2 y el selector de cuerpo" width="260"> |
+| Portada: qué es USports y el avatar de ejemplo con números de muestra. | Revelado en el celular: el avatar sale de la foto, con su código de jugador y el cuerpo a elegir. |
 
-![Live virtual court on the TV](docs/shots/CS-026/tv-en-vivo-1080p.png)
+![Cancha virtual 3D en la TV: cuatro jugadores en repetición y marcador lateral de velocidad](docs/screenshots/tv.png)
 
-<img src="docs/shots/CS-014/story.png" alt="Shareable story card" width="260">
+TV de la cancha (`/court/[courtId]/tv`): la cancha 3D repite la última sesión, con el marcador de velocidad y el QR para entrar.
 
-The screenshots come from the running app with sample data. Some were taken during development and may differ from the latest build. The UI is in Spanish.
+![Pantalla Espejo: dos avatares en la cancha que copian la pose de las personas frente a la cámara](docs/screenshots/espejo.png)
+
+Espejo (`/court/[courtId]/mirror`): cada persona frente a la cámara aparece como avatar en la cancha; la pose se calcula en el navegador y el video no sale del equipo.
+
+The screenshots were taken on 2026-12-13 from `main` with Playwright (Chromium, 1280×720 and 390×844, reduced motion), using the same fake data as the end-to-end tests: mocked Supabase, the court scene fixture, a fake camera and a recorded pose for the mirror. No real people or measured numbers appear in them. The UI is in Spanish.
+
+## Where it runs
+
+- **Web (production):** [Render](https://render.com), service `courtside-web` defined in [`render.yaml`](render.yaml), at https://usports-m0gs.onrender.com. It deploys only when a change is merged to `main`. Steps in [docs/DEPLOY.md](docs/DEPLOY.md).
+- **Worker:** on the team's Mac with `scripts/worker-tunnel.sh` (MPS + Cloudflare tunnel). Its URL goes in `WORKER_URL` in the Render dashboard (Environment), followed by a Manual Deploy. See [docs/DEPLOY-WORKER.md](docs/DEPLOY-WORKER.md).
+- To check where an instance runs, `GET /api/health` returns `platform` (`render`, `vercel` or `local`).
+- Vercel is no longer used; mentions of it in older docs are history.
 
 ## Layout
 
-- `web/`: Next.js app (check-in, demo, summary, TV).
+- `web/`: Next.js app (check-in, demo, summary, TV, mirror).
 - `worker/`: Python (FastAPI) video pipeline: tracking, metrics, highlights.
 - `supabase/`: database migrations.
 - Docs: [plan](docs/PLAN.md) · [design](web/DESIGN.md) · [runbook](docs/RUNBOOK.md) · [web deploy](docs/DEPLOY.md) · [worker deploy](docs/DEPLOY-WORKER.md) · [licenses](docs/LICENSES.md) · [event submission](docs/ENTREGA.md)
@@ -68,7 +80,7 @@ Names only. Never commit values. This list was built from the code and the deplo
 
 ## Running the demo
 
-Follow [docs/RUNBOOK.md](docs/RUNBOOK.md): start the worker, start the web app, then run `scripts/demo-check.sh` and open `http://localhost:3000/demo`. The TV view is `http://localhost:3000/court/demo-court/tv`.
+Follow [docs/RUNBOOK.md](docs/RUNBOOK.md): start the worker, start the web app, then run `scripts/demo-check.sh` and open `http://localhost:3000/demo`. The TV view is `http://localhost:3000/court/demo-court/tv` and the mirror is `http://localhost:3000/court/demo-court/mirror` (it asks for the camera; the pose runs in the browser).
 
 ### Example mode
 
