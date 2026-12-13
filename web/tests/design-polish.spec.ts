@@ -25,6 +25,13 @@ test("every_screen_keeps_its_route_and_copy", async ({ page }) => {
   const button = await page.getByTestId("tv-fullscreen").boundingBox();
   expect(qr && button && (qr.x + qr.width <= button.x || qr.y + qr.height <= button.y ||
     button.y + button.height <= qr.y)).toBe(true);
+
+  // Aunque avance el reloj, la cancha y el marcador deben mostrar el primer fotograma.
+  const court = page.getByTestId("court3d");
+  await expect(court).toHaveAttribute("data-ready", "true", { timeout: 30000 });
+  await expect.poll(async () => Number(await court.getAttribute("data-t"))).toBeGreaterThan(0.7);
+  await expect(page.getByTestId("court3d-label").filter({ hasText: "K7QM4P" })).toContainText("13.6");
+  await expect(page.getByTestId("hero-speed")).toHaveText("13.6");
 });
 
 test("scoreboard_keeps_ranking_visible_on_short_screens", async ({ page }) => {

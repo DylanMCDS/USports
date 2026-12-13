@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CourtScene } from "@/lib/contracts/court_scene";
 import { VirtualCourt3D } from "@/components/court3d";
 import { Scoreboard } from "@/components/scoreboard/Scoreboard";
+import { useReducedMotionPref } from "@/components/ui/useReducedMotion";
 import { ArrivalCard, type ArrivalProps } from "./ArrivalCard";
 import { addChunk, emptyLive, liveScene, newestT, nextPlayhead, type LiveBuffer } from "./liveBuffer";
 import { applyOverrides, resolveCheckinTrack, type RosterOverrides } from "./roster";
@@ -215,7 +216,9 @@ export function TvScreen({ courtId, joinUrl, qrSvg, stallMs, backoffBaseMs }: Tv
   const scene = useMemo(() => applyOverrides(baseScene, overrides), [baseScene, overrides]);
 
   const [replayT, setReplayT] = useState(0);
-  const t = live ? (playhead ?? 0) : replayT;
+  const reduced = useReducedMotionPref();
+  // En repetición con movimiento reducido la cancha muestra el primer fotograma.
+  const t = live ? (playhead ?? 0) : reduced ? 0 : replayT;
   const newest = newestT(buf);
 
   const modeText =
