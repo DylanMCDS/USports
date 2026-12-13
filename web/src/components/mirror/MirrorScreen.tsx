@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { MirrorEngine } from "./engine";
 import MirrorStage, { type MirrorStats } from "./MirrorStage";
 import { fakeFrame, fakeSource, loadDetector, type Detector } from "./poseSource";
+import { pickCamera, wantedCamera } from "./camera";
 
 type Status = "camera" | "loading" | "running" | "denied" | "nocamera" | "error";
 
@@ -79,10 +80,14 @@ export default function MirrorScreen() {
         return;
       }
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false,
-        });
+        const size = { width: { ideal: 1280 }, height: { ideal: 720 } };
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", ...size }, audio: false });
+        // Con ?camara=droidcam se cambia a esa cámara (los nombres solo se ven ya con permiso).
+        const deviceId = pickCamera(await navigator.mediaDevices.enumerateDevices(), wantedCamera());
+        if (deviceId && stream.getVideoTracks()[0]?.getSettings().deviceId !== deviceId) {
+          stream.getTracks().forEach((t) => t.stop());
+          stream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: deviceId }, ...size }, audio: false });
+        }
       } catch (e) {
         const name = (e as DOMException | null)?.name;
         if (!cancelled) setStatus(name === "NotFoundError" || name === "OverconstrainedError" ? "nocamera" : "denied");

@@ -11,6 +11,7 @@ import { Tracker } from "./tracker";
 import { PoseFilter } from "./filter";
 import { MirrorEngine } from "./engine";
 import { clothColors } from "./cloth";
+import { pickCamera } from "./camera";
 
 describe("landmarks", () => {
   it("blazepose_maps_to_coco17", () => {
@@ -276,5 +277,23 @@ describe("cloth", () => {
     const noShoulders = [...kp];
     noShoulders[5] = [0.62, 0.3, 0.1];
     expect(clothColors({ data, width: w, height: h }, noShoulders).top).toBeNull();
+  });
+});
+
+describe("camera", () => {
+  const devices = [
+    { deviceId: "mic", kind: "audioinput", label: "DroidCam Audio" },
+    { deviceId: "web", kind: "videoinput", label: "Integrated Camera" },
+    { deviceId: "droid", kind: "videoinput", label: "DroidCam Video" },
+  ];
+
+  it("picks the video device whose name contains the requested text, ignoring case", () => {
+    expect(pickCamera(devices, "droidcam")).toBe("droid");
+  });
+
+  it("returns null when nothing was requested or nothing matches", () => {
+    expect(pickCamera(devices, null)).toBeNull();
+    expect(pickCamera(devices, "  ")).toBeNull();
+    expect(pickCamera(devices, "logitech")).toBeNull();
   });
 });
