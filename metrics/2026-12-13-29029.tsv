@@ -9,6 +9,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797119628	msg	-	143	-	720000	dylan-2	claude-code
 1797119648	hook-digest	-	130	-	60000	-	claude-code
 1797119687	status	CS-053	0	-	89000	dylan-2	claude-code
@@ -225,3 +226,13 @@
 1797136195	hook-inbox	-	1	remote-unreachable	740000	dylan-martinez-1	claude-code
 1797136804	release	CS-078	0	-	133000	dylan-martinez-1	claude-code
 1797136437	hook-inbox	-	0	-	565000	dylan-martinez-1	claude-code
+1797178440	status	-	0	-	66000	-	claude-code
+1797135551	next	-	0	-	94000	dylan-martinez-1	claude-code
+1797135657	claim	CS-078	0	-	29000	dylan-martinez-1	claude-code
+1797135686	inbox	-	0	-	40000	dylan-martinez-1	claude-code
+1797135744	hook-tick	-	130	-	60000	dylan-martinez-1	claude-code
+1797135874	hook-pr-sync	CS-078	130	-	180000	dylan-martinez-1	claude-code
+1797135874	hook-heartbeat	CS-078	143	-	180000	dylan-martinez-1	claude-code
+1797135894	status	-	0	-	207000	dylan-martinez-1	claude-code
+1797135754	next	-	0	-	366000	dylan-martinez-1	claude-code
+1797136178	hook-pr-sync	CS-078	130	-	180000	dylan-martinez-1	claude-code
