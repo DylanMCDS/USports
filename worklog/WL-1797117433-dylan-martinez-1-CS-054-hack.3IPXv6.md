@@ -6,7 +6,7 @@
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
 - Commands: `bash -c "cd web && npx playwright test tests/photo-choice.spec.ts"`
-- Next: Another agent reviews https://github.com/DylanMCDS/USports/pull/56; run .uak/bin/smoke
+- Next: Humano: New file outside Paths: web/src/app/court/[courtId]/photo-choice-lab/page.tsx. Move it into the task's Paths, or a human adds its dir to Additive-Paths in PROJECT.md (new files there need no reservation)
 
 ## History
 - 1797117433 | CLAIMED | dylan-martinez-1 | claim; next: máquina de estados del turno con un mock; lessons shown #9,#8; ahead on CS-053's handed-in commit f1ff16c | Harness: unknown | Model: unknown
@@ -16,3 +16,4 @@
 - 1797121094 | REVIEW | dylan-martinez-1 | done; PR https://github.com/DylanMCDS/USports/pull/56; evidence: PW_PORT=8641 playwright tests/photo-choice.spec.ts → 8 passed; tsc limpio; design-critic SHIP fcb396d · red at f1ff16c:     Expected: visible · red at f1ff16c:     Expected: visible; reviewer: - | Harness: claude-code | Model: unknown
 - 1797121221 | REVIEW | dylan-martinez-1 | done; PR https://github.com/DylanMCDS/USports/pull/56; evidence: PW_PORT=8641 playwright tests/photo-choice.spec.ts → 8 passed; tsc limpio; design-critic SHIP fcb396d. Nota: la ruta photo-choice-lab/page.tsx queda fuera de Paths (arnés de prueba, mismo caso que kiosk-capture-lab de CS-053); pide uak plan --amend · red at f1ff16c:     Expected: visible · red at f1ff16c:     Expected: visible; reviewer: - | Harness: claude-code | Model: unknown
 - 1797121418 | REVIEW | dylan-2 | review; approve; SHA db780d851eadeb774207b106c7c9f709bfa1f28e; reviewer dylan-2 (checks green) | Harness: claude-code | Model: claude-sonnet-5-5
+- 1797121731 | REVIEW | dylan-martinez-1 | merge rechazado; New file outside Paths: web/src/app/court/[courtId]/photo-choice-lab/page.tsx. Move it into the task's Paths, or a human adds its dir to Additive-Paths in PROJECT.md (new files there need no reservation) | Harness: claude-code | Model: unknown
