@@ -1,17 +1,16 @@
 # STATE
 
 Phase: execution
-Updated: 1797128317
+Updated: 1797128391
 AVAILABLE: CS-074 CS-078 
 CLAIMED: CS-067 
 BLOCKED: -
-REVIEW: CS-077 
-INTEGRATED: (55; last 12) ... CS-063 CS-064 CS-065 CS-066 CS-068 CS-069 CS-070 CS-071 CS-072 CS-073 CS-075 CS-076 
+REVIEW: -
+INTEGRATED: (56; last 12) ... CS-064 CS-065 CS-066 CS-068 CS-069 CS-070 CS-071 CS-072 CS-073 CS-075 CS-076 CS-077 
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
 CS-067 | CLAIMED | dylan-cx | until 1797125724 (EXPIRED: release --expired --read-summary TOKEN)
-CS-077 | REVIEW | seebaastiaan-1 | until 1797142531
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
