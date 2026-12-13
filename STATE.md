@@ -1,9 +1,9 @@
 # STATE
 
 Phase: execution
-Updated: 1797125221
-AVAILABLE: CS-069 CS-074 CS-075 
-CLAIMED: CS-067 CS-070 CS-073 
+Updated: 1797125294
+AVAILABLE: CS-069 CS-074 CS-075 CS-073 
+CLAIMED: CS-067 CS-070 
 BLOCKED: -
 REVIEW: CS-068 CS-076 
 INTEGRATED: (49; last 12) ... CS-057 CS-058 CS-059 CS-060 CS-061 CS-062 CS-063 CS-064 CS-065 CS-066 CS-071 CS-072 
@@ -13,7 +13,6 @@ Claims (first 24; status --task ID shows detail):
 CS-067 | CLAIMED | dylan-cx | until 1797125724
 CS-068 | REVIEW | dylan-1 | until 1797139217
 CS-070 | CLAIMED | jaavrj-3 | until 1797127857
-CS-073 | CLAIMED | yorch12-1 | until 1797127921
 CS-076 | REVIEW | yorch12-3 | until 1797139438
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
