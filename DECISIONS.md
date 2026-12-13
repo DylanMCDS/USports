@@ -121,3 +121,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797173887 | plan | Seebaastiaan/Seebaastiaan | tasks added: CS-079 | Why: backlog without PR (Plan-Channel: claims)
 - 1797173971 | plan --amend | Seebaastiaan/Seebaastiaan | amended: CS-079 Paths: web/src/app/court/[courtId]/mirror/, web/src/components/mirror/, web/tests/mirror.spec.ts, web/package.json, web/package-lock.json → web/src/app/court/[courtId]/mirror/, web/src/components/mirror/, web/tests/mirror.spec.ts; | Why: scope or criteria fixed before review
 - 1797175534 | CS-079 | MediaPipe por CDN fijo, sin tocar lockfile (OWNERS: lockfile del orquestador) | Why: el humano eligió CDN; no bloquea al orquestador
+- 1797198105 | deadline freeze/event/1797184800 | FREEZE_DEMO_FIXES_ONLY | New claims only with Freeze-Allowed: yes; respect authorization.
