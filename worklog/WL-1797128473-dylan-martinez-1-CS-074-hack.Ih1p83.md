@@ -1,14 +1,15 @@
 # worklog/WL-1797128473-dylan-martinez-1-CS-074-hack.Ih1p83.md · CS-074
 
 ## Live summary
-- Done: half_court opcional en schema, pydantic, zod, live.py y liveBuffer
+- Done: Verify exit 0: worker pytest test_live_half_court+test_live+test_contracts; web vitest liveBuffer+schema-sync; worker suite completa 239 passed · red at d4b97c5: >       assert half and all(c["half_court"] is True for c in half)
 - Decision: se manda junto con players[]; sin campo la TV usa false
 - Why: compatibilidad con TVs/workers viejos
 - Failing: ninguno
 - Commands: Verify exit 0; worker pytest 239 passed
-- Next: uak done y wait
+- Next: Another agent reviews https://github.com/DylanMCDS/USports/pull/70; run .uak/bin/smoke
 
 ## History
 - 1797128473 | CLAIMED | dylan-martinez-1 | claim; next: agregar el campo al esquema JSON y correr `schema-sync`.; lessons shown #9,#8,#3 | Harness: unknown | Model: unknown
 - 1797128671 | CLAIMED | dylan-martinez-1 | heartbeat; lease until 1797131371 | Harness: claude-code | Model: unknown
 - 1797128953 | CLAIMED | dylan-martinez-1 | checkpoint; next: uak done y wait | Harness: claude-code | Model: unknown
+- 1797129014 | REVIEW | dylan-martinez-1 | done; PR https://github.com/DylanMCDS/USports/pull/70; evidence: Verify exit 0: worker pytest test_live_half_court+test_live+test_contracts; web vitest liveBuffer+schema-sync; worker suite completa 239 passed · red at d4b97c5: >       assert half and all(c["half_court"] is True for c in half); reviewer: - | Harness: claude-code | Model: unknown
