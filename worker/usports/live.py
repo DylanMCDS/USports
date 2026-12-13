@@ -105,6 +105,8 @@ class LiveWorker:
         self.last_latency_ms: int | None = None
         self._buffer: deque[_Sample] = deque()
         self._identities: dict[int, dict] = {}
+        self._latched: set[int] = set()  # tids ya confirmados por la escena (CS-068)
+        self._chunks_n = 0
         self._guest_n = 0
         self._checkin_key: frozenset = frozenset()
         self._announced: list[dict] | None = None
@@ -197,9 +199,13 @@ class LiveWorker:
             return None
         tracks, b0 = self._tracks()
         self._update_roster(tracks, b0)
+        in_buffer = {p.track_id for f in tracks.frames for p in f.players}
+        self._latched &= in_buffer  # sin detecciones por más de buffer_s: vuelve a exigir CONFIRM_S
+        kw = {"keep_tids": frozenset(self._latched)} if self._latched else {}
         scene = self.scene_fn(
-            tracks, self.calibration, self._identities, court_id=self.court_id, session_id=None, mode="live"
+            tracks, self.calibration, self._identities, court_id=self.court_id, session_id=None, mode="live", **kw
         )
+        self._latched |= {p.track_id for p in scene.players}
         lo, hi = win * self.window_s, (win + 1) * self.window_s
         frames = []
         for f in scene.frames:
@@ -218,6 +224,15 @@ class LiveWorker:
         return CourtSceneChunk.model_validate(data)
 
     # --- roster en vivo ----------------------------------------------------------
+    def _rematch_due(self, checkins: list[dict] | None) -> bool:
+        """Cada PLAYERS_EVERY chunks: ¿hay invitados y check-ins elegibles sin track asignado?"""
+        if self._chunks_n % PLAYERS_EVERY or not checkins:
+            return False
+        if all(v.get("is_registered") for v in self._identities.values()):
+            return False
+        used = {v.get("player_code") for v in self._identities.values() if v.get("is_registered")}
+        return any(roster._eligible(c) and c.get("player_code") not in used for c in checkins)
+
     def _update_roster(self, tracks: Tracks, b0: float) -> bool:
         """Identifica tracks nuevos y re-empareja cuando cambian los check-ins. True si cambió alguna identidad."""
         try:
@@ -231,8 +246,11 @@ class LiveWorker:
                 (c.get("player_code"), bool(c.get("checked_in")), bool(c.get("session_active", True))) for c in checkins
             )
         tids = {p.track_id for f in tracks.frames for p in f.players}
+        for dead in set(self._identities) - tids:  # track muerto: suelta su identidad y su player_code
+            del self._identities[dead]
         new = tids - set(self._identities)
-        if not new and key == self._checkin_key:
+        self._chunks_n += 1
+        if not new and key == self._checkin_key and not self._rematch_due(checkins):
             return False
         if checkins is None:
             checkins = []

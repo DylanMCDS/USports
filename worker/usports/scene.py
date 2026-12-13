@@ -163,7 +163,9 @@ def _torso_heading(kp, hom: court_mod.Homography) -> float | None:
     return math.atan2(pick[0], pick[1])  # escena: dx_e = y_m, dy_e = x_m
 
 
-def _track_data(tracks: Tracks, tid: int, hom: court_mod.Homography, aspect: float, n_frames: int) -> _Track | None:
+def _track_data(
+    tracks: Tracks, tid: int, hom: court_mod.Homography, aspect: float, n_frames: int, keep: bool = False
+) -> _Track | None:
     fps = float(tracks.fps)
     samples = metrics._extract(tracks, [tid])
     if not samples:
@@ -176,7 +178,7 @@ def _track_data(tracks: Tracks, tid: int, hom: court_mod.Homography, aspect: flo
         for s, (x, y) in zip(samples, hom.to_court(uv)):
             s.x, s.y = float(x), float(y)
     inside = hom.court.inside([s.x for s in samples], [s.y for s in samples])
-    if inside.sum() / fps < CONFIRM_S - 1e-6:
+    if not keep and inside.sum() / fps < CONFIRM_S - 1e-6:  # `keep` (modo vivo): ya confirmado, basta una muestra
         return None
     samples = metrics._reject_outliers(samples)
     segs: list[list] = []
@@ -290,10 +292,12 @@ def build_scene(
     court_id: str = "court",
     session_id: str | None = None,
     mode: str = "replay",
+    keep_tids: frozenset | set = frozenset(),
 ) -> CourtScene:
     """Escena de cancha a 10 fps con todos los tracks confirmados (>= 2 s en cancha).
 
-    `identities`: {track_id: ScenePlayer | dict} (CS-022). Un track sin identidad sale como invitado neutro."""
+    `identities`: {track_id: ScenePlayer | dict} (CS-022). Un track sin identidad sale como invitado neutro.
+    `keep_tids` (modo vivo, CS-068): tracks ya confirmados; no se les exige CONFIRM_S, solo una muestra en el búfer."""
     identities = identities or {}
     hom = court_mod.homography(calibration)
     ct = hom.court
@@ -304,7 +308,7 @@ def build_scene(
     tids = sorted({p.track_id for f in tracks.frames for p in f.players})
     data: dict[int, _Track] = {}
     for tid in tids:
-        td = _track_data(tracks, tid, hom, aspect, n_frames)
+        td = _track_data(tracks, tid, hom, aspect, n_frames, keep=tid in keep_tids)
         if td is not None:
             data[tid] = td
 
