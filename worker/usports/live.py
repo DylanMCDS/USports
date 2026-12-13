@@ -1,7 +1,9 @@
 """CS-027: worker casi en vivo. Cuadros → tracking persistente → `court_scene_chunk` por Realtime.
 
-- Un solo tracker para toda la corrida (ByteTrack con `persist=True`): los `track_id` no se reinician entre ventanas
-  y no se re-une nada por ventana (sin `stitch_ids`), así un jugador conserva su id.
+- Un solo tracker para toda la corrida (ByteTrack con `persist=True`): los `track_id` no se reinician entre ventanas.
+- No se usa `stitch_ids` por ventana, pero sí un alias (CS-069): si ByteTrack cambia el id, el id crudo nuevo se
+  publica como el track confirmado que se perdió hace a lo más `REID_S` y a `REID_DIST` de ahí, y hereda su identidad
+  y confirmación. Solo si es el único candidato: ante dos personas que se cruzan sale un track nuevo.
 - Cada ventana de `window_s` arma la escena (CS-021) sobre un búfer en memoria de los últimos `buffer_s` segundos
   (la escena solo confirma tracks con 2 s en cancha) y publica solo los cuadros de la ventana nueva.
 - Si el cómputo de una ventana tarda más que la ventana, sube el stride (se saltan cuadros) en vez de encolar.
@@ -37,6 +39,8 @@ MAX_STRIDE = 8
 TARGET_LOAD = 0.8  # fracción de la ventana que puede usar el cómputo
 LOW_LOAD = 0.35  # por debajo, se baja el stride
 PLAYERS_EVERY = 5  # re-envía players[] cada N chunks para TVs que se conectan tarde
+REID_S = 2.0  # segundos máximos sin ver un track para que un id nuevo lo herede
+REID_DIST = 0.10  # distancia máxima entre puntos de pies (imagen normalizada)
 
 
 def topic(court_id: str) -> str:
@@ -107,6 +111,8 @@ class LiveWorker:
         self._identities: dict[int, dict] = {}
         self._latched: set[int] = set()  # tids ya confirmados por la escena (CS-068)
         self._chunks_n = 0
+        self._alias: dict[int, int] = {}  # id crudo de ByteTrack -> track_id publicado (CS-069)
+        self._feet: dict[int, tuple[float, float, float]] = {}  # track_id publicado -> (t, u, v)
         self._guest_n = 0
         self._checkin_key: frozenset = frozenset()
         self._announced: list[dict] | None = None
@@ -157,9 +163,42 @@ class LiveWorker:
                     keypoints=_norm_kps(p.keypoints, w, h) if has_kp else None,
                 )
             )
+        players = self._reid(t, players)
         self._buffer.append(_Sample(t, TrackFrame(t=round(t, 4), players=players), image))
         while self._buffer and self._buffer[0].t < t - self.buffer_s:
             self._buffer.popleft()
+
+    def _reid(self, t: float, players: list[TrackPlayer]) -> list[TrackPlayer]:
+        """Aplica el alias de ids crudos antes de guardar: escena, roster y presencia ven un solo `track_id`."""
+        feet = {p.track_id: (p.bbox[0] + p.bbox[2] / 2, p.bbox[1] + p.bbox[3]) for p in players}
+        visible: set[int] = set()
+        new: list[int] = []
+        for raw in sorted(feet, key=lambda r: (self._alias.get(r, r) != r, r)):  # los ids sin alias mandan
+            if raw not in self._alias:
+                new.append(raw)
+                continue
+            if self._alias[raw] in visible:  # su track sigue en cuadro: eran dos personas
+                self._alias[raw] = raw
+            visible.add(self._alias[raw])
+        lost = [
+            tid
+            for tid, (seen_t, _, _) in self._feet.items()
+            if tid in self._latched and tid not in visible and t - seen_t <= REID_S + 1e-9
+        ]
+        near = {
+            raw: [tid for tid in lost if math.dist(feet[raw], self._feet[tid][1:]) <= REID_DIST] for raw in new
+        }
+        for raw, candidates in near.items():
+            unique = len(candidates) == 1 and sum(candidates[0] in c for c in near.values()) == 1
+            self._alias[raw] = candidates[0] if unique else raw
+            if unique:
+                log.info("reid crudo=%s track=%s", raw, candidates[0])
+        out = []
+        for p in players:
+            tid = self._alias[p.track_id]
+            self._feet[tid] = (t, *feet[p.track_id])
+            out.append(p if tid == p.track_id else p.model_copy(update={"track_id": tid}))
+        return out
 
     # --- cierre de ventana -------------------------------------------------------
     def _close(self, win: int, first_capture: float, busy: float) -> int:
