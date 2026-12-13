@@ -1,7 +1,7 @@
 # STATE
 
-Phase: execution
-Updated: 1797179037
+Phase: feature freeze; authorized fixes, rehearsal and submission only
+Updated: 1797198018
 AVAILABLE: -
 CLAIMED: -
 BLOCKED: -
