@@ -6,7 +6,7 @@
 - Why: compatibilidad con TVs/workers viejos
 - Failing: ninguno
 - Commands: Verify exit 0; worker pytest 239 passed
-- Next: Humano: Could not clone the current base
+- Next: Humano: Shared resource/CI needs a human: contracts/court_scene.schema.json
 
 ## History
 - 1797128473 | CLAIMED | dylan-martinez-1 | claim; next: agregar el campo al esquema JSON y correr `schema-sync`.; lessons shown #9,#8,#3 | Harness: unknown | Model: unknown
@@ -16,3 +16,4 @@
 - 1797129787 | REVIEW | dylan-4 | review; approve; SHA 2511d87371b619e3052dd489cc159d9d6ef96e20; reviewer dylan-4 (checks green) | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797129816 | REVIEW | dylan-martinez-1 | heartbeat; lease until 1797144216 | Harness: claude-code | Model: unknown
 - 1797130280 | REVIEW | dylan-martinez-1 | merge rechazado; Could not clone the current base | Harness: claude-code | Model: unknown
+- 1797131590 | REVIEW | dylan-martinez-1 | merge rechazado; Shared resource/CI needs a human: contracts/court_scene.schema.json | Harness: claude-code | Model: claude-sonnet-5-5
