@@ -1,11 +1,11 @@
 # seebaastiaan-1
 Agent: seebaastiaan-1
 Started: 1797126897
-Events: 6
-Events-Since-Checkpoint: 4
-Checkpoints: 1
+Events: 7
+Events-Since-Checkpoint: 0
+Checkpoints: 2
 Sessions: 2
-Last-Checkpoint: 1797127438
+Last-Checkpoint: 1797175534
 Human: Seebaastiaan
 Last-Session: seebaastiaan-1-1797173989
-Updated: 1797173991
+Updated: 1797175534
