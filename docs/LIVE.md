@@ -7,7 +7,7 @@ por Supabase Realtime. La TV (`/court/[courtId]/tv`, CS-026) la anima con un bú
 
 ## Dónde corre
 
-En la Mac o en una PC junto a la cancha, **no en Vercel**: el tracking necesita GPU (MPS/CUDA) y un proceso que
+En la Mac o en una PC junto a la cancha, **no en el servidor web (Render)**: el tracking necesita GPU (MPS/CUDA) y un proceso que
 viva todo el partido. Basta con salida a internet hacia Supabase; no abre puertos.
 
 ## Cámara recomendada
@@ -46,7 +46,7 @@ cd worker && uv run python scripts/court_live.py --court demo-court --source rts
 Opciones: `--imgsz 640` (más bajo = más rápido) y `--dry-run` (no publica; solo imprime cada chunk).
 Necesita `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en `worker/.env`. Se detiene con Ctrl+C.
 
-Cada chunk deja una línea en el log con `seq`, jugadores, latencia y stride: sirve para revisar la cámara.
+Cada chunk deja una línea en el log (CS-072): cómo leerla está en «Prueba en vivo».
 
 ## Cómo funciona
 
@@ -96,3 +96,87 @@ cd worker && uv run pytest -q tests/test_live.py
 ```
 
 Usan una cámara sintética, un tracker falso con ids estables y un publicador en memoria, sin red ni modelos.
+
+## Prueba en vivo
+
+Guion para probar con una persona real antes de la demo.
+
+### Dónde correrlo
+
+- En la Mac (MPS) se procesan más cuadros.
+- En una laptop con solo CPU no subas `--imgsz`: sube el stride y el tracker ve menos cuadros.
+- Si `stride` llega a 8 (`MAX_STRIDE`), prueba `--imgsz 480`.
+
+### Cámara
+
+- DroidCam aparece como una webcam: `--source` lleva su índice (`0`, `1`, `2`…). Prueba con `--dry-run` hasta que
+  `detectados` reaccione cuando alguien entra en cuadro.
+- El worker no fija la resolución: elígela en DroidCam y no la cambies después de calibrar.
+- Solo un programa a la vez puede usar la cámara: cierra las apps y pestañas que la tengan abierta.
+
+### Calibración
+
+1. Mide el área con cinta. Nunca uses medidas supuestas.
+2. Guarda `width_m` y `length_m` medidos en `courts.calibration` de la cancha. La página de ajustes no los pide:
+   conserva los guardados y, si no hay, usa 15 × 14 m.
+3. En `/court/demo-court/setup` marca las esquinas en este orden: `baseline_left`, `baseline_right`,
+   `halfline_right`, `halfline_left`.
+4. No agregues margen: `Court.inside` ya acepta 1.5 m por fuera.
+5. Reinicia el worker: lee la calibración solo al arrancar.
+
+### Antes de empezar
+
+1. Cierra las sesiones viejas de la cancha. El worker lee todas las `checked_in`/`recording`, sin límite de tiempo,
+   y compiten en el emparejamiento por ropa. En el editor SQL de Supabase (afecta todas las activas de esa cancha):
+
+   ```sql
+   update public.sessions set status = 'failed', ended_at = now()
+   where court_id = 'demo-court' and status in ('checked_in', 'recording');
+   ```
+
+2. Haz **un solo** check-in por QR, ya con la ropa que llevarás en cancha.
+3. Arranca el worker guardando el log fuera del repositorio:
+
+   ```bash
+   cd worker && uv run python scripts/court_live.py --court demo-court --source 0 2>&1 | tee ~/usports-live.log
+   ```
+
+### Cómo leer la bitácora
+
+```
+chunk seq=4 cuadros=10 jugadores=1 detectados=7:9/11 publicados=7 identidad=7:USP-0001 stride=2 latencia=1200ms
+match track=7 puntajes=USP-0001:0.812 mejor=0.812 paso=si asignado=USP-0001
+```
+
+(Valores de ejemplo.)
+
+| Campo | Qué dice |
+|---|---|
+| `detectados` | Por id del tracker: en cuántos cuadros trackeados de la ventana salió (`7:9/11`). |
+| `publicados` | Ids que van en el chunk, es decir, los que la TV dibuja. |
+| `identidad` | `player_code`, `Jugador_N` (invitado) o `sin-identidad`. |
+| `match track=` | Puntajes de `usports.roster` contra cada check-in. `paso=no`: no llegó a `MIN_MATCH_SCORE`. |
+
+- En `detectados` pero no en `publicados`: el track aún no cumple `CONFIRM_S` (2 s dentro de la cancha, sobre los
+  últimos `BUFFER_S` = 3 s), o sus pies quedan fuera del área calibrada.
+- Ni en `detectados`: la cámara no lo ve (encuadre, luz, distancia).
+- `puntajes=-`: no se leyó ningún check-in elegible.
+- Las líneas `match` salen solo cuando aparece un id nuevo o cambian los check-ins.
+
+### Criterio de aprobado
+
+El jugador sale en ≥ 90 % de los chunks mientras está dentro, con un solo nombre, igual en la etiqueta 3D y en el
+marcador. Para contar, con su código en lugar de `USP-0001`:
+
+```bash
+grep -c ' chunk seq=' ~/usports-live.log                      # chunks
+grep ' chunk seq=' ~/usports-live.log | grep -c ':USP-0001'   # chunks con el jugador
+```
+
+Cuenta solo el tramo en que estuvo dentro (desde su primera aparición hasta que sale).
+
+### Qué revisar en la TV
+
+La TV no escribe nada en la consola. Abre las herramientas del navegador → Red → WS → Mensajes y busca los
+mensajes `chunk`: `seq` debe crecer de 1 en 1 y `players` debe traer al jugador (llega al cambiar alguien y cada
+5 chunks).
