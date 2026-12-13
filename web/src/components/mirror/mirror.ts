@@ -33,6 +33,9 @@ const SWAP: [CourtPoseKey, CourtPoseKey][] = [
   ["hipLAbd", "hipRAbd"],
   ["kneeL", "kneeR"],
 ];
+/** Inclinación máxima hacia adelante del torso y la cabeza en el espejo (rad). */
+export const MAX_LEAN = 0.5;
+
 const FLIP: CourtPoseKey[] = ["yaw", "spineTwist", "headYaw", "headTilt"];
 
 /**
@@ -46,6 +49,9 @@ export function mirrorPose(p: LiftedPose): LiftedPose {
     m[b] = p[a];
   }
   for (const k of FLIP) m[k] = p[k] === 0 ? 0 : -p[k];
+  // del 2D no se distingue un torso inclinado hacia la cámara de uno corto (sentado, muy cerca): tope de ~30°
+  m.spineFwd = Math.min(m.spineFwd, MAX_LEAN);
+  m.headFwd = Math.min(m.headFwd, MAX_LEAN);
   return m;
 }
 

@@ -9,6 +9,7 @@ import { lift, REST, type LiftedPose } from "./lift";
 import { mirrorPose, placeOnCourt, STAGE, toJoints } from "./mirror";
 import { Tracker } from "./tracker";
 import { clothColors } from "./cloth";
+import { MirrorEngine } from "./engine";
 
 describe("landmarks", () => {
   it("blazepose_maps_to_coco17", () => {
@@ -167,5 +168,68 @@ describe("cloth", () => {
     const noShoulders = [...kp];
     noShoulders[5] = [0.62, 0.3, 0.1];
     expect(clothColors({ data, width: w, height: h }, noShoulders).top).toBeNull();
+  });
+});
+
+/** 33 landmarks de una persona de pie de frente, centrada en `cx`; `lower` = visibilidad de caderas, rodillas y tobillos. */
+function standing(cx: number, { lower = 0.95, torso = 0.3 }: { lower?: number; torso?: number } = {}) {
+  const lm = Array.from({ length: 33 }, () => ({ x: cx, y: 0.5, visibility: 0.05 }));
+  const set = (i: number, x: number, y: number, v = 0.95) => (lm[i] = { x, y, visibility: v });
+  const sh = 0.2;
+  set(0, cx, sh - 0.1);
+  set(2, cx + 0.01, sh - 0.11);
+  set(5, cx - 0.01, sh - 0.11);
+  set(7, cx + 0.025, sh - 0.1);
+  set(8, cx - 0.025, sh - 0.1);
+  set(11, cx + 0.06, sh);
+  set(12, cx - 0.06, sh);
+  set(13, cx + 0.07, sh + 0.13);
+  set(14, cx - 0.07, sh + 0.13);
+  set(15, cx + 0.07, sh + 0.25);
+  set(16, cx - 0.07, sh + 0.25);
+  set(23, cx + 0.04, sh + torso, lower);
+  set(24, cx - 0.04, sh + torso, lower);
+  set(25, cx + 0.045, sh + torso + 0.2, lower);
+  set(26, cx - 0.045, sh + torso + 0.2, lower);
+  set(27, cx + 0.045, sh + torso + 0.4, lower);
+  set(28, cx - 0.045, sh + torso + 0.4, lower);
+  return lm;
+}
+
+describe("engine", () => {
+  const colors = [{ top: "#ff0000", bottom: "#000000" }, { top: "#00ff00", bottom: "#000000" }];
+
+  it("duplicate_detections_collapse_to_one", () => {
+    const e = new MirrorEngine();
+    for (let f = 0; f < 10; f++) {
+      const t = f / 15;
+      // MediaPipe a veces devuelve a la misma persona dos veces, casi encimada
+      e.ingest([standing(0.5), standing(0.53 + 0.01 * Math.sin(f))], t, { aspect: 16 / 9, colors });
+    }
+    expect(e.people.size).toBe(1);
+    // dos personas de verdad, lado a lado, siguen siendo dos
+    const two = new MirrorEngine();
+    for (let f = 0; f < 10; f++) two.ingest([standing(0.3), standing(0.7)], f / 15, { aspect: 16 / 9, colors });
+    expect(two.people.size).toBe(2);
+  });
+
+  it("upper_body_only_stands_still", () => {
+    // sentado frente a la laptop: caderas y piernas tapadas (MediaPipe las inventa con poca visibilidad) y torso corto
+    const e = new MirrorEngine();
+    for (let f = 0; f < 10; f++) e.ingest([standing(0.5, { lower: 0.4, torso: 0.12 })], f / 15, { aspect: 16 / 9, colors });
+    const [p] = [...e.people.values()];
+    expect(p).toBeDefined();
+    expect(Math.abs(p.pose.spineFwd)).toBeLessThan(0.15);
+    for (const k of ["hipLFwd", "hipRFwd", "kneeL", "kneeR", "rootY"] as const) expect(p.pose[k]).toBeCloseTo(REST[k], 5);
+  });
+});
+
+describe("mirror lean", () => {
+  it("mirror_caps_forward_lean", () => {
+    // del 2D no se distingue un torso inclinado hacia la cámara de uno corto: el espejo no se dobla más de ~30°
+    const m = mirrorPose({ ...REST, spineFwd: 1.2, headFwd: 0.7 });
+    expect(m.spineFwd).toBeLessThanOrEqual(0.5);
+    expect(m.headFwd).toBeLessThanOrEqual(0.5);
+    expect(mirrorPose({ ...REST, spineFwd: 0.3 }).spineFwd).toBeCloseTo(0.3);
   });
 });
