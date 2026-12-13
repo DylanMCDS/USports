@@ -259,6 +259,7 @@ class LiveWorker:
         stale = bool(players) and self.seq - self._announced_seq >= PLAYERS_EVERY
         if changed or stale:  # al entrar o cambiar alguien, y cada PLAYERS_EVERY chunks para TVs tardías
             data["players"] = players
+            data["half_court"] = scene.half_court
             self._announced, self._announced_seq = players, self.seq
         return CourtSceneChunk.model_validate(data)
 

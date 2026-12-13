@@ -396,6 +396,10 @@
           "items": {
             "$ref": "#/$defs/total"
           }
+        },
+        "half_court": {
+          "type": "boolean",
+          "description": "Opcional. Igual que half_court de la escena: la cámara solo ve media cancha. Sale junto con players[]; si falta, la TV asume false."
         }
       }
     },

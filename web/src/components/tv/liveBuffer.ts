@@ -16,6 +16,8 @@ export interface LiveBuffer {
   players: ScenePlayer[];
   totals: CourtScene["totals"];
   frames: SceneFrame[];
+  /** `half_court` del último chunk que lo trajo; sin el campo (worker viejo) se queda en false. */
+  halfCourt?: boolean;
   lastSeq: number | null;
 }
 
@@ -49,6 +51,7 @@ export function addChunk(buf: LiveBuffer, chunk: CourtSceneChunk): LiveBuffer {
     ...buf,
     players: mergeRoster(buf.players, chunk.players, keep),
     totals: chunk.totals ?? buf.totals,
+    halfCourt: chunk.half_court ?? buf.halfCourt,
     frames: keep,
     lastSeq: Math.max(buf.lastSeq ?? chunk.seq, chunk.seq),
   };
@@ -69,7 +72,7 @@ export function liveScene(buf: LiveBuffer): CourtScene {
     mode: "live",
     fps: 10,
     duration_s: frames.at(-1)?.t ?? 0,
-    half_court: false,
+    half_court: buf.halfCourt ?? false,
     estimated: true,
     method_notes: "Estimado por visión en vivo: solo posiciones y poses, sin guardar video.",
     players: buf.players,
