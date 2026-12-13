@@ -10,6 +10,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797119628	msg	-	143	-	720000	dylan-2	claude-code
 1797119648	hook-digest	-	130	-	60000	-	claude-code
 1797119687	status	CS-053	0	-	89000	dylan-2	claude-code
@@ -236,3 +237,12 @@
 1797135894	status	-	0	-	207000	dylan-martinez-1	claude-code
 1797135754	next	-	0	-	366000	dylan-martinez-1	claude-code
 1797136178	hook-pr-sync	CS-078	130	-	180000	dylan-martinez-1	claude-code
+1797178509	hook-digest	-	0	-	25000	-	claude-code
+1797178534	review	CS-079	0	-	27000	dylan-rev-1	claude-code
+1797178548	status	CS-079	0	-	1000	dylan-rev-1	claude-code
+1797178557	status	CS-079	0	-	43000	dylan-rev-1	claude-code
+1797178658	status	-	0	-	44000	-	claude-code
+1797178707	hook-digest	-	0	-	5000	-	claude-code
+1797178712	review	CS-079	3	review-locked	9000	dylan-4	claude-code
+1797178749	review	CS-079	3	head-moved	73000	dylan-rev-1	claude-code
+1797178826	dash	-	1	-	133466771	-	other
