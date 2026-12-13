@@ -1,12 +1,12 @@
 # worklog/WL-1797122072-dylan-cx-CS-067-hack.6geFCa.md · CS-067
 
 ## Live summary
-- Done: 281cc62 subido PR 73. Verify completo exit 0: 146 Vitest y 129 Playwright. Smoke y diseño automático OK.
-- Decision: App sin dependencias nuevas. Suite local con dos workers, pruebas aditivas para privacidad y cierre asíncrono de cámara.
-- Why: Conservar datos y contratos; evitar recortes, superposiciones y carreras de captura.
-- Failing: ESLint sin errores, aviso previo _decimals
-- Commands: bash -c "cd web && npx vitest run && npx playwright test"; bash .uak/bin/smoke
-- Next: Crítica visual y entrega al revisor del kit.
+- Done: 17c0538 en PR 73. Revisión visual SHIP 390/1280 y tsc correctos.
+- Decision: Marcador sincronizado con el fotograma fijo en repetición con movimiento reducido.
+- Why: La etiqueta 3D marcaba 13.6 y el panel seguía el reloj. Prueba reproducida en rojo antes del ajuste.
+- Failing: En 7fecf9f la prueba de reconexión leyó 4 de 5 antes del último evento de MediaRecorder. Se conserva station.spec.ts de main.
+- Commands: npx tsc --noEmit, design-lint --changed, Verify completo
+- Next: Completar Verify, smoke y entrega al revisor.
 
 ## History
 - 1797122072 | CLAIMED | dylan-cx | claim; next: auditar cada pantalla contra `DESIGN.md` y hacer una lista priorizada de arreglos; lessons shown #9,#8,#6 | Harness: codex | Model: gpt-6
@@ -17,3 +17,4 @@
 - 1797123039 | CLAIMED | dylan-cx | Paths extended: +web/tests/station.spec.ts · why: Verify 128/129. La prueba lee recorded antes del evento asíncrono stop del MediaRecorder al cerrar cámara. Añadir espera explícita del evento y vaciado de cola antes de las aserciones existentes sin cambiar la cámara. | Harness: codex | Model: gpt-6
 - 1797133377 | CLAIMED | dylan-cx | checkpoint; next: Crítica visual y entrega al revisor del kit. | Harness: codex | Model: gpt-6
 - 1797133601 | CLAIMED | dylan-cx | heartbeat; lease until 1797136301 | Harness: codex | Model: gpt-6
+- 1797133803 | CLAIMED | dylan-cx | checkpoint; next: Completar Verify, smoke y entrega al revisor. | Harness: codex | Model: gpt-6

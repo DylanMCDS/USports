@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797133601
+Updated: 1797133803
 AVAILABLE: CS-078 
 CLAIMED: CS-067 
 BLOCKED: -
@@ -10,15 +10,15 @@ INTEGRATED: (57; last 12) ... CS-065 CS-066 CS-068 CS-069 CS-070 CS-071 CS-072 C
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
-CS-067 | CLAIMED | dylan-cx | until 1797136301
+CS-067 | CLAIMED | dylan-cx | until 1797136503
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797126329 | plan | Seebaastiaan/Seebaastiaan | tasks added: CS-077 CS-078 | Why: backlog without PR (Plan-Channel: claims)
 - 1797126791 | CS-070 | sin cambio de forma | Why: solo semantica del roster
 - 1797127438 | CS-077 | body opcional, sin default en el contrato; el renderer usa blocky | Why: specs viejas siguen válidas y Claude no elige el cuerpo
 - 1797128953 | CS-074 | se manda junto con players[]; sin campo la TV usa false | Why: compatibilidad con TVs/workers viejos
 - 1797133377 | CS-067 | App sin dependencias nuevas. Suite local con dos workers, pruebas aditivas para privacidad y cierre asíncrono de cámara. | Why: Conservar datos y contrato
+- 1797133803 | CS-067 | Marcador sincronizado con el fotograma fijo en repetición con movimiento reducido. | Why: La etiqueta 3D marcaba 13.6 y el panel seguía el reloj. Prueba r
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
