@@ -152,3 +152,30 @@ def heatmap_seconds(x_m, y_m, court: Court, dt: float) -> np.ndarray:
     grid = np.zeros((HEAT_ROWS, HEAT_COLS))
     np.add.at(grid, (rows, cols), dt)
     return grid
+
+
+MIN_SIDE = 0.03  # lado mínimo del área, en fracción de la imagen
+
+
+def check_calibration(cal: CourtCalibration) -> list[str]:
+    """Avisos en español sobre una calibración sospechosa. Nunca lanza: avisa, no bloquea."""
+    try:
+        pts = [(float(c.x), float(c.y)) for c in cal.corners]
+        edges = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:] + pts[:1])]
+        turns = [u[0] * v[1] - u[1] * v[0] for u, v in zip(edges, edges[1:] + edges[:1])]
+        out = []
+        if not (all(t > 1e-9 for t in turns) or all(t < -1e-9 for t in turns)):
+            out.append("las 4 esquinas no forman un cuadrilátero convexo")
+        (x0, y0), (x1, y1), (x2, y2), (x3, y3) = pts
+        if not (y0 + y1 > y2 + y3 and x0 < x1 and x3 < x2):
+            out.append(
+                "el orden de las esquinas no es baseline_left, baseline_right, halfline_right, halfline_left "
+                "(línea de fondo abajo, izquierda a la izquierda)"
+            )
+        if any((dx * dx + dy * dy) ** 0.5 < MIN_SIDE for dx, dy in edges):
+            out.append("algún lado mide menos de 3 % de la imagen")
+        if cal.placeholder:
+            out.append("la calibración es placeholder: no se midió en la cancha real")
+        return out
+    except Exception as e:  # noqa: BLE001
+        return [f"no se pudo revisar la calibración ({e})"]
