@@ -1,7 +1,7 @@
 # worklog/WL-1797117433-dylan-martinez-1-CS-054-hack.3IPXv6.md · CS-054
 
 ## Live summary
-- Done: PW_PORT=8641 playwright tests/photo-choice.spec.ts → 8 passed; tsc limpio; design-critic SHIP fcb396d · red at f1ff16c:     Expected: visible · red at f1ff16c:     Expected: visible
+- Done: PW_PORT=8641 playwright tests/photo-choice.spec.ts → 8 passed; tsc limpio; design-critic SHIP fcb396d. Nota: la ruta photo-choice-lab/page.tsx queda fuera de Paths (arnés de prueba, mismo caso que kiosk-capture-lab de CS-053); pide uak plan --amend · red at f1ff16c:     Expected: visible · red at f1ff16c:     Expected: visible
 - Decision: Own branch and worktree
 - Why: Parallel work without touching the main checkout
 - Failing: No validation run yet
@@ -14,3 +14,4 @@
 - 1797121015 | CLAIMED | dylan-martinez-1 | heartbeat; lease until 1797123715 | Harness: claude-code | Model: unknown
 - 1797121015 | CLAIMED | dylan-martinez-1 | ahead: took in CS-053's 24cdd08 (redo 1)
 - 1797121094 | REVIEW | dylan-martinez-1 | done; PR https://github.com/DylanMCDS/USports/pull/56; evidence: PW_PORT=8641 playwright tests/photo-choice.spec.ts → 8 passed; tsc limpio; design-critic SHIP fcb396d · red at f1ff16c:     Expected: visible · red at f1ff16c:     Expected: visible; reviewer: - | Harness: claude-code | Model: unknown
+- 1797121221 | REVIEW | dylan-martinez-1 | done; PR https://github.com/DylanMCDS/USports/pull/56; evidence: PW_PORT=8641 playwright tests/photo-choice.spec.ts → 8 passed; tsc limpio; design-critic SHIP fcb396d. Nota: la ruta photo-choice-lab/page.tsx queda fuera de Paths (arnés de prueba, mismo caso que kiosk-capture-lab de CS-053); pide uak plan --amend · red at f1ff16c:     Expected: visible · red at f1ff16c:     Expected: visible; reviewer: - | Harness: claude-code | Model: unknown
