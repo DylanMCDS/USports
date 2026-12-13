@@ -157,7 +157,13 @@ function solidGeo(o: { hw: number; hd: number; y0: number; y1: number; n: number
     L.push(L[i - 1] + Math.hypot(x1 - x0, z1 - z0));
   }
   const uv = g.attributes.uv;
-  for (let i = 0; i <= segs; i++) for (let j = 0; j < ring; j++) uv.setX(i * ring + j, L[i] / L[segs]);
+  const yLo = o.y0 - grow;
+  const ySpan = o.y1 + grow - yLo;
+  for (let i = 0; i <= segs; i++)
+    for (let j = 0; j < ring; j++) {
+      const k = i * ring + j;
+      uv.setXY(k, L[i] / L[segs], Math.max(0, Math.min(1, (pos.getY(k) - yLo) / ySpan))); // v lineal en y, no por punto del perfil
+    }
   g.computeVertexNormals();
   return g;
 }
@@ -169,7 +175,7 @@ export function buildTemplate(spec: AvatarSpec, opts: BuildOptions): Template {
   const look = bodyLook(body, d.body.shoulder / 0.215);
   const { rig } = look;
   const blocky = body === "blocky";
-  const rim: RimUniforms = { uRimColor: { value: new THREE.Color("#ffd7a8") }, uRimK: { value: 0.5 } };
+  const rim: RimUniforms = { uRimColor: { value: new THREE.Color("#ffd7a8") }, uRimK: { value: 0.5 } }; // design-lint: ok · color de material 3D, no de UI
   const mats = new Set<THREE.Material>();
   const textures: THREE.Texture[] = [];
   const geos = new Set<THREE.BufferGeometry>();
@@ -194,11 +200,11 @@ export function buildTemplate(spec: AvatarSpec, opts: BuildOptions): Template {
   const shoeAcc = M(d.shoes.accent, "shoes");
   const soleCol = new THREE.Color(d.shoes.primary);
   const soleL = 0.2126 * soleCol.r + 0.7152 * soleCol.g + 0.0722 * soleCol.b;
-  soleCol.lerp(new THREE.Color(soleL > 0.6 ? "#9aa1ab" : "#ffffff"), soleL > 0.6 ? 0.25 : 0.62);
+  soleCol.lerp(new THREE.Color(soleL > 0.6 ? "#9aa1ab" : "#ffffff"), soleL > 0.6 ? 0.25 : 0.62); // design-lint: ok · color de material 3D, no de UI
   const soleM = M("#" + soleCol.getHexString(), "shoes");
-  const eyeM = M("#12100f", "face");
-  const white = M("#f4f1ea", "face");
-  const mouthM = M("#7a2e2e", "face");
+  const eyeM = M("#12100f", "face"); // design-lint: ok · color de material 3D, no de UI
+  const white = M("#f4f1ea", "face"); // design-lint: ok · color de material 3D, no de UI
+  const mouthM = M("#7a2e2e", "face"); // design-lint: ok · color de material 3D, no de UI
 
   const T = look.torso;
 
@@ -239,7 +245,7 @@ export function buildTemplate(spec: AvatarSpec, opts: BuildOptions): Template {
     textures.push(printTex);
     const dec = mesh(
       solidGeo({ ...T, hole, grow: 0.004 }),
-      M("#ffffff", "top", { map: printTex, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+      M("#ffffff", "top", { map: printTex, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), // design-lint: ok · color de material 3D, no de UI
       "top-print",
     );
     dec.material.userData.fade = true;
@@ -340,7 +346,7 @@ export function buildTemplate(spec: AvatarSpec, opts: BuildOptions): Template {
       const shin = add(knee, mesh(limbGeo(body, LR * 0.9 + 0.012, rig.shin - 0.04, 0.02), botM, `bottom-${d.bottom.type}-shin`));
       shin.position.y = 0;
       if (d.bottom.cuff) {
-        const cuff = add(knee, mesh(limbGeo(body, LR * 0.9 + 0.016, 0.04), M(d.bottom.stripe ?? "#ffffff", "bottom")));
+        const cuff = add(knee, mesh(limbGeo(body, LR * 0.9 + 0.016, 0.04), M(d.bottom.stripe ?? "#ffffff", "bottom"))); // design-lint: ok · color de material 3D, no de UI
         cuff.position.y = -rig.shin + 0.08;
       }
     }
@@ -381,10 +387,10 @@ export function buildTemplate(spec: AvatarSpec, opts: BuildOptions): Template {
   }
 
   // --- balón
-  const ballTex = ballTexture(opts.ballColor ?? "#e8631b");
+  const ballTex = ballTexture(opts.ballColor ?? "#e8631b"); // design-lint: ok · color de material 3D, no de UI
   if (ballTex) textures.push(ballTex);
   const ballMat = new THREE.MeshToonMaterial({
-    color: ballTex ? "#ffffff" : (opts.ballColor ?? "#e8631b"),
+    color: ballTex ? "#ffffff" : (opts.ballColor ?? "#e8631b"), // design-lint: ok · color de material 3D, no de UI
     map: ballTex ?? undefined,
     gradientMap: toonGradient(),
   });
@@ -572,7 +578,7 @@ function buildHeadGear(gear: THREE.Group, d: AvatarDescriptor, look: BodyLook, k
       for (const s of [-1, 1]) {
         const ring = add(gl, mesh(new THREE.TorusGeometry(0.03, 0.0045, 8, 22), fm));
         ring.position.set(s * 0.04, 0, 0);
-        const lens = add(gl, mesh(new THREE.CircleGeometry(0.0285, 18), M("#8fb7ff", "acc", { transparent: true, opacity: 0.3, side: THREE.DoubleSide })));
+        const lens = add(gl, mesh(new THREE.CircleGeometry(0.0285, 18), M("#8fb7ff", "acc", { transparent: true, opacity: 0.3, side: THREE.DoubleSide }))); // design-lint: ok · color de material 3D, no de UI
         lens.position.set(s * 0.04, 0, 0.001);
         const temple = add(gl, mesh(rbox(0.004, 0.004, 0.2, 0.001), fm));
         temple.position.set(s * 0.071, 0, -0.095);

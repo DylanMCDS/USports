@@ -48,8 +48,8 @@ export default function BodyChoice({ value, onChange, disabled, className }: Bod
           aria-pressed={b === value}
           data-body={b}
           onClick={() => onChange(b)}
-          className={`min-h-11 min-w-28 rounded-control px-5 text-body font-bold disabled:cursor-not-allowed disabled:opacity-60 transition-colors duration-150 ${
-            b === value ? "bg-accent text-accent-ink" : "text-text hover:bg-line"
+          className={`min-h-11 min-w-28 rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent px-5 text-body font-bold disabled:cursor-not-allowed disabled:opacity-60 transition-colors duration-150 ${
+            b === value ? "bg-text text-bg" : "text-text hover:bg-line"
           }`}
         >
           {LABEL[b]}
