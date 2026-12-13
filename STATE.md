@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797120220
+Updated: 1797120345
 AVAILABLE: CS-067 
 CLAIMED: CS-054 
 BLOCKED: -
@@ -16,11 +16,11 @@ CS-066 | REVIEW | dylan-cx | until 1797133905
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797115418 | plan --amend | Dylan-Martinez/Dylan-Martinez | amended: CS-053 Paths: web/src/components/kiosk-capture/, web/src/components/checkin/CameraStep.tsx, web/tests/kiosk-c
 - 1797116426 | CS-053 | Env Supabase falso solo al correr Verify; getUserMedia rechazado en el test de permiso denegado | Why: worktree sin .env.local; launchOptions no va en descr
 - 1797118539 | plan | Dylan-Martinez/Dylan-Martinez | tasks added: CS-066 CS-067 | Why: backlog without PR (Plan-Channel: claims)
 - 1797119319 | CS-066 | Geometría y textura propias, sin descargas. Reloj independiente de imagen. | Why: Conservar API, repetición y accesibilidad
 - 1797119351 | plan --amend | Dylan-Martinez/Dylan-Martinez | amended: CS-066 | Why: scope or criteria fixed before review
+- 1797120345 | deadline lease/CS-054/1797120133 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
