@@ -25,8 +25,11 @@ function Scene({ spec, pose, revealRef, onReady }: Required<Pick<Avatar3DProps, 
   const key = useMemo(() => JSON.stringify(spec), [spec]);
   const poseRef = useRef(pose);
   const readyRef = useRef(onReady);
+  const motion = useRef<MediaQueryList | null>(null);
   const frames = useRef(0);
   useEffect(() => {
+    motion.current ??= window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.current.matches && poseRef.current !== pose) charRef.current?.snap(pose, 0.3);
     poseRef.current = pose;
     readyRef.current = onReady;
     charRef.current?.setPose(pose);
@@ -71,7 +74,7 @@ function Scene({ spec, pose, revealRef, onReady }: Required<Pick<Avatar3DProps, 
       stage.setScan(null);
       stage.setSpot(1);
     }
-    char.update(Math.min(dt, 0.05));
+    if (!motion.current?.matches) char.update(Math.min(dt, 0.05));
     if (++frames.current === 3) readyRef.current?.();
   });
   return null;
