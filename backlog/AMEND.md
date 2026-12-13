@@ -159,3 +159,16 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Tests:** every_screen_keeps_its_route_and_copy, focus_is_visible_on_interactive_elements, motion_respects_reduced_motion
 - **Verify:** `bash -c "cd web && npx vitest run && npx playwright test"`
 - **Next step:** auditar cada pantalla contra `DESIGN.md` y hacer una lista priorizada de arreglos
+## CS-067 · Pulido de diseño en toda la app
+
+- **Type:** feature
+- **Priority:** P2
+- **Estimate:** 120 min
+- **Rubric / Spec:** C1 · C5 · UTSports pulido visual
+- **Depends on:** CS-066, CS-054
+- **Paths:** web/src/app/, web/src/components/arrivals/, web/src/components/avatar/, web/src/components/checkin/, web/src/components/court-setup/, web/src/components/demo/, web/src/components/kiosk-capture/, web/src/components/landing/, web/src/components/photo-choice/, web/src/components/progress/, web/src/components/ready-notify/, web/src/components/station/, web/src/components/style-read/, web/src/components/summary/, web/src/components/tracking/, web/src/components/ui/, web/src/components/tv/ArrivalCard.tsx, web/src/components/tv/TvScreen.tsx, web/src/components/tv/roster.ts, web/src/components/tv/sources.ts, web/src/components/tv/tvMachine.ts, web/src/components/tv/useKiosk.ts, web/src/components/scoreboard/Scoreboard.tsx, web/src/components/scoreboard/ScoreboardFixture.tsx, web/src/components/scoreboard/fixture.ts, web/src/components/scoreboard/leaderboard.test.ts, web/src/components/court3d/CourtMesh.tsx, web/src/components/court3d/VirtualCourt3D.tsx, web/src/components/court3d/arena.ts, web/src/components/court3d/fixtures/, web/src/components/court3d/geometry.ts, web/src/components/court3d/index.ts, web/tests/design-polish.spec.ts, web/tests/privacy.spec.ts, web/playwright.config.ts
+- **Freeze-Allowed:** no
+- **Acceptance:** Recipe: detail · Hero: la pantalla principal de cada flujo, Reservada para el agente `dylan-cx`, que trabaja con GPT Astra 6.3. Ninguna otra identidad la reclama, ni el orquestador ni los workers `dylan-martinez-*`., Pasa de pulido por todas las pantallas (landing, check-in, cancha, TV, marcador, resumen, kiosk): jerarquía, espaciado, tipografía, color, estados vacíos, de carga y de error, y microinteracciones. Debe sentirse una sola app con identidad propia, no una plantilla., Sigue read `web/DESIGN.md` y sus tokens. Si un token debe cambiar, lo pide al orquestador con un mensaje de tipo request (read `uak msg`), porque read `web/DESIGN.md` no es suyo. Puede usar skills, componentes o referencias de otros repos o de internet, con licencia compatible., No rompe nada: no cambia rutas, props públicas, textos que los tests buscan ni lógica de datos, y toda la suite actual de Playwright y vitest sigue en verde., Accesibilidad: contraste AA, foco visible y `prefers-reduced-motion` respetado. Deja capturas a 1280 y 390 de cada pantalla.
+- **Tests:** every_screen_keeps_its_route_and_copy, focus_is_visible_on_interactive_elements, motion_respects_reduced_motion
+- **Verify:** `bash -c "cd web && npx vitest run && npx playwright test"`
+- **Next step:** auditar cada pantalla contra `DESIGN.md` y hacer una lista priorizada de arreglos
