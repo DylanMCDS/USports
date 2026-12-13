@@ -1,8 +1,8 @@
 # STATE
 
 Phase: execution
-Updated: 1797122658
-AVAILABLE: -
+Updated: 1797123024
+AVAILABLE: CS-068 CS-069 CS-070 CS-071 CS-072 CS-073 CS-074 CS-075 CS-076 
 CLAIMED: CS-067 
 BLOCKED: -
 REVIEW: -
@@ -10,7 +10,7 @@ INTEGRATED: (47; last 12) ... CS-055 CS-056 CS-057 CS-058 CS-059 CS-060 CS-061 C
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
-CS-067 | CLAIMED | dylan-cx | until 1797125172
+CS-067 | CLAIMED | dylan-cx | until 1797125724
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
