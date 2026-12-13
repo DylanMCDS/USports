@@ -1,12 +1,12 @@
 # worklog/WL-1797135657-dylan-martinez-1-CS-078-hack.Yov2vg.md · CS-078
 
 ## Live summary
-- Done: Verify exit 0 (vitest 48 + playwright 5); smoke PRODUCT_PASS; design-critic SHIP ea62fb2; 12 criteria tests green
-- Decision: demo guarda el cuerpo al Continuar; checkin resetea pngPath/profileSaved al cambiar
-- Why: criterio Reintentar no sube cuerpo anterior
+- Done: PR #74 en REVIEW
+- Decision: no merge por regla del equipo
+- Why: smoke local de merge roto
 - Failing: ninguno
-- Commands: bash .uak/bin/q bash -c 'cd web && npx vitest run src/components/avatar/ && npx playwright test tests/avatar.spec.ts tests/body-choice.spec.ts'
-- Next: Another agent reviews https://github.com/DylanMCDS/USports/pull/74; run .uak/bin/smoke
+- Commands: q Verify; q smoke
+- Next: Wait for review of SHA ea62fb20
 
 ## History
 - 1797135657 | CLAIMED | dylan-martinez-1 | claim; next: portar el prototipo aprobado (`bodies.ts` con el rig de cada cuerpo y `poseTarget(pose, t, rig)`); lessons shown #9,#8,#4 | Harness: unknown | Model: unknown
@@ -25,3 +25,4 @@
 - 1797147309 | CLAIMED | dylan-1 | heartbeat; lease until 1797150009 | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797148883 | CLAIMED | dylan-1 | heartbeat; lease until 1797151583 | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797148892 | REVIEW | dylan-1 | done; PR https://github.com/DylanMCDS/USports/pull/74; evidence: Verify exit 0 (vitest 48 + playwright 5); smoke PRODUCT_PASS; design-critic SHIP ea62fb2; 12 criteria tests green; reviewer: - | Harness: claude-code | Model: claude-sonnet-5-5
+- 1797148904 | REVIEW | dylan-1 | checkpoint; next: Wait for review of SHA ea62fb20 | Harness: claude-code | Model: claude-sonnet-5-5
