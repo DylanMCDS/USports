@@ -14,3 +14,4 @@
 - 1797122472 | CLAIMED | dylan-cx | checkpoint; next: Verificar cambios, capturas y revisión de diseño. | Harness: codex | Model: gpt-6
 - 1797122497 | CLAIMED | dylan-cx | Paths extended: +web/playwright.config.ts · why: La suite de 128 pruebas arranca cinco Chromium simultáneos con WebGL por software. Expiran el revelado, el reloj y las capturas. Limitar a dos workers sin omitir pruebas ni ampliar tiempos. | Harness: codex | Model: gpt-6
 - 1797123024 | CLAIMED | dylan-cx | heartbeat; lease until 1797125724 | Harness: codex | Model: gpt-6
+- 1797123039 | CLAIMED | dylan-cx | Paths extended: +web/tests/station.spec.ts · why: Verify 128/129. La prueba lee recorded antes del evento asíncrono stop del MediaRecorder al cerrar cámara. Añadir espera explícita del evento y vaciado de cola antes de las aserciones existentes sin cambiar la cámara. | Harness: codex | Model: gpt-6

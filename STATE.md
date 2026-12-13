@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797123024
+Updated: 1797123039
 AVAILABLE: CS-068 CS-069 CS-070 CS-071 CS-072 CS-073 CS-074 CS-075 CS-076 
 CLAIMED: CS-067 
 BLOCKED: -
@@ -14,11 +14,11 @@ CS-067 | CLAIMED | dylan-cx | until 1797125724
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797120345 | deadline lease/CS-054/1797120133 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797122429 | extend CS-067 | dylan-cx | +web/tests/privacy.spec.ts | Why: Verify completo detectó siete rutas de tablet y calibración en main sin clasificar en privacy.spec.ts:
 - 1797122472 | CS-067 | Reutilizar el kit y la escena de muestra. Extensión de privacidad concedida. | Why: Corregir recortes y cubrir las siete rutas que faltaban en el inventari
 - 1797122497 | extend CS-067 | dylan-cx | +web/playwright.config.ts | Why: La suite de 128 pruebas arranca cinco Chromium simultáneos con WebGL por software. Expiran el revelado, 
 - 1797122658 | plan | JaavRJ/JaavRJ | tasks added: CS-068 CS-069 CS-070 CS-071 CS-072 CS-073 CS-074 CS-075 CS-076 | Why: backlog without PR (Plan-Channel: claims)
+- 1797123039 | extend CS-067 | dylan-cx | +web/tests/station.spec.ts | Why: Verify 128/129. La prueba lee recorded antes del evento asíncrono stop del MediaRecorder al cerrar cám
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

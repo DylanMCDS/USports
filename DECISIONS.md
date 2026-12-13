@@ -102,3 +102,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797122472 | CS-067 | Reutilizar el kit y la escena de muestra. Extensión de privacidad concedida. | Why: Corregir recortes y cubrir las siete rutas que faltaban en el inventario.
 - 1797122497 | extend CS-067 | dylan-cx | +web/playwright.config.ts | Why: La suite de 128 pruebas arranca cinco Chromium simultáneos con WebGL por software. Expiran el revelado, el reloj y las capturas. Limitar a dos workers sin omitir pruebas ni ampliar tiempos.
 - 1797122658 | plan | JaavRJ/JaavRJ | tasks added: CS-068 CS-069 CS-070 CS-071 CS-072 CS-073 CS-074 CS-075 CS-076 | Why: backlog without PR (Plan-Channel: claims)
+- 1797123039 | extend CS-067 | dylan-cx | +web/tests/station.spec.ts | Why: Verify 128/129. La prueba lee recorded antes del evento asíncrono stop del MediaRecorder al cerrar cámara. Añadir espera explícita del evento y vaciado de cola antes de las aserciones existentes sin cambiar la cámara.
