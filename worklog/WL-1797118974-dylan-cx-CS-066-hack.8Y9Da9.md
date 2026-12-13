@@ -13,3 +13,4 @@
 - 1797119319 | CLAIMED | dylan-cx | checkpoint; next: Crítica visual, PR y revisión | Harness: codex | Model: gpt-6
 - 1797119505 | REVIEW | dylan-cx | done; PR https://github.com/DylanMCDS/USports/pull/57; evidence: 8a4a00a · bash -c "cd web && npx vitest run src/components/avatar src/components/court3d && npx playwright test tests/court3d.spec.ts tests/avatar.spec.ts tests/scene3d-quality.spec.ts" exit 0 (25+10). Smoke exit 0. TypeScript, lint y design-critic SHIP 1280/390. Arce, aros con red, anatomía, PNG y escena estática. Metal M4 60 fps, sin medir celular físico. · red at 77f0eae:     Received: undefined; reviewer: - | Harness: codex | Model: gpt-6
 - 1797120220 | REVIEW | dylan-rev-1 | review; approve; SHA 8a4a00ae6d39fe09acbb7212ee03632f9da4d853; reviewer dylan-rev-1 (checks green) | Harness: claude-code | Model: unknown
+- 1797120579 | REVIEW | dylan-cx | heartbeat; lease until 1797134979 | Harness: codex | Model: gpt-6
