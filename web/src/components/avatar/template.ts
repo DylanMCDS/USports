@@ -140,6 +140,24 @@ function solidGeo(o: { hw: number; hd: number; y0: number; y1: number; n: number
       pos.setZ(i, z * s * k);
     } else pos.setZ(i, z * k);
   }
+  // u proporcional al largo del perímetro (no al ángulo): así lo impreso no se estira en las caras planas
+  const segs = 48;
+  const ring = pts.length;
+  const L: number[] = [0];
+  const at = (i: number) => {
+    const phi = -Math.PI / 2 + (i / segs) * Math.PI * 2;
+    const ax = Math.abs(Math.sin(phi));
+    const az = Math.abs(Math.cos(phi));
+    const sc = 1 / Math.pow(Math.pow(ax, o.n) + Math.pow(az, o.n), 1 / o.n);
+    return [o.hw * Math.sin(phi) * sc, o.hd * Math.cos(phi) * sc];
+  };
+  for (let i = 1; i <= segs; i++) {
+    const [x0, z0] = at(i - 1);
+    const [x1, z1] = at(i);
+    L.push(L[i - 1] + Math.hypot(x1 - x0, z1 - z0));
+  }
+  const uv = g.attributes.uv;
+  for (let i = 0; i <= segs; i++) for (let j = 0; j < ring; j++) uv.setX(i * ring + j, L[i] / L[segs]);
   g.computeVertexNormals();
   return g;
 }
@@ -182,7 +200,6 @@ export function buildTemplate(spec: AvatarSpec, opts: BuildOptions): Template {
   const white = M("#f4f1ea", "face");
   const mouthM = M("#7a2e2e", "face");
 
-  const sleeveColor = d.top.sleeves !== "none" ? topM : skin;
   const T = look.torso;
 
   // jerarquía: root > body(yaw) > pelvis(altura) > [hips, spine > ...]
@@ -394,7 +411,7 @@ interface HeadKit {
 const HEAD = { cy: 0.135, rx: 0.109, ry: 0.125, rz: 0.116 };
 
 function buildHead(head: THREE.Group, d: AvatarDescriptor, look: BodyLook, k: HeadKit) {
-  const { add, skin, skinDark, hairM, eyeM, white, mouthM, M } = k;
+  const { add, skin, eyeM, white, mouthM } = k;
   const H = look.head;
   const cy = H.ry; // la base de la cabeza está en y=0
   add(head, mesh(new RoundedBoxGeometry(2 * H.rx, 2 * H.ry, 2 * H.rz, 4, H.radius), skin, "skull")).position.y = cy;
@@ -419,7 +436,6 @@ function buildHead(head: THREE.Group, d: AvatarDescriptor, look: BodyLook, k: He
   const mouthY = cy - 0.032 * ky - 0.06;
   if (look.face.mouth === "short") add(head, mesh(rbox(0.1, 0.02, 0.02, 0.008), mouthM)).position.set(0, mouthY, fz - 0.002);
   else add(head, mesh(rbox(0.17, 0.014, 0.014, 0.006), mouthM)).position.set(0, mouthY, fz - 0.002);
-  void skinDark;
 
   // peinados y accesorios: se construyen en las unidades de la cabeza de referencia y se escalan a la de este cuerpo
   const gear = grp("head-gear");

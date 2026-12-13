@@ -83,7 +83,7 @@ export function bodyLook(body: Body, wk = 1): BodyLook {
     head: { rx: 0.31, ry: 0.3425, rz: 0.31, radius: 0.085 },
     neckY: 0.575,
     torso: { hw, hd: 0.17, y0: -0.06, y1: 0.56, n: 5, corner: 0.07 },
-    hip: { hw: 0.25 * wk, hd: 0.17, y0: -0.1, y1: 0.1 },
+    hip: { hw: 0.245 * wk, hd: 0.15, y0: -0.1, y1: 0.1 },
     hipX: 0.125 * wk,
     armR: 0.065 * (1 + (wk - 1) * 0.5),
     legR: 0.095 * (1 + (wk - 1) * 0.5),

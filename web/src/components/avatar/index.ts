@@ -10,3 +10,6 @@ export type { Character, BuildOptions } from "./buildCharacter";
 export { sampleScene, poseConfidence, gaitWeight, overlayDribble, lerpAngle } from "./driven";
 export type { SampledPlayer } from "./driven";
 export type { Joints } from "./poses";
+export { default as BodyChoice } from "./BodyChoice";
+export type { BodyChoiceProps } from "./BodyChoice";
+export type { Body } from "./bodies";

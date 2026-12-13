@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { AvatarSpec } from "@/lib/contracts";
-import { Avatar3D, AvatarReveal, toPng, type Pose } from "@/components/avatar";
+import { Avatar3D, AvatarReveal, BodyChoice, toPng, type Body, type Pose } from "@/components/avatar";
+import { BODIES } from "@/lib/contracts";
 import { randomSpec } from "@/components/avatar/spec-mapping";
 import curly from "@/components/avatar/fixtures/curly_tank.json";
 import ponytail from "@/components/avatar/fixtures/ponytail_longsleeve.json";
@@ -37,7 +38,8 @@ export default function AvatarLab() {
   const [bare, setBare] = useState(false);
   const [png, setPng] = useState<{ url: string; bytes: number } | null>(null);
   const [busy, setBusy] = useState(false);
-  const spec = random ?? FIXTURES[idx].spec;
+  const [body, setBody] = useState<Body>("blocky");
+  const spec: AvatarSpec = { ...(random ?? FIXTURES[idx].spec), body };
   const urlRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -47,6 +49,8 @@ export default function AvatarLab() {
     if (Number.isInteger(s) && s >= 0 && s < FIXTURES.length) setIdx(s);
     const p = q.get("pose") as Pose | null;
     if (p && POSES.includes(p)) setPose(p);
+    const b = q.get("body") as Body | null;
+    if (b && (BODIES as readonly string[]).includes(b)) setBody(b);
     if (q.get("reveal")) setReveal(1);
     if (q.get("bare")) setBare(true);
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -79,6 +83,9 @@ export default function AvatarLab() {
         <button style={btn(!!random)} onClick={() => setRandom(randomSpec())}>
           Aleatorio
         </button>
+      </div>
+      <div style={{ display: bare ? "none" : "flex", flexWrap: "wrap", gap: 8 }}>
+        <BodyChoice value={body} onChange={setBody} />
       </div>
       <div style={{ display: bare ? "none" : "flex", flexWrap: "wrap", gap: 8 }}>
         {POSES.map((p) => (

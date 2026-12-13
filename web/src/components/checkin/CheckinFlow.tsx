@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AvatarSpecSchema, type AvatarSpec } from "@/lib/contracts";
+import type { Body } from "@/components/avatar/bodies";
 import { AppShell } from "@/components/ui/AppShell";
 import { Button } from "@/components/ui/Button";
 import { StepHeader } from "@/components/ui/StepHeader";
@@ -57,6 +58,7 @@ async function requestAvatarResult(sb: SupabaseClient, selfiePath: string): Prom
   }
 }
 
+const BodyChoice = dynamic(() => import("@/components/avatar/BodyChoice"), { ssr: false });
 const AvatarReveal = dynamic(() => import("@/components/avatar/AvatarReveal"), { ssr: false, loading: () => <div className="skeleton h-full w-full" /> });
 
 type Step = "boot" | "camera" | "review" | "analyzing" | "style" | "reveal" | "oncourt" | "error";
@@ -189,6 +191,13 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
 
   const showReveal = useCallback(() => setStep((s) => (s === "style" ? "reveal" : s)), []);
 
+  /** Otro cuerpo: se reconstruye el avatar sin repetir el revelado y se descarta lo ya guardado con el cuerpo anterior. */
+  const chooseBody = useCallback((body: Body) => {
+    setSpec((s) => (s && (s.body ?? "blocky") !== body ? { ...s, body } : s));
+    done.current.pngPath = undefined;
+    done.current.profileSaved = false;
+  }, []);
+
   /** Guarda avatar_spec y PNG, registra la sesión `checked_in` y pasa a la pantalla en vivo. */
   const enterCourt = useCallback(async () => {
     if (!sb || !player || !spec) return;
@@ -275,6 +284,9 @@ export default function CheckinFlow({ courtId }: { courtId: string }) {
               </span>
             )}
             <AvatarReveal spec={spec} playerCode={player.player_code} />
+          </div>
+          <div className="flex justify-center py-3">
+            <BodyChoice value={spec.body ?? "blocky"} onChange={chooseBody} disabled={entering} />
           </div>
           <BottomBar>
             {enterError && <p role="alert" className="text-center text-body text-bad">{enterError}</p>}

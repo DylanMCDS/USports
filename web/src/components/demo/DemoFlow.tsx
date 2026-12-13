@@ -24,6 +24,7 @@ import { DEFAULT_CORNERS, COURT_SIZE_M, type Corners } from "./calibration";
 import { firstFrame } from "./frame";
 import { uploadVideo, videoProblem } from "./upload";
 
+const BodyChoice = dynamic(() => import("@/components/avatar/BodyChoice"), { ssr: false });
 const AvatarReveal = dynamic(() => import("@/components/avatar/AvatarReveal"), { ssr: false, loading: () => <div className="skeleton h-full w-full" /> });
 
 type Step = "photo" | "video" | "calibrate" | "process";
@@ -44,7 +45,7 @@ export default function DemoFlow() {
   const [step, setStep] = useState<Step>("photo");
   const [player, setPlayer] = useState<Player | null>(null);
   const [bootError, setBootError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"photo" | null>(null);
+  const [busy, setBusy] = useState<"photo" | "body" | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [spec, setSpec] = useState<AvatarSpec | null>(null);
   const [video, setVideo] = useState<{ name: string; url: string; frame: string | null; aspect: number } | null>(null);
@@ -57,6 +58,7 @@ export default function DemoFlow() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [hasExample, setHasExample] = useState(false);
   const booted = useRef(false);
+  const selfieRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (booted.current) return; // StrictMode ejecuta el efecto dos veces: no crear dos jugadores
@@ -87,6 +89,7 @@ export default function DemoFlow() {
       setPhotoError(null);
       try {
         const selfiePath = await uploadSelfie(sb, player.id, file);
+        selfieRef.current = selfiePath;
         const next = await requestAvatar(sb, selfiePath);
         await saveProfile(sb, player.id, { avatar_spec: next, selfie_path: selfiePath, avatar_png_path: null }); // el worker identifica por la ropa: debe quedar guardado
         setSpec(next);
@@ -139,6 +142,21 @@ export default function DemoFlow() {
     }
   }, [sb, player, spec, onVideo]);
 
+  /** Guarda el cuerpo elegido en el perfil y sigue al video. */
+  const continueWithBody = useCallback(async () => {
+    if (!sb || !player || !spec) return;
+    setBusy("body");
+    setPhotoError(null);
+    try {
+      await saveProfile(sb, player.id, { avatar_spec: spec, selfie_path: selfieRef.current, avatar_png_path: null });
+      setStep("video");
+    } catch (e) {
+      setPhotoError(msg(e, "No pudimos guardar tu avatar. Intenta de nuevo."));
+    } finally {
+      setBusy(null);
+    }
+  }, [sb, player, spec]);
+
   const analyze = useCallback(async () => {
     if (!sb || !videoPath) return;
     setAnalyzing(true);
@@ -179,9 +197,12 @@ export default function DemoFlow() {
         {step === "photo" && (
           <section data-testid="demo-step-photo" className="grid gap-8 md:min-h-[60svh] md:grid-cols-2 md:items-center md:gap-16">
             {spec && player ? (
-              <div data-testid="demo-reveal" className="relative h-[60dvh] min-h-[420px] overflow-hidden rounded-sheet border border-line bg-surface">
+              <div className="flex flex-col items-center gap-3">
+              <div data-testid="demo-reveal" className="relative h-[60dvh] w-full min-h-[420px] overflow-hidden rounded-sheet border border-line bg-surface">
                 <AvatarReveal spec={spec} playerCode={player.player_code} />
                 <span className="num absolute right-4 top-4 text-lead font-bold text-glow">{player.player_code}</span>
+              </div>
+              <BodyChoice value={spec.body ?? "blocky"} onChange={(body) => setSpec((s) => (s ? { ...s, body } : s))} />
               </div>
             ) : (
               <div className="flex flex-col gap-3">
@@ -193,7 +214,8 @@ export default function DemoFlow() {
               {spec ? (
                 <>
                   <h2 className="num text-h2 font-extrabold uppercase">Así te ves en la cancha</h2>
-                  <Button size="lg" onClick={() => setStep("video")}>Continuar</Button>
+                  <Button size="lg" loading={busy === "body"} onClick={() => void continueWithBody()}>Continuar</Button>
+                  {photoError && <p role="alert" className="text-body text-bad">{photoError}</p>}
                 </>
               ) : (
                 <>
