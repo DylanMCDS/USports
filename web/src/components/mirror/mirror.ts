@@ -20,7 +20,7 @@ export const STAGE = {
   depthGain: 3.5,
   /** escala (alto de imagen por metro) de una persona de cuerpo entero a 2-3 m de una webcam */
   refScale: 0.42,
-  camera: { position: [16.5, 2.4, COURT.width / 2] as const, target: [4.6, 1.0, COURT.width / 2] as const, fov: 36 },
+  camera: { position: [14.5, 2.3, COURT.width / 2] as const, target: [4.6, 1.0, COURT.width / 2] as const, fov: 40 },
   /** el personaje mira a +Z por defecto: lo giramos para que mire a +X, hacia la cámara */
   facing: Math.PI / 2,
 };
@@ -55,6 +55,22 @@ export function toJoints(p: LiftedPose): Joints {
   for (const k of COURT_POSE_KEYS) j[k] = p[k];
   j.rootY = (hipHeight(p.hipLFwd, p.kneeL) + hipHeight(p.hipRFwd, p.kneeR)) / 2 + p.rootY;
   return j;
+}
+
+/**
+ * Apunta la cámara de la escena. En pantallas angostas abre el campo de visión para que quepa todo el ancho donde
+ * puede haber personas.
+ */
+export function frameStage(
+  cam: { fov: number; updateProjectionMatrix(): void; lookAt(x: number, y: number, z: number): void },
+  aspect: number,
+) {
+  const base = (STAGE.camera.fov * Math.PI) / 180;
+  const fov = aspect >= 1.6 ? base : 2 * Math.atan((Math.tan(base / 2) * 1.6) / Math.max(aspect, 0.1));
+  cam.fov = Math.min((fov * 180) / Math.PI, 100);
+  cam.updateProjectionMatrix();
+  const [x, y, z] = STAGE.camera.target;
+  cam.lookAt(x, y, z);
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);

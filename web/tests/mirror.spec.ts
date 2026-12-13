@@ -92,6 +92,10 @@ test("mirror_page_explains_denied_camera", async ({ page }) => {
   await expect(page.getByText("El video no sale de este equipo")).toBeVisible();
   const retry = page.getByRole("button", { name: "Reintentar" });
   await expect(retry).toBeVisible();
+  // en dev, React monta el efecto dos veces: se compara antes y después del clic
+  const calls = () => page.evaluate(() => (window as unknown as { __gumCalls: number }).__gumCalls);
+  const before = await calls();
+  expect(before).toBeGreaterThanOrEqual(1);
   await retry.click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __gumCalls: number }).__gumCalls)).toBe(2);
+  await expect.poll(calls).toBe(before + 1);
 });
