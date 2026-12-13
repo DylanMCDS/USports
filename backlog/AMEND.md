@@ -172,3 +172,18 @@ Append-only; the last section of an ID replaces its section in the backlog. Why:
 - **Tests:** every_screen_keeps_its_route_and_copy, focus_is_visible_on_interactive_elements, motion_respects_reduced_motion
 - **Verify:** `bash -c "cd web && npx vitest run && npx playwright test"`
 - **Next step:** auditar cada pantalla contra `DESIGN.md` y hacer una lista priorizada de arreglos
+## CS-076 · Guía de la prueba en vivo: montaje, calibración real, bitácora y criterio de aprobado
+
+- **Type:** docs
+- **Priority:** P1
+- **Estimate:** 25 min
+- **Rubric / Spec:** C4, C5 (prueba en vivo 2026-12-12)
+- **Depends on:** CS-072
+- **Paths:** docs/LIVE.md
+- **Reads:** worker/scripts/court_live.py, worker/usports/live.py, worker/usports/court.py
+- **Freeze-Allowed:** yes
+- **Test-First:** no (solo documentación)
+- **Acceptance:** `docs/LIVE.md` gana una sección «Prueba en vivo» con:, **Dónde correrlo:** en la Mac (MPS) da más cuadros. En una laptop con solo CPU no subas `--imgsz` (sube el stride y el tracker ve menos cuadros). Si el stride llega a 8, prueba `--imgsz 480`., **Cámara:** índice de DroidCam y resolución, y que solo un programa a la vez puede usar la cámara., **Calibración:** medir el área con cinta, nunca medidas supuestas. Las esquinas van en el orden baseline_left, baseline_right, halfline_right, halfline_left. El margen de 1.5 m de `Court.inside` ya está incluido., **Antes de empezar:** cerrar las sesiones viejas de la cancha y hacer un solo check-in por QR., **Cómo leer la bitácora de CS-072:** `detectados`, `publicados`, `identidad` y los puntajes de `usports.roster`., **Criterio de aprobado:** el jugador sale en ≥ 90 % de los chunks mientras está dentro, con un solo nombre, igual en la etiqueta 3D y en el marcador., **Qué revisar en la consola de la TV:** los mensajes `chunk` con su `seq`, y `players`., Sin datos inventados: los números son los umbrales del código (`CONFIRM_S`, `BUFFER_S`, `MAX_STRIDE`), citados por nombre.
+- **Tests:** none
+- **Verify:** `bash -c "grep -q '## Prueba en vivo' docs/LIVE.md && grep -q 'imgsz' docs/LIVE.md && grep -q 'baseline_left' docs/LIVE.md && grep -q '90 %' docs/LIVE.md"`
+- **Next step:** leer la sección actual de `docs/LIVE.md` y añadir la nueva al final.

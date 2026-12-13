@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797124932
+Updated: 1797125019
 AVAILABLE: CS-069 CS-073 CS-074 CS-075 
 CLAIMED: CS-067 CS-070 CS-076 
 BLOCKED: -
@@ -18,11 +18,11 @@ CS-076 | CLAIMED | yorch12-3 | until 1797127087
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797122497 | extend CS-067 | dylan-cx | +web/playwright.config.ts | Why: La suite de 128 pruebas arranca cinco Chromium simultáneos con WebGL por software. Expiran el revelado, 
 - 1797122658 | plan | JaavRJ/JaavRJ | tasks added: CS-068 CS-069 CS-070 CS-071 CS-072 CS-073 CS-074 CS-075 CS-076 | Why: backlog without PR (Plan-Channel: claims)
 - 1797123039 | extend CS-067 | dylan-cx | +web/tests/station.spec.ts | Why: Verify 128/129. La prueba lee recorded antes del evento asíncrono stop del MediaRecorder al cerrar cám
 - 1797123346 | plan --amend | JaavRJ/JaavRJ | amended: CS-067 Paths: web/src/app/, web/src/components/, web/tests/design-polish.spec.ts, web/tests/privacy.spec.ts, web/playwright.c
 - 1797124817 | CS-068 | latched = tids en búfer ∩ confirmados; rematch cada 5 chunks | Why: CS-068
+- 1797125019 | plan --amend | YORCH12/YORCH12 | amended: CS-076 | Why: scope or criteria fixed before review
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.
