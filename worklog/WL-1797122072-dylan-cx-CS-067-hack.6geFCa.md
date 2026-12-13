@@ -1,12 +1,12 @@
 # worklog/WL-1797122072-dylan-cx-CS-067-hack.6geFCa.md · CS-067
 
 ## Live summary
-- Done: 17c0538 en PR 73. Revisión visual SHIP 390/1280 y tsc correctos.
+- Done: 17c0538 · bash -c "cd web && npx vitest run && npx playwright test" exit 0 (157 Vitest + 129 Playwright). Smoke exit 0, tsc, gates, design-lint y design-critic SHIP 1280/390. La prueba de reconexión intermitente pasó sin editar station.spec.ts. TV en movimiento reducido verificada a 13.6 km/h en cancha y panel. · red at f21d9ae:     Expected: <= 1
 - Decision: Marcador sincronizado con el fotograma fijo en repetición con movimiento reducido.
 - Why: La etiqueta 3D marcaba 13.6 y el panel seguía el reloj. Prueba reproducida en rojo antes del ajuste.
 - Failing: En 7fecf9f la prueba de reconexión leyó 4 de 5 antes del último evento de MediaRecorder. Se conserva station.spec.ts de main.
 - Commands: npx tsc --noEmit, design-lint --changed, Verify completo
-- Next: Completar Verify, smoke y entrega al revisor.
+- Next: Another agent reviews https://github.com/DylanMCDS/USports/pull/73; run .uak/bin/smoke
 
 ## History
 - 1797122072 | CLAIMED | dylan-cx | claim; next: auditar cada pantalla contra `DESIGN.md` y hacer una lista priorizada de arreglos; lessons shown #9,#8,#6 | Harness: codex | Model: gpt-6
@@ -18,3 +18,4 @@
 - 1797133377 | CLAIMED | dylan-cx | checkpoint; next: Crítica visual y entrega al revisor del kit. | Harness: codex | Model: gpt-6
 - 1797133601 | CLAIMED | dylan-cx | heartbeat; lease until 1797136301 | Harness: codex | Model: gpt-6
 - 1797133803 | CLAIMED | dylan-cx | checkpoint; next: Completar Verify, smoke y entrega al revisor. | Harness: codex | Model: gpt-6
+- 1797133951 | REVIEW | dylan-cx | done; PR https://github.com/DylanMCDS/USports/pull/73; evidence: 17c0538 · bash -c "cd web && npx vitest run && npx playwright test" exit 0 (157 Vitest + 129 Playwright). Smoke exit 0, tsc, gates, design-lint y design-critic SHIP 1280/390. La prueba de reconexión intermitente pasó sin editar station.spec.ts. TV en movimiento reducido verificada a 13.6 km/h en cancha y panel. · red at f21d9ae:     Expected: <= 1; reviewer: - | Harness: codex | Model: gpt-6
