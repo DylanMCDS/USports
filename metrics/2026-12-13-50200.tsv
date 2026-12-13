@@ -5,6 +5,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797118945	board	-	0	-	1278	-	cursor
 1797118945	wait	-	0	-	887581	dylan-3	claude-code
 1797118947	hook-inbox	-	0	-	1396	dylan-3	claude-code
@@ -375,3 +376,39 @@
 1797124772	status	CS-047	0	-	308	dylan-2	cursor
 1797124773	status	CS-063	1	-	340	dylan-2	cursor
 1797124774	next	-	1	-	569	dylan-2	cursor
+1797124775	hook-next	-	0	-	539	dylan-2	claude-code
+1797124777	hook-inbox	-	0	-	1438	dylan-2	claude-code
+1797124779	board	-	0	-	1080	dylan-2	claude-code
+1797124782	hook-inbox	-	0	-	2114	dylan-2	claude-code
+1797124785	review	CS-072	0	-	4272	dylan-2	claude-code
+1797124789	status	CS-072	0	-	383	dylan-2	claude-code
+1797124791	hook-inbox	-	0	-	2083	dylan-2	claude-code
+1797124795	status	CS-072	0	-	1582	dylan-2	claude-code
+1797124797	hook-inbox	-	0	-	1489	dylan-1	claude-code
+1797124799	status	CS-072	0	-	1647	dylan-2	claude-code
+1797124817	done	CS-068	0	-	15448	dylan-1	claude-code
+1797124820	checkpoint	CS-068	0	-	3443	dylan-1	claude-code
+1797124822	hook-inbox	-	0	-	1351	dylan-1	claude-code
+1797124824	wait	-	0	-	86483	dylan-3	claude-code
+1797124825	next	-	0	-	3235	dylan-1	claude-code
+1797124826	wait	-	0	-	53568	dylan-4	claude-code
+1797124826	hook-inbox	-	0	-	1368	dylan-3	claude-code
+1797124829	review	CS-068	0	-	3997	dylan-3	claude-code
+1797124833	status	CS-068	0	-	253	dylan-3	claude-code
+1797124833	review	CS-068	3	review-locked	5960	dylan-4	claude-code
+1797124834	hook-inbox	-	0	-	1294	dylan-3	claude-code
+1797124834	review	CS-072	0	-	13117	dylan-2	claude-code
+1797124840	status	CS-068	0	-	1419	dylan-3	claude-code
+1797124840	next	-	0	-	510	dylan-2	claude-code
+1797124840	review	CS-071	0	-	27544	dylan-4	claude-code
+1797124881	hook-inbox	-	0	-	1278	dylan-3	claude-code
+1797124894	review	CS-068	0	-	4944	dylan-3	claude-code
+1797124896	board	-	0	-	1154	dylan-3	claude-code
+1797124897	inbox	-	0	-	1210	dylan-3	claude-code
+1797124901	hook-inbox	-	0	-	1415	dylan-4	claude-code
+1797124902	inbox	-	0	-	1117	dylan-4	claude-code
+1797124903	board	-	0	-	1056	dylan-4	claude-code
+1797124913	wait	CS-068	0	-	86442	dylan-1	claude-code
+1797124915	hook-inbox	-	0	-	1408	dylan-1	claude-code
+1797124918	msg	-	0	-	3228	dylan-1	claude-code
+1797124927	inbox	-	0	-	7830	dylan-1	claude-code
