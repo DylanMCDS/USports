@@ -7,6 +7,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797119628	msg	-	143	-	720000	dylan-2	claude-code
 1797119648	hook-digest	-	130	-	60000	-	claude-code
 1797119687	status	CS-053	0	-	89000	dylan-2	claude-code
@@ -208,3 +209,6 @@
 1797133983	wait	CS-067	4	-	46000	dylan-cx	codex
 1797134078	hook-digest	-	0	-	54000	-	claude-code
 1797134394	review	CS-067	3	review-locked	410000	dylan-rev-1	claude-code
+1797134221	review	CS-067	3	review-locked	323000	dylan-rev-1	claude-code
+1797135064	heartbeat	CS-067	0	-	11000	dylan-cx	codex
+1797135337	merge	CS-067	0	-	259000	dylan-cx	codex
