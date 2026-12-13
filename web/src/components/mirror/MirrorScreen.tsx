@@ -162,11 +162,6 @@ export default function MirrorScreen() {
 
       {message && (
         <section aria-live="polite" className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10"
-            style={{ background: "radial-gradient(ellipse 55% 50% at 50% 45%, color-mix(in srgb, var(--glow) 18%, transparent), transparent 70%)" }}
-          />
           <h2 className="text-h1 font-extrabold">{message.title}</h2>
           <p className="max-w-[36ch] text-lead text-text-2">{message.body}</p>
           {message.retry && (
