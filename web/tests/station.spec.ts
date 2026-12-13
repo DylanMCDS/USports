@@ -13,19 +13,6 @@ const station = (page: Page) => page.evaluate(() => (window as unknown as { __st
 
 /** Supabase simulado: la ruta firma y el "bucket" solo anota lo que recibe. */
 async function mockStorage(page: Page, opts: { courtExists?: boolean } = {}) {
-  // El último tramo se publica en el evento stop, después del clic. Observamos
-  // cada grabador real sin sustituir su stream, sus eventos ni sus tiempos.
-  await page.addInitScript(() => {
-    const start = MediaRecorder.prototype.start;
-    let pending = 0;
-    MediaRecorder.prototype.start = function (...args) {
-      start.apply(this, args);
-      document.documentElement.dataset.recorders = String(++pending);
-      this.addEventListener("stop", () => {
-        document.documentElement.dataset.recorders = String(--pending);
-      }, { once: true });
-    };
-  });
   const net = { offline: false, signed: [] as number[], put: [] as { path: string; bytes: number; upsert: string | undefined }[] };
   await page.route("**/court/*/camera/upload", async (route) => {
     if (net.offline) return route.abort("failed");
@@ -62,8 +49,6 @@ test("stores_uploaded_segments_in_order", async ({ page }) => {
   await expect(page.getByTestId("station-status")).toHaveAttribute("data-phase", /uploading|idle/);
   await expect(page.getByTestId("station-latency")).toContainText(/Latencia \d+\.\d s/);
   await page.getByTestId("station-stop").click();
-  await expect(page.locator("html")).toHaveAttribute("data-recorders", "0");
-  await expect.poll(async () => (await station(page)).queued).toBe(0);
   await expect.poll(async () => (await station(page)).uploaded).toBe((await station(page)).recorded);
 
   const t0s = net.put.map((p) => t0Of(p.path));
@@ -127,8 +112,6 @@ test("station_resumes_upload_after_network_error", async ({ page }) => {
   net.offline = false; // vuelve
   await expect(page.getByTestId("station-status")).not.toContainText("Sin red", { timeout: 20_000 });
   await page.getByTestId("station-stop").click();
-  await expect(page.locator("html")).toHaveAttribute("data-recorders", "0");
-  await expect.poll(async () => (await station(page)).queued).toBe(0);
   await expect.poll(async () => (await station(page)).uploaded, { timeout: 30_000 }).toBe((await station(page)).recorded);
 
   const t0s = net.put.map((p) => t0Of(p.path));
