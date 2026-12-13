@@ -113,3 +113,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797126791 | CS-070 | sin cambio de forma | Why: solo semantica del roster
 - 1797127438 | CS-077 | body opcional, sin default en el contrato; el renderer usa blocky | Why: specs viejas siguen válidas y Claude no elige el cuerpo
 - 1797128953 | CS-074 | se manda junto con players[]; sin campo la TV usa false | Why: compatibilidad con TVs/workers viejos
+- 1797133377 | CS-067 | App sin dependencias nuevas. Suite local con dos workers, pruebas aditivas para privacidad y cierre asíncrono de cámara. | Why: Conservar datos y contratos; evitar recortes, superposiciones y carreras de captura.
