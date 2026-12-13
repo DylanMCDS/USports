@@ -20,9 +20,15 @@ Responde únicamente con el JSON del esquema.`;
 
 type Json = Record<string, unknown>;
 
-/** Esquema de la petición: envuelve el contrato AvatarSpec con las banderas de validez de la foto. */
+/**
+ * Esquema de la petición: envuelve el contrato AvatarSpec con las banderas de validez de la foto.
+ * `body` (CS-077) se quita: el cuerpo lo elige el jugador en el revelado, nunca Claude.
+ */
 export function avatarRequestSchema(): Json {
-  const { $defs, ...specSchema } = claudeSchema(avatarJsonSchema as never) as Json;
+  const { $defs, ...spec } = claudeSchema(avatarJsonSchema as never) as Json;
+  const properties = { ...(spec.properties as Json) };
+  delete properties.body;
+  const specSchema = { ...spec, properties };
   return {
     type: "object",
     additionalProperties: false,
