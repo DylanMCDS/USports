@@ -1,12 +1,12 @@
 # worklog/WL-1797135657-dylan-martinez-1-CS-078-hack.Yov2vg.md · CS-078
 
 ## Live summary
-- Done: bodies.ts, template.ts, poses con rig, tests unitarios verdes (48)
-- Decision: apply compensa 2*spineFwd en brazos/cabeza; IK exacto en marco de columna
-- Why: mantener golden de poseTarget y overlayDribble sin tocar driven.ts
+- Done: UI: BodyChoice en check-in, demo y avatar-lab; specs body-choice; Verify verde (48 vitest + 5 playwright)
+- Decision: demo guarda el cuerpo al Continuar; checkin resetea pngPath/profileSaved al cambiar
+- Why: criterio Reintentar no sube cuerpo anterior
 - Failing: ninguno
-- Commands: npx vitest run src/components/avatar/
-- Next: UI: selector de cuerpo en AvatarReveal/CheckinFlow/DemoFlow/avatar-lab + specs playwright
+- Commands: bash .uak/bin/q bash -c 'cd web && npx vitest run src/components/avatar/ && npx playwright test tests/avatar.spec.ts tests/body-choice.spec.ts'
+- Next: design-critic SHIP, /uak-ship (PR + done)
 
 ## History
 - 1797135657 | CLAIMED | dylan-martinez-1 | claim; next: portar el prototipo aprobado (`bodies.ts` con el rig de cada cuerpo y `poseTarget(pose, t, rig)`); lessons shown #9,#8,#4 | Harness: unknown | Model: unknown
@@ -20,3 +20,4 @@
 - 1797142976 | CLAIMED | dylan-1 | heartbeat; lease until 1797145676 | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797143904 | CLAIMED | dylan-1 | heartbeat; lease until 1797146604 | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797145476 | CLAIMED | dylan-1 | heartbeat; lease until 1797148176 | Harness: claude-code | Model: claude-sonnet-5-5
+- 1797145488 | CLAIMED | dylan-1 | checkpoint; next: design-critic SHIP, /uak-ship (PR + done) | Harness: claude-code | Model: claude-sonnet-5-5
