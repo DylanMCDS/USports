@@ -1,7 +1,7 @@
 # STATE
 
 Phase: execution
-Updated: 1797122429
+Updated: 1797122472
 AVAILABLE: -
 CLAIMED: CS-067 
 BLOCKED: -
@@ -10,15 +10,15 @@ INTEGRATED: (47; last 12) ... CS-055 CS-056 CS-057 CS-058 CS-059 CS-060 CS-061 C
 CANCELLED: -
 
 Claims (first 24; status --task ID shows detail):
-CS-067 | CLAIMED | dylan-cx | until 1797124772
+CS-067 | CLAIMED | dylan-cx | until 1797125172
 
 Blockers: BLOCKED tasks; use status --task ID --summary.
 Current decisions (last 5):
-- 1797118539 | plan | Dylan-Martinez/Dylan-Martinez | tasks added: CS-066 CS-067 | Why: backlog without PR (Plan-Channel: claims)
 - 1797119319 | CS-066 | Geometría y textura propias, sin descargas. Reloj independiente de imagen. | Why: Conservar API, repetición y accesibilidad
 - 1797119351 | plan --amend | Dylan-Martinez/Dylan-Martinez | amended: CS-066 | Why: scope or criteria fixed before review
 - 1797120345 | deadline lease/CS-054/1797120133 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797122429 | extend CS-067 | dylan-cx | +web/tests/privacy.spec.ts | Why: Verify completo detectó siete rutas de tablet y calibración en main sin clasificar en privacy.spec.ts:
+- 1797122472 | CS-067 | Reutilizar el kit y la escena de muestra. Extensión de privacidad concedida. | Why: Corregir recortes y cubrir las siete rutas que faltaban en el inventari
 
 Global next step: available P0; else review PRs, tests, demo, rehearsal.
 Why: bounded snapshot to resume without rereading history.

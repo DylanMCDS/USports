@@ -99,3 +99,4 @@ Why: a reversible option after 15 min keeps work moving.
 - 1797119351 | plan --amend | Dylan-Martinez/Dylan-Martinez | amended: CS-066 | Why: scope or criteria fixed before review
 - 1797120345 | deadline lease/CS-054/1797120133 | REQUIRES_RECOVERY | Claim kept; read the summary and use release --expired --read-summary. No work is deleted.
 - 1797122429 | extend CS-067 | dylan-cx | +web/tests/privacy.spec.ts | Why: Verify completo detectó siete rutas de tablet y calibración en main sin clasificar en privacy.spec.ts:28. Agregar sus clasificaciones y cobertura sin quitar aserciones ni tocar rutas.
+- 1797122472 | CS-067 | Reutilizar el kit y la escena de muestra. Extensión de privacidad concedida. | Why: Corregir recortes y cubrir las siete rutas que faltaban en el inventario.
