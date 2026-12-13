@@ -38,7 +38,7 @@ export class Cast {
         slot.group.position.set(p.target.x, 0, p.target.z);
         this.slots.set(p.id, slot);
       }
-      const k = Math.min(1, dt * 8);
+      const k = 1 - Math.exp(-dt * 4); // se desliza a su lugar, sin tirones
       slot.group.position.x += (p.target.x - slot.group.position.x) * k;
       slot.group.position.z += (p.target.z - slot.group.position.z) * k;
       slot.char.setJoints(toJoints(mirrorPose(p.pose)), null);
