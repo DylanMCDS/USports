@@ -56,3 +56,20 @@ describe("analyzeAvatar", () => {
     expect((await analyzeAvatar(bad.client, image)).kind).toBe("invalid");
   });
 });
+
+describe("avatarRequestSchema (CS-077)", () => {
+  it("claude_request_schema_omits_body", () => {
+    const root = JSON.parse(
+      fs.readFileSync(path.resolve(__dirname, "../../../contracts/avatar_spec.schema.json"), "utf8"),
+    );
+    expect(root.properties.body).toBeDefined();
+    const req = avatarRequestSchema() as { properties: { spec: { properties: Record<string, unknown>; required: string[] } } };
+    const specSchema = req.properties.spec;
+    expect(specSchema.properties).not.toHaveProperty("body");
+    expect(specSchema.required).not.toContain("body");
+    expect(specSchema.properties.skin_tone).toBeDefined();
+    expect(Object.keys(specSchema.properties).sort()).toEqual(
+      Object.keys(root.properties).filter((k) => k !== "body").sort(),
+    );
+  });
+});

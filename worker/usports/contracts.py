@@ -58,6 +58,8 @@ class AvatarSpec(_Strict):
     shoes: Shoes
     accessories: list[Accessory]
     build: Literal["slim", "athletic", "broad"]
+    # Cuerpo elegido por el jugador en el revelado (CS-077); sin él, el renderer usa "blocky".
+    body: Literal["blocky", "round"] | None = None
     signature: Annotated[str, Field(min_length=3, max_length=80)]
     confidence: Unit
 

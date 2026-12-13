@@ -559,3 +559,57 @@ def test_null_fixture_validates_in_zod_and_pydantic():
         assert validate(bad, schema) != [], k
         with pytest.raises(ValidationError):
             c.SessionMetrics.model_validate(bad)
+
+
+# --- body del avatar (CS-077) --------------------------------------------------
+def _avatar_schema() -> dict:
+    return load(SCHEMAS / "avatar_spec.schema.json")
+
+
+def test_avatar_spec_accepts_optional_body():
+    from usports import contracts as c
+
+    base = load(FIXTURES / "avatar_spec.json")
+    for body in ("blocky", "round"):
+        spec = {**base, "body": body}
+        assert validate(spec, _avatar_schema()) == [], body
+        model = c.AvatarSpec.model_validate(spec)
+        assert model.body == body
+        assert model.to_json() == spec
+
+
+def test_avatar_spec_without_body_still_valid():
+    from usports import contracts as c
+
+    base = load(FIXTURES / "avatar_spec.json")
+    assert "body" not in base
+    schema = _avatar_schema()
+    assert "body" in schema["properties"]
+    assert "body" not in schema["required"]
+    model = c.AvatarSpec.model_validate(base)
+    assert model.body is None
+    assert model.to_json() == base
+
+
+def test_avatar_spec_rejects_unknown_body():
+    from usports import contracts as c
+
+    schema = _avatar_schema()
+    assert schema["properties"]["body"]["enum"] == ["blocky", "round"]
+    base = load(FIXTURES / "avatar_spec.json")
+    for body in ("athletic", "", 1):
+        assert validate({**base, "body": body}, schema) != [], body
+        with pytest.raises(ValidationError):
+            c.AvatarSpec.model_validate({**base, "body": body})
+
+
+def test_court_scene_keeps_avatar_body():
+    from usports import contracts as c
+
+    fx = _scene_fixture()
+    fx["players"][0]["avatar_spec"]["body"] = "round"
+    dumped = c.CourtScene.model_validate(fx).to_json()
+    assert dumped["players"][0]["avatar_spec"]["body"] == "round"
+    assert "body" not in dumped["players"][1]["avatar_spec"]
+    assert dumped == fx
+    assert validate(dumped, _scene_schema()) == []

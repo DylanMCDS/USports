@@ -17,6 +17,8 @@ export const TOP_TYPES = ["jersey", "tshirt", "tank", "hoodie", "longsleeve"] as
 export const BOTTOM_TYPES = ["shorts", "pants", "joggers"] as const;
 export const ACCESSORIES = ["headband", "wristband", "arm_sleeve", "knee_sleeve", "cap", "glasses", "chain"] as const;
 export const BUILDS = ["slim", "athletic", "broad"] as const;
+/** Cuerpo del avatar (CS-077): lo elige el jugador, nunca Claude. Sin `body`, el renderer usa `blocky`. */
+export const BODIES = ["blocky", "round"] as const;
 
 export const AvatarSpecSchema = z.strictObject({
   skin_tone: hex,
@@ -32,6 +34,7 @@ export const AvatarSpecSchema = z.strictObject({
   shoes: z.strictObject({ primary: hex, accent: hex }),
   accessories: z.array(z.enum(ACCESSORIES)).refine((a) => new Set(a).size === a.length, "accesorios repetidos"),
   build: z.enum(BUILDS),
+  body: z.enum(BODIES).optional(),
   signature: z.string().min(3).max(80),
   confidence: unit,
 });
