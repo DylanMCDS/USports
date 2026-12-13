@@ -6,7 +6,7 @@
 - Why: smoke local de merge roto
 - Failing: ninguno
 - Commands: q Verify; q smoke
-- Next: Wait for review of SHA ea62fb20
+- Next: Integrated in main: 29e1ce7ec795abfce46e57bb7b01db9ebc426ca9 (recorded by dylan-1)
 
 ## History
 - 1797135657 | CLAIMED | dylan-martinez-1 | claim; next: portar el prototipo aprobado (`bodies.ts` con el rig de cada cuerpo y `poseTarget(pose, t, rig)`); lessons shown #9,#8,#4 | Harness: unknown | Model: unknown
@@ -38,3 +38,4 @@
 - 1797160691 | REVIEW | dylan-1 | heartbeat; lease until 1797175091 | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797162084 | REVIEW | dylan-1 | heartbeat; lease until 1797176484 | Harness: claude-code | Model: claude-sonnet-5-5
 - 1797163162 | REVIEW | dylan-1 | heartbeat; lease until 1797177562 | Harness: claude-code | Model: claude-sonnet-5-5
+- 1797163239 | INTEGRATED | dylan-1 | integrate; recorded by dylan-1; PR https://github.com/DylanMCDS/USports/pull/74; merged 29e1ce7ec795abfce46e57bb7b01db9ebc426ca9; proof ancestry | Harness: claude-code | Model: claude-sonnet-5-5
