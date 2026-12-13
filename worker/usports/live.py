@@ -1,7 +1,9 @@
 """CS-027: worker casi en vivo. Cuadros → tracking persistente → `court_scene_chunk` por Realtime.
 
-- Un solo tracker para toda la corrida (ByteTrack con `persist=True`): los `track_id` no se reinician entre ventanas
-  y no se re-une nada por ventana (sin `stitch_ids`), así un jugador conserva su id.
+- Un solo tracker para toda la corrida (ByteTrack con `persist=True`): los `track_id` no se reinician entre ventanas.
+- No se usa `stitch_ids` por ventana, pero sí un alias (CS-069): si ByteTrack cambia el id, el id crudo nuevo se
+  publica como el track confirmado que se perdió hace a lo más `REID_S` y a `REID_DIST` de ahí, y hereda su identidad
+  y confirmación. Solo si es el único candidato: ante dos personas que se cruzan sale un track nuevo.
 - Cada ventana de `window_s` arma la escena (CS-021) sobre un búfer en memoria de los últimos `buffer_s` segundos
   (la escena solo confirma tracks con 2 s en cancha) y publica solo los cuadros de la ventana nueva.
 - Si el cómputo de una ventana tarda más que la ventana, sube el stride (se saltan cuadros) en vez de encolar.
@@ -37,6 +39,8 @@ MAX_STRIDE = 8
 TARGET_LOAD = 0.8  # fracción de la ventana que puede usar el cómputo
 LOW_LOAD = 0.35  # por debajo, se baja el stride
 PLAYERS_EVERY = 5  # re-envía players[] cada N chunks para TVs que se conectan tarde
+REID_S = 2.0  # segundos máximos sin ver un track para que un id nuevo lo herede
+REID_DIST = 0.10  # distancia máxima entre puntos de pies (imagen normalizada)
 
 
 def topic(court_id: str) -> str:
@@ -105,6 +109,10 @@ class LiveWorker:
         self.last_latency_ms: int | None = None
         self._buffer: deque[_Sample] = deque()
         self._identities: dict[int, dict] = {}
+        self._latched: set[int] = set()  # tids ya confirmados por la escena (CS-068)
+        self._chunks_n = 0
+        self._alias: dict[int, int] = {}  # id crudo de ByteTrack -> track_id publicado (CS-069)
+        self._feet: dict[int, tuple[float, float, float]] = {}  # track_id publicado -> (t, u, v)
         self._guest_n = 0
         self._checkin_key: frozenset = frozenset()
         self._announced: list[dict] | None = None
@@ -155,9 +163,42 @@ class LiveWorker:
                     keypoints=_norm_kps(p.keypoints, w, h) if has_kp else None,
                 )
             )
+        players = self._reid(t, players)
         self._buffer.append(_Sample(t, TrackFrame(t=round(t, 4), players=players), image))
         while self._buffer and self._buffer[0].t < t - self.buffer_s:
             self._buffer.popleft()
+
+    def _reid(self, t: float, players: list[TrackPlayer]) -> list[TrackPlayer]:
+        """Aplica el alias de ids crudos antes de guardar: escena, roster y presencia ven un solo `track_id`."""
+        feet = {p.track_id: (p.bbox[0] + p.bbox[2] / 2, p.bbox[1] + p.bbox[3]) for p in players}
+        visible: set[int] = set()
+        new: list[int] = []
+        for raw in sorted(feet, key=lambda r: (self._alias.get(r, r) != r, r)):  # los ids sin alias mandan
+            if raw not in self._alias:
+                new.append(raw)
+                continue
+            if self._alias[raw] in visible:  # su track sigue en cuadro: eran dos personas
+                self._alias[raw] = raw
+            visible.add(self._alias[raw])
+        lost = [
+            tid
+            for tid, (seen_t, _, _) in self._feet.items()
+            if tid in self._latched and tid not in visible and t - seen_t <= REID_S + 1e-9
+        ]
+        near = {
+            raw: [tid for tid in lost if math.dist(feet[raw], self._feet[tid][1:]) <= REID_DIST] for raw in new
+        }
+        for raw, candidates in near.items():
+            unique = len(candidates) == 1 and sum(candidates[0] in c for c in near.values()) == 1
+            self._alias[raw] = candidates[0] if unique else raw
+            if unique:
+                log.info("reid crudo=%s track=%s", raw, candidates[0])
+        out = []
+        for p in players:
+            tid = self._alias[p.track_id]
+            self._feet[tid] = (t, *feet[p.track_id])
+            out.append(p if tid == p.track_id else p.model_copy(update={"track_id": tid}))
+        return out
 
     # --- cierre de ventana -------------------------------------------------------
     def _close(self, win: int, first_capture: float, busy: float) -> int:
@@ -197,9 +238,13 @@ class LiveWorker:
             return None
         tracks, b0 = self._tracks()
         self._update_roster(tracks, b0)
+        in_buffer = {p.track_id for f in tracks.frames for p in f.players}
+        self._latched &= in_buffer  # sin detecciones por más de buffer_s: vuelve a exigir CONFIRM_S
+        kw = {"keep_tids": frozenset(self._latched)} if self._latched else {}
         scene = self.scene_fn(
-            tracks, self.calibration, self._identities, court_id=self.court_id, session_id=None, mode="live"
+            tracks, self.calibration, self._identities, court_id=self.court_id, session_id=None, mode="live", **kw
         )
+        self._latched |= {p.track_id for p in scene.players}
         lo, hi = win * self.window_s, (win + 1) * self.window_s
         frames = []
         for f in scene.frames:
@@ -214,10 +259,20 @@ class LiveWorker:
         stale = bool(players) and self.seq - self._announced_seq >= PLAYERS_EVERY
         if changed or stale:  # al entrar o cambiar alguien, y cada PLAYERS_EVERY chunks para TVs tardías
             data["players"] = players
+            data["half_court"] = scene.half_court
             self._announced, self._announced_seq = players, self.seq
         return CourtSceneChunk.model_validate(data)
 
     # --- roster en vivo ----------------------------------------------------------
+    def _rematch_due(self, checkins: list[dict] | None) -> bool:
+        """Cada PLAYERS_EVERY chunks: ¿hay invitados y check-ins elegibles sin track asignado?"""
+        if self._chunks_n % PLAYERS_EVERY or not checkins:
+            return False
+        if all(v.get("is_registered") for v in self._identities.values()):
+            return False
+        used = {v.get("player_code") for v in self._identities.values() if v.get("is_registered")}
+        return any(roster._eligible(c) and c.get("player_code") not in used for c in checkins)
+
     def _update_roster(self, tracks: Tracks, b0: float) -> bool:
         """Identifica tracks nuevos y re-empareja cuando cambian los check-ins. True si cambió alguna identidad."""
         try:
@@ -231,8 +286,11 @@ class LiveWorker:
                 (c.get("player_code"), bool(c.get("checked_in")), bool(c.get("session_active", True))) for c in checkins
             )
         tids = {p.track_id for f in tracks.frames for p in f.players}
+        for dead in set(self._identities) - tids:  # track muerto: suelta su identidad y su player_code
+            del self._identities[dead]
         new = tids - set(self._identities)
-        if not new and key == self._checkin_key:
+        self._chunks_n += 1
+        if not new and key == self._checkin_key and not self._rematch_due(checkins):
             return False
         if checkins is None:
             checkins = []

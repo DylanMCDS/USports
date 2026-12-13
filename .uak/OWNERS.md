@@ -13,3 +13,5 @@ USports: los archivos compartidos (lockfiles `web/package-lock.json` y `worker/u
 | supabase/migrations/0007_photo_turns.sql | CS-051 |
 | contracts/session_metrics.schema.json | CS-036 |
 | web/src/lib/contracts/ | CS-036 |
+| contracts/avatar_spec.schema.json | CS-077 |
+| contracts/court_scene.schema.json | CS-074 |

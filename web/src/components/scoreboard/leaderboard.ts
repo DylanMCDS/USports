@@ -3,6 +3,7 @@
  * Todo número es una estimación por visión.
  */
 import type { CourtScene } from "@/lib/contracts/court_scene";
+import { playerLabels } from "../court3d/labels";
 
 export type Metric = "top_speed" | "distance" | "sprints";
 
@@ -69,8 +70,7 @@ interface Analysis {
 const cache = new WeakMap<CourtScene, Analysis>();
 
 export function playerLabel(scene: CourtScene, trackId: number): string {
-  const p = scene.players.find((q) => q.track_id === trackId);
-  return p?.player_code ?? p?.display_name ?? `Jugador ${trackId}`;
+  return playerLabels(scene.players).get(trackId) ?? "Jugador";
 }
 
 export const fmt1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1);

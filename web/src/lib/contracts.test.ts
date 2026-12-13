@@ -190,3 +190,47 @@ describe("court_scene", () => {
     expect(CourtSceneChunkSchema.safeParse({ ...chunk, totals: null }).success).toBe(false);
   });
 });
+
+describe("avatar body (CS-077)", () => {
+  const rootSchema = () =>
+    JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../contracts/avatar_spec.schema.json"), "utf8"));
+
+  it("avatar_spec_accepts_optional_body", () => {
+    const a = load("avatar_spec.json");
+    for (const body of ["blocky", "round"]) {
+      const r = AvatarSpecSchema.safeParse({ ...a, body });
+      expect(r.success, body).toBe(true);
+      if (r.success) expect(r.data.body).toBe(body);
+    }
+  });
+
+  it("avatar_spec_without_body_still_valid", () => {
+    const a = load("avatar_spec.json");
+    expect(a).not.toHaveProperty("body");
+    const r = AvatarSpecSchema.safeParse(a);
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.body).toBeUndefined();
+    const js = rootSchema();
+    expect(js.properties.body).toBeDefined();
+    expect(js.required).not.toContain("body");
+  });
+
+  it("avatar_spec_rejects_unknown_body", () => {
+    expect(rootSchema().properties.body.enum).toEqual(["blocky", "round"]);
+    const a = load("avatar_spec.json");
+    for (const body of ["athletic", "", null, 1]) {
+      expect(AvatarSpecSchema.safeParse({ ...a, body }).success, String(body)).toBe(false);
+    }
+  });
+
+  it("court_scene_keeps_avatar_body", () => {
+    const s = load("court_scene_small.json");
+    s.players[0].avatar_spec.body = "round";
+    const r = CourtSceneSchema.safeParse(s);
+    expect(r.success).toBe(true);
+    if (r.success) {
+      expect(r.data.players[0].avatar_spec.body).toBe("round");
+      expect(r.data.players[1].avatar_spec.body).toBeUndefined();
+    }
+  });
+});

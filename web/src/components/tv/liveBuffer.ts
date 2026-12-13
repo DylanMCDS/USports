@@ -8,15 +8,31 @@ import { BUFFER_S } from "./tvMachine";
 /** Segundos de frames que se conservan (más viejos ya no se pueden ver con un buffer de 2 s). */
 export const KEEP_S = 30;
 
+/** Un jugador sale del roster cuando ningún frame de estos últimos segundos lo trae. */
+export const ROSTER_KEEP_S = 3;
+
 export interface LiveBuffer {
   courtId: string;
   players: ScenePlayer[];
   totals: CourtScene["totals"];
   frames: SceneFrame[];
+  /** `half_court` del último chunk que lo trajo; sin el campo (worker viejo) se queda en false. */
+  halfCourt?: boolean;
   lastSeq: number | null;
 }
 
 export const emptyLive = (courtId: string): LiveBuffer => ({ courtId, players: [], totals: [], frames: [], lastSeq: null });
+
+/**
+ * Fusiona el roster por `track_id` en vez de reemplazarlo: el worker deja de listar a un track antes de que el
+ * cabezal (2 s atrás) termine de reproducir sus frames.
+ */
+function mergeRoster(prev: ScenePlayer[], next: ScenePlayer[] = [], frames: SceneFrame[]): ScenePlayer[] {
+  const byTrack = new Map([...prev, ...next].map((p) => [p.track_id, p]));
+  const since = (frames.at(-1)?.t ?? 0) - ROSTER_KEEP_S;
+  const seen = new Set(frames.filter((f) => f.t >= since).flatMap((f) => f.players.map((p) => p.track_id)));
+  return [...byTrack.values()].filter((p) => seen.has(p.track_id));
+}
 
 /** Suma un chunk. Los frames repetidos o anteriores al último se descartan (chunks fuera de orden o reenviados). */
 export function addChunk(buf: LiveBuffer, chunk: CourtSceneChunk): LiveBuffer {
@@ -33,8 +49,9 @@ export function addChunk(buf: LiveBuffer, chunk: CourtSceneChunk): LiveBuffer {
   const keep = frames.filter((f) => f.t >= newest - KEEP_S);
   return {
     ...buf,
-    players: chunk.players ?? buf.players,
+    players: mergeRoster(buf.players, chunk.players, keep),
     totals: chunk.totals ?? buf.totals,
+    halfCourt: chunk.half_court ?? buf.halfCourt,
     frames: keep,
     lastSeq: Math.max(buf.lastSeq ?? chunk.seq, chunk.seq),
   };
@@ -55,7 +72,7 @@ export function liveScene(buf: LiveBuffer): CourtScene {
     mode: "live",
     fps: 10,
     duration_s: frames.at(-1)?.t ?? 0,
-    half_court: false,
+    half_court: buf.halfCourt ?? false,
     estimated: true,
     method_notes: "Estimado por visión en vivo: solo posiciones y poses, sin guardar video.",
     players: buf.players,

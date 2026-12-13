@@ -58,6 +58,8 @@ class AvatarSpec(_Strict):
     shoes: Shoes
     accessories: list[Accessory]
     build: Literal["slim", "athletic", "broad"]
+    # Cuerpo elegido por el jugador en el revelado (CS-077); sin él, el renderer usa "blocky".
+    body: Literal["blocky", "round"] | None = None
     signature: Annotated[str, Field(min_length=3, max_length=80)]
     confidence: Unit
 
@@ -294,13 +296,14 @@ class CourtSceneChunk(_Strict):
     frames: Annotated[list[SceneFrame], Field(min_length=1)]
     players: list[ScenePlayer] | None = None
     totals: list[SceneTotal] | None = None
+    half_court: bool | None = None
 
     @model_validator(mode="before")
     @classmethod
     def _no_explicit_null(cls, data):
         # Opcionales: pueden omitirse, pero el esquema no acepta null explícito.
         if isinstance(data, dict):
-            for k in ("players", "totals"):
+            for k in ("players", "totals", "half_court"):
                 if k in data and data[k] is None:
                     raise ValueError(f"{k} no acepta null; omítelo")
         return data
