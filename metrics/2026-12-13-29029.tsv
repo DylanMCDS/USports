@@ -1,4 +1,5 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797119628	msg	-	143	-	720000	dylan-2	claude-code
 1797119648	hook-digest	-	130	-	60000	-	claude-code
 1797119687	status	CS-053	0	-	89000	dylan-2	claude-code
@@ -27,3 +28,31 @@
 1797120131	hook-inbox	-	0	-	110000	dylan-martinez-1	claude-code
 1797120134	done	CS-054	3	dependency-pending	167000	dylan-martinez-1	claude-code
 1797120220	review	CS-066	0	-	110000	dylan-rev-1	claude-code
+1797120260	wait	CS-053	0	-	385000	dylan-2	claude-code
+1797120357	hook-inbox	-	130	-	27000	dylan-2	claude-code
+1797120302	hook-inbox	-	0	-	102000	dylan-martinez-1	claude-code
+1797120385	hook-away	-	130	-	20000	dylan-2	claude-code
+1797120354	hook-inbox	-	0	-	86000	dylan-2	claude-code
+1797120352	hook-pr-sync	CS-053	0	-	104000	dylan-2	claude-code
+1797120322	status	-	0	-	168000	-	claude-code
+1797120455	hook-status	-	0	-	47000	dylan-2	claude-code
+1797120579	heartbeat	CS-066	0	-	4000	dylan-cx	codex
+1797120645	merge	CS-066	0	-	75000	dylan-cx	codex
+1797120825	merge	CS-053	0	-	337000	dylan-2	claude-code
+1797120832	wait	CS-053	0	-	590000	dylan-martinez-1	claude-code
+1797120887	status	-	0	-	115000	dylan-martinez-2	claude-code
+1797120895	hook-inbox	-	0	-	127000	dylan-martinez-1	claude-code
+1797120894	hook-pr-sync	CS-054	0	-	137000	dylan-martinez-1	claude-code
+1797121031	hook-tick	-	130	-	44000	dylan-martinez-1	claude-code
+1797121015	heartbeat	CS-054	0	-	77000	dylan-martinez-1	claude-code
+1797121094	done	CS-054	0	-	199000	dylan-martinez-1	claude-code
+1797121101	hook-inbox	-	0	-	71000	dylan-martinez-1	claude-code
+1797121221	done	CS-054	0	-	119000	dylan-martinez-1	claude-code
+1797121222	hook-heartbeat	CS-054	143	-	180000	dylan-martinez-1	claude-code
+1797121229	hook-inbox	-	0	-	79000	dylan-martinez-1	claude-code
+1797121228	hook-pr-sync	CS-054	0	-	83000	dylan-martinez-1	claude-code
+1797121311	hook-tick	-	130	-	98000	dylan-martinez-1	claude-code
+1797121218	status	-	0	-	198000	-	claude-code
+1797121404	hook-digest	-	0	-	53000	-	claude-code
+1797121438	wait	CS-054	0	-	287000	dylan-martinez-1	claude-code
+1797121412	review	CS-054	3	review-locked	124000	dylan-4	claude-code
