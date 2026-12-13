@@ -12,3 +12,4 @@
 - 1797122072 | CLAIMED | dylan-cx | claim; next: auditar cada pantalla contra `DESIGN.md` y hacer una lista priorizada de arreglos; lessons shown #9,#8,#6 | Harness: codex | Model: gpt-6
 - 1797122429 | CLAIMED | dylan-cx | Paths extended: +web/tests/privacy.spec.ts · why: Verify completo detectó siete rutas de tablet y calibración en main sin clasificar en privacy.spec.ts:28. Agregar sus clasificaciones y cobertura sin quitar aserciones ni tocar rutas. | Harness: codex | Model: gpt-6
 - 1797122472 | CLAIMED | dylan-cx | checkpoint; next: Verificar cambios, capturas y revisión de diseño. | Harness: codex | Model: gpt-6
+- 1797122497 | CLAIMED | dylan-cx | Paths extended: +web/playwright.config.ts · why: La suite de 128 pruebas arranca cinco Chromium simultáneos con WebGL por software. Expiran el revelado, el reloj y las capturas. Limitar a dos workers sin omitir pruebas ni ampliar tiempos. | Harness: codex | Model: gpt-6
