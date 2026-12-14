@@ -1,6 +1,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797205941	hook-inbox	-	0	-	1771	dylan-1	claude-code
 1797205943	hook-inbox	-	0	-	1779	dylan-2	claude-code
 1797205943	hook-inbox	-	0	-	1719	dylan-1	claude-code
@@ -205,3 +206,22 @@
 1797208309	hook-next	-	0	-	218	dylan-2	claude-code
 1797208311	board	-	0	-	932	dylan-2	claude-code
 1797208312	inbox	-	0	-	1383	dylan-2	claude-code
+1797208531	status	CS-017	0	-	1874	dylan-1	cursor
+1797208531	status	CS-060	1	-	229	dylan-1	cursor
+1797208531	status	CS-068	1	-	211	dylan-1	cursor
+1797208531	status	CS-078	1	-	246	dylan-1	cursor
+1797208534	status	CS-030	1	-	213	dylan-2	cursor
+1797208534	status	CS-034	1	-	191	dylan-2	cursor
+1797208534	status	CS-038	1	-	201	dylan-2	cursor
+1797208534	status	CS-047	1	-	193	dylan-2	cursor
+1797208535	status	CS-063	1	-	220	dylan-2	cursor
+1797208535	status	CS-075	1	-	239	dylan-2	cursor
+1797208540	board	-	0	-	1097	-	cursor
+1797208594	wait	-	4	-	500498	dylan-4	claude-code
+1797208597	hook-inbox	-	0	-	1482	dylan-4	claude-code
+1797208597	board	-	0	-	1020	dylan-4	claude-code
+1797208599	inbox	-	0	-	1384	dylan-4	claude-code
+1797208705	wait	-	4	-	540247	dylan-3	claude-code
+1797209229	wait	-	4	-	914747	dylan-2	claude-code
+1797209229	wait	-	4	-	629131	dylan-4	claude-code
+1797209229	wait	-	4	-	919976	dylan-1	claude-code
