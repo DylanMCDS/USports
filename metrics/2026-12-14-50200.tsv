@@ -57,6 +57,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797205941	hook-inbox	-	0	-	1771	dylan-1	claude-code
 1797205943	hook-inbox	-	0	-	1779	dylan-2	claude-code
 1797205943	hook-inbox	-	0	-	1719	dylan-1	claude-code
@@ -3418,3 +3419,37 @@
 1797272022	inbox	-	0	-	1564	dylan-1	claude-code
 1797272025	board	-	0	-	2267	dylan-2	claude-code
 1797272084	inbox	-	0	-	58467	dylan-2	claude-code
+1797272200	status	CS-017	0	-	1631	dylan-1	cursor
+1797272200	status	CS-060	1	-	216	dylan-1	cursor
+1797272200	status	CS-068	1	-	172	dylan-1	cursor
+1797272201	status	CS-078	1	-	193	dylan-1	cursor
+1797272203	status	CS-030	1	-	188	dylan-2	cursor
+1797272203	status	CS-034	1	-	181	dylan-2	cursor
+1797272203	status	CS-038	1	-	195	dylan-2	cursor
+1797272203	status	CS-047	1	-	179	dylan-2	cursor
+1797272204	status	CS-063	1	-	179	dylan-2	cursor
+1797272204	status	CS-075	1	-	176	dylan-2	cursor
+1797272209	board	-	0	-	999	-	cursor
+1797272393	status	CS-017	0	-	2087	dylan-1	cursor
+1797272394	status	CS-060	1	-	337	dylan-1	cursor
+1797272394	status	CS-068	1	-	576	dylan-1	cursor
+1797272395	status	CS-078	0	-	680	dylan-1	cursor
+1797272638	status	CS-030	0	-	240433	dylan-2	cursor
+1797272638	wait	-	4	-	613999	dylan-1	claude-code
+1797272638	wait	-	4	-	550194	dylan-2	claude-code
+1797272638	wait	-	4	-	667640	dylan-4	claude-code
+1797272638	wait	-	4	-	618871	dylan-3	claude-code
+1797272640	hook-inbox	-	0	-	1745	dylan-3	claude-code
+1797272640	status	CS-034	0	-	2240	dylan-2	cursor
+1797272640	status	CS-038	1	-	202	dylan-2	cursor
+1797272641	status	CS-047	1	-	281	dylan-2	cursor
+1797272641	status	CS-063	1	-	213	dylan-2	cursor
+1797272641	status	CS-075	1	-	228	dylan-2	cursor
+1797272644	board	-	0	-	972	dylan-1	claude-code
+1797272645	inbox	-	0	-	1440	dylan-1	claude-code
+1797272645	board	-	0	-	980	dylan-3	claude-code
+1797272646	board	-	0	-	948	-	cursor
+1797272647	inbox	-	0	-	1358	dylan-3	claude-code
+1797272647	board	-	0	-	937	dylan-4	claude-code
+1797272649	inbox	-	0	-	1672	dylan-4	claude-code
+1797272650	hook-inbox	-	0	-	1343	dylan-3	claude-code
