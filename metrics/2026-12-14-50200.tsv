@@ -69,6 +69,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797205941	hook-inbox	-	0	-	1771	dylan-1	claude-code
 1797205943	hook-inbox	-	0	-	1779	dylan-2	claude-code
 1797205943	hook-inbox	-	0	-	1719	dylan-1	claude-code
@@ -4111,3 +4112,25 @@
 1797282209	wait	-	4	-	674267	dylan-2	claude-code
 1797282209	wait	-	4	-	683993	dylan-3	claude-code
 1797282209	wait	-	4	-	400897	dylan-4	claude-code
+1797282211	hook-inbox	-	0	-	1598	dylan-1	claude-code
+1797282212	hook-inbox	-	0	-	1789	dylan-3	claude-code
+1797282213	status	CS-017	0	-	2251	dylan-1	cursor
+1797282213	status	CS-060	1	-	272	dylan-1	cursor
+1797282213	status	CS-068	1	-	172	dylan-1	cursor
+1797282214	board	-	0	-	1071	dylan-4	claude-code
+1797282214	status	CS-078	1	-	178	dylan-1	cursor
+1797282214	hook-inbox	-	0	-	1477	dylan-2	claude-code
+1797282215	inbox	-	0	-	1366	dylan-4	claude-code
+1797282216	board	-	0	-	1048	dylan-3	claude-code
+1797282216	status	CS-030	1	-	179	dylan-2	cursor
+1797282216	status	CS-034	1	-	173	dylan-2	cursor
+1797282216	status	CS-038	1	-	185	dylan-2	cursor
+1797282216	board	-	0	-	993	dylan-1	claude-code
+1797282217	status	CS-047	1	-	163	dylan-2	cursor
+1797282217	status	CS-063	1	-	164	dylan-2	cursor
+1797282217	status	CS-075	1	-	170	dylan-2	cursor
+1797282217	inbox	-	0	-	1451	dylan-3	claude-code
+1797282218	inbox	-	0	-	1374	dylan-1	claude-code
+1797282220	board	-	0	-	1018	dylan-2	claude-code
+1797282222	board	-	0	-	983	-	cursor
+1797282850	wait	-	4	-	632624	dylan-4	claude-code
