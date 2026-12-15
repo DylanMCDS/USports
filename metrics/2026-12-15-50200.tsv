@@ -15,6 +15,7 @@
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 # ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
+# ledger: epoch, command, task, exit, code, ms, agent, harness (exit - = ended in an exec; #sum rows = older lines, counted)
 1797292298	hook-inbox	-	0	-	1900	dylan-4	claude-code
 1797292298	board	-	0	-	1120	dylan-4	claude-code
 1797292300	inbox	-	0	-	1530	dylan-4	claude-code
@@ -1096,3 +1097,45 @@
 1797310951	inbox	-	0	-	1339	dylan-4	claude-code
 1797311245	wait	-	4	-	728493	dylan-3	claude-code
 1797311249	wait	-	4	-	728980	dylan-1	claude-code
+1797311253	hook-inbox	-	0	-	1533	dylan-1	claude-code
+1797311254	wait	-	4	-	728052	dylan-2	claude-code
+1797311258	hook-inbox	-	0	-	1483	dylan-2	claude-code
+1797311332	status	CS-017	0	-	1779	dylan-1	cursor
+1797311334	status	CS-060	0	-	1608	dylan-1	cursor
+1797311334	status	CS-068	1	-	197	dylan-1	cursor
+1797311334	status	CS-078	1	-	199	dylan-1	cursor
+1797311337	hook-away	-	0	-	3131	dylan-1	claude-code
+1797311338	status	CS-030	0	-	1509	dylan-2	cursor
+1797311338	status	CS-034	1	-	175	dylan-2	cursor
+1797311338	status	CS-038	1	-	178	dylan-2	cursor
+1797311338	status	CS-047	1	-	223	dylan-2	cursor
+1797311339	status	CS-063	1	-	190	dylan-2	cursor
+1797311339	status	CS-075	1	-	183	dylan-2	cursor
+1797311344	board	-	0	-	1161	dylan-3	claude-code
+1797311344	hook-away	-	0	-	5209	dylan-2	claude-code
+1797311344	status	CS-017	0	-	1545	dylan-1	cursor
+1797311344	status	CS-060	1	-	168	dylan-1	cursor
+1797311345	status	CS-068	1	-	178	dylan-1	cursor
+1797311345	board	-	0	-	1098	-	cursor
+1797311345	status	CS-078	0	-	168	dylan-1	cursor
+1797311345	inbox	-	0	-	1346	dylan-3	claude-code
+1797311345	next	-	1	-	199	dylan-1	cursor
+1797311346	hook-next	-	0	-	207	dylan-1	claude-code
+1797311347	hook-inbox	-	0	-	1435	dylan-3	claude-code
+1797311348	hook-inbox	-	0	-	1492	dylan-1	claude-code
+1797311349	board	-	0	-	1235	dylan-1	claude-code
+1797311350	status	CS-030	1	-	166	dylan-2	cursor
+1797311350	status	CS-034	1	-	162	dylan-2	cursor
+1797311350	status	CS-038	1	-	174	dylan-2	cursor
+1797311350	status	CS-047	1	-	188	dylan-2	cursor
+1797311350	status	CS-063	1	-	159	dylan-2	cursor
+1797311350	inbox	-	0	-	1382	dylan-1	claude-code
+1797311351	status	CS-075	1	-	162	dylan-2	cursor
+1797311351	next	-	1	-	267	dylan-2	cursor
+1797311352	hook-next	-	0	-	182	dylan-2	claude-code
+1797311354	board	-	0	-	985	dylan-2	claude-code
+1797311355	inbox	-	0	-	1191	dylan-2	claude-code
+1797311357	next	-	0	-	213	dylan-2	claude-code
+1797311493	wait	-	4	-	540671	dylan-4	claude-code
+1797311496	board	-	0	-	996	dylan-4	claude-code
+1797313397	wait	-	4	-	2050492	dylan-3	claude-code
